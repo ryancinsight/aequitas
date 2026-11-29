@@ -74,78 +74,9 @@ impl<U> sealed::Sealed for NInt<U> where U: DimensionExponent + Unsigned + NonZe
 #[cfg(test)]
 mod tests {
     use super::DimensionExponent;
-    use typenum::{B0, B1, NInt, PInt, UInt, UTerm, Z0};
+    use typenum::{B1, NInt, PInt, UInt, UTerm, Z0};
 
-    type TwoTo128 = UInt<
-        UInt<
-            UInt<
-                UInt<
-                    UInt<
-                        UInt<
-                            UInt<
-                                UInt<
-                                    UInt<
-                                        UInt<
-                                            UInt<
-                                                UInt<
-                                                    UInt<
-                                                        UInt<
-                                                            UInt<
-                                                                UInt<
-                                                                    UInt<
-                                                                        UInt<
-                                                                            UInt<
-                                                                                UInt<
-                                                                                    UInt<
-                                                                                        UInt<
-                                                                                            UInt<
-                                                                                                UTerm,
-                                                                                                B1,
-                                                                                            >,
-                                                                                            B0,
-                                                                                        >,
-                                                                                        B0,
-                                                                                    >,
-                                                                                    B0,
-                                                                                >,
-                                                                                B0,
-                                                                            >,
-                                                                            B0,
-                                                                        >,
-                                                                        B0,
-                                                                    >,
-                                                                    B0,
-                                                                >,
-                                                                B0,
-                                                            >,
-                                                            B0,
-                                                        >,
-                                                        B0,
-                                                    >,
-                                                    B0,
-                                                >,
-                                                B0,
-                                            >,
-                                            B0,
-                                        >,
-                                        B0,
-                                    >,
-                                    B0,
-                                >,
-                                B0,
-                            >,
-                            B0,
-                        >,
-                        B0,
-                    >,
-                    B0,
-                >,
-                B0,
-            >,
-            B0,
-        >,
-        B0,
-    >;
+    type TwoTo128 = typenum::Shleft<typenum::U1, typenum::U128>;
 
     #[test]
     fn unsigned_and_zero_values_have_explicit_reflection() {
