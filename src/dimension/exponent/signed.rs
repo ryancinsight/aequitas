@@ -1,10 +1,10 @@
 //! Canonical signed exponents over binary magnitudes.
 
-use core::marker::PhantomData;
+use core::{marker::PhantomData, ops::Mul};
 
 use super::DimensionExponent;
 use super::binary::{
-    AddMagnitude, CompareMagnitude, Equal, Greater, Less, NonZero, SubMagnitude, Zero,
+    AddMagnitude, CompareMagnitude, Equal, Greater, Less, MulMagnitude, NonZero, SubMagnitude, Zero,
 };
 
 /// A positive nonzero exponent.
@@ -151,6 +151,52 @@ where
     type Output = <Lhs as AddExponent<<Rhs as NegateExponent>::Output>>::Output;
 }
 
+impl<Rhs: CanonicalSigned> Mul<Rhs> for Zero {
+    type Output = Zero;
+
+    fn mul(self, _: Rhs) -> Self::Output {
+        Zero
+    }
+}
+
+impl<N: NonZero> Mul<Zero> for Positive<N> {
+    type Output = Zero;
+
+    fn mul(self, _: Zero) -> Self::Output {
+        Zero
+    }
+}
+
+impl<N: NonZero> Mul<Zero> for Negative<N> {
+    type Output = Zero;
+
+    fn mul(self, _: Zero) -> Self::Output {
+        Zero
+    }
+}
+
+macro_rules! multiply_signed {
+    ($left:ident, $right:ident, $output:ident) => {
+        impl<A, B> Mul<$right<B>> for $left<A>
+        where
+            A: NonZero + MulMagnitude<B>,
+            B: NonZero,
+            <A as MulMagnitude<B>>::Output: NonZero,
+        {
+            type Output = $output<<A as MulMagnitude<B>>::Output>;
+
+            fn mul(self, _: $right<B>) -> Self::Output {
+                $output(PhantomData)
+            }
+        }
+    };
+}
+
+multiply_signed!(Positive, Positive, Positive);
+multiply_signed!(Positive, Negative, Negative);
+multiply_signed!(Negative, Positive, Negative);
+multiply_signed!(Negative, Negative, Positive);
+
 #[cfg(test)]
 mod tests {
     use super::super::binary::{Bit0, Bit1};
@@ -263,5 +309,31 @@ mod tests {
         assert_eq!(len, 129);
         assert!(bits[0]);
         assert!(bits[1..].iter().all(|bit| !bit));
+    }
+
+    #[test]
+    fn multiplication_preserves_zero_one_sign_and_nontrivial_products() {
+        type Three = Bit1<One>;
+        type Six = Bit0<Three>;
+        type Eighteen = Bit0<Bit1<Bit0<Bit0<Bit1<Zero>>>>>;
+
+        assert_same::<<Zero as Mul<Positive<Three>>>::Output, Zero>();
+        assert_same::<<Negative<Three> as Mul<Zero>>::Output, Zero>();
+        assert_same::<<Positive<One> as Mul<Negative<Six>>>::Output, Negative<Six>>();
+        assert_same::<<Positive<Three> as Mul<Positive<Six>>>::Output, Positive<Eighteen>>();
+        assert_same::<<Positive<Three> as Mul<Negative<Six>>>::Output, Negative<Eighteen>>();
+        assert_same::<<Negative<Three> as Mul<Positive<Six>>>::Output, Negative<Eighteen>>();
+        assert_same::<<Negative<Three> as Mul<Negative<Six>>>::Output, Positive<Eighteen>>();
+    }
+
+    #[test]
+    fn multiplication_carries_across_wide_operands() {
+        type Z63<N> = Z32<Z16<Z8<Z4<Z2<Z1<N>>>>>>;
+        type TwoTo64PlusOne = Bit1<Z63<One>>;
+
+        assert_same::<
+            <Positive<TwoTo64PlusOne> as Mul<Positive<O64<Zero>>>>::Output,
+            Positive<O128<Zero>>,
+        >();
     }
 }

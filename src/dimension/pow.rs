@@ -15,12 +15,12 @@ use core::ops::Mul;
 
 use typenum::{Integer, Prod};
 
-use super::{BaseSemantics, Dimension};
+use super::{BaseSemantics, Dimension, DimensionExponent, Negative, Positive, Zero};
 
 /// Type-level integer power of a physical dimension.
 #[diagnostic::on_unimplemented(
     message = "this Aequitas dimension cannot be raised to the requested power",
-    note = "PowDimension requires typenum integer exponents throughout"
+    note = "PowDimension requires type-level integer exponents throughout"
 )]
 pub trait PowDimension<P> {
     /// Dimension produced by raising to the `P`-th power.
@@ -56,4 +56,79 @@ where
         Prod<J, P>,
         BaseSemantics,
     >;
+}
+
+macro_rules! native_power {
+    ($power:ty $(, $parameter:ident)?) => {
+        impl<L, M, T, I, Th, N, J, Semantics $(, $parameter)?> PowDimension<$power>
+            for Dimension<L, M, T, I, Th, N, J, Semantics>
+        where
+            L: DimensionExponent + Mul<$power>,
+            M: DimensionExponent + Mul<$power>,
+            T: DimensionExponent + Mul<$power>,
+            I: DimensionExponent + Mul<$power>,
+            Th: DimensionExponent + Mul<$power>,
+            N: DimensionExponent + Mul<$power>,
+            J: DimensionExponent + Mul<$power>,
+            $power: DimensionExponent,
+            <L as Mul<$power>>::Output: DimensionExponent,
+            <M as Mul<$power>>::Output: DimensionExponent,
+            <T as Mul<$power>>::Output: DimensionExponent,
+            <I as Mul<$power>>::Output: DimensionExponent,
+            <Th as Mul<$power>>::Output: DimensionExponent,
+            <N as Mul<$power>>::Output: DimensionExponent,
+            <J as Mul<$power>>::Output: DimensionExponent,
+        {
+            type Output = Dimension<
+                <L as Mul<$power>>::Output,
+                <M as Mul<$power>>::Output,
+                <T as Mul<$power>>::Output,
+                <I as Mul<$power>>::Output,
+                <Th as Mul<$power>>::Output,
+                <N as Mul<$power>>::Output,
+                <J as Mul<$power>>::Output,
+                BaseSemantics,
+            >;
+        }
+    };
+}
+
+native_power!(Zero);
+native_power!(Positive<P>, P);
+native_power!(Negative<P>, P);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dimension::{Bit0, Bit1};
+    use typenum::P2;
+
+    trait Same<T> {}
+    impl<T> Same<T> for T {}
+
+    type One = Bit1<Zero>;
+    type Two = Bit0<One>;
+    type Length = Dimension<Positive<One>, Zero, Zero, Zero, Zero, Zero, Zero>;
+    type Area = Dimension<Positive<Two>, Zero, Zero, Zero, Zero, Zero, Zero>;
+
+    #[test]
+    fn native_exponents_drive_dimension_power() {
+        fn same<A: Same<B>, B>() {}
+        same::<<Length as PowDimension<Positive<Two>>>::Output, Area>();
+    }
+
+    #[test]
+    fn generic_typenum_bounds_still_imply_dimension_power() {
+        fn consumer<E, P>()
+        where
+            E: Integer + Mul<P>,
+            P: Integer,
+            <E as Mul<P>>::Output: Integer,
+        {
+            fn require<D: PowDimension<P>, P>() {}
+            require::<Dimension<E, E, E, E, E, E, E>, P>();
+        }
+
+        consumer::<P2, P2>();
+    }
 }

@@ -8,8 +8,8 @@ mod root;
 
 pub use algebra::{DivideDimension, MultiplyDimension};
 pub use exponent::{
-    AddExponent, AddMagnitude, Bit0, Bit1, DimensionExponent, NegateExponent, Negative, Positive,
-    SubExponent, SubMagnitude, Zero,
+    AddExponent, AddMagnitude, Bit0, Bit1, DimensionExponent, MulMagnitude, NegateExponent,
+    Negative, Positive, SubExponent, SubMagnitude, Zero,
 };
 pub use model::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,

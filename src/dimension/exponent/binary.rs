@@ -167,12 +167,43 @@ pub trait AddMagnitude<Rhs>: DimensionExponent {
     /// Canonical sum.
     type Output: DimensionExponent;
 }
+
 impl<Lhs, Rhs> AddMagnitude<Rhs> for Lhs
 where
     Lhs: Canonical + AddCarry<Rhs, Carry0>,
     Rhs: Canonical,
 {
     type Output = <Lhs as AddCarry<Rhs, Carry0>>::Output;
+}
+
+/// Multiplies canonical binary magnitudes.
+pub trait MulMagnitude<Rhs>: DimensionExponent {
+    /// Canonical product magnitude.
+    type Output: DimensionExponent;
+}
+
+impl<Rhs: Canonical> MulMagnitude<Rhs> for Zero {
+    type Output = Zero;
+}
+
+impl<N, Rhs> MulMagnitude<Rhs> for Bit0<N>
+where
+    N: NonZero + MulMagnitude<Rhs>,
+    Rhs: Canonical,
+    <N as MulMagnitude<Rhs>>::Output: LowZero,
+{
+    type Output = <<N as MulMagnitude<Rhs>>::Output as LowZero>::Output;
+}
+
+impl<N, Rhs> MulMagnitude<Rhs> for Bit1<N>
+where
+    N: Canonical + MulMagnitude<Rhs>,
+    Rhs: Canonical + AddMagnitude<<<N as MulMagnitude<Rhs>>::Output as LowZero>::Output>,
+    <N as MulMagnitude<Rhs>>::Output: LowZero,
+    <Rhs as AddMagnitude<<<N as MulMagnitude<Rhs>>::Output as LowZero>::Output>>::Output: Canonical,
+{
+    type Output =
+        <Rhs as AddMagnitude<<<N as MulMagnitude<Rhs>>::Output as LowZero>::Output>>::Output;
 }
 
 #[doc(hidden)]
