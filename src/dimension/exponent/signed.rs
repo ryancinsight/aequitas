@@ -1,0 +1,237 @@
+//! Canonical signed exponents over binary magnitudes.
+
+use core::marker::PhantomData;
+
+use super::DimensionExponent;
+use super::binary::{
+    AddMagnitude, CompareMagnitude, Equal, Greater, Less, NonZero, SubMagnitude, Zero,
+};
+
+/// A positive nonzero exponent.
+///
+/// Zero has its own canonical representation, so signed zero wrappers do not
+/// implement [`DimensionExponent`].
+///
+/// ```compile_fail
+/// use aequitas::dimension::{DimensionExponent, Positive, Zero};
+/// fn require_exponent<T: DimensionExponent>() {}
+/// require_exponent::<Positive<Zero>>();
+/// ```
+pub struct Positive<N>(PhantomData<N>);
+
+/// A negative nonzero exponent.
+///
+/// ```compile_fail
+/// use aequitas::dimension::{DimensionExponent, Negative, Zero};
+/// fn require_exponent<T: DimensionExponent>() {}
+/// require_exponent::<Negative<Zero>>();
+/// ```
+pub struct Negative<N>(PhantomData<N>);
+
+#[doc(hidden)]
+pub trait CanonicalSigned: DimensionExponent {}
+
+impl CanonicalSigned for Zero {}
+
+impl<N: NonZero> super::sealed::Sealed for Positive<N> {}
+impl<N: NonZero> DimensionExponent for Positive<N> {
+    const SIGN: i8 = 1;
+    fn magnitude_bits(visitor: &mut impl FnMut(bool)) {
+        N::magnitude_bits(visitor);
+    }
+}
+impl<N: NonZero> CanonicalSigned for Positive<N> {}
+
+impl<N: NonZero> super::sealed::Sealed for Negative<N> {}
+impl<N: NonZero> DimensionExponent for Negative<N> {
+    const SIGN: i8 = -1;
+    fn magnitude_bits(visitor: &mut impl FnMut(bool)) {
+        N::magnitude_bits(visitor);
+    }
+}
+impl<N: NonZero> CanonicalSigned for Negative<N> {}
+
+/// Negates a canonical signed exponent.
+pub trait NegateExponent: DimensionExponent {
+    /// Canonical negated exponent.
+    type Output: DimensionExponent;
+}
+impl NegateExponent for Zero {
+    type Output = Zero;
+}
+impl<N: NonZero> NegateExponent for Positive<N> {
+    type Output = Negative<N>;
+}
+impl<N: NonZero> NegateExponent for Negative<N> {
+    type Output = Positive<N>;
+}
+
+#[doc(hidden)]
+pub trait ResolveDifference<A: NonZero, B: NonZero> {
+    type Output: DimensionExponent;
+}
+impl<A: NonZero, B: NonZero> ResolveDifference<A, B> for Equal {
+    type Output = Zero;
+}
+impl<A, B> ResolveDifference<A, B> for Greater
+where
+    A: NonZero + SubMagnitude<B>,
+    B: NonZero,
+    <A as SubMagnitude<B>>::Output: NonZero,
+{
+    type Output = Positive<<A as SubMagnitude<B>>::Output>;
+}
+impl<A, B> ResolveDifference<A, B> for Less
+where
+    A: NonZero,
+    B: NonZero + SubMagnitude<A>,
+    <B as SubMagnitude<A>>::Output: NonZero,
+{
+    type Output = Negative<<B as SubMagnitude<A>>::Output>;
+}
+
+/// Adds canonical signed exponents.
+pub trait AddExponent<Rhs>: DimensionExponent {
+    /// Canonical signed sum.
+    type Output: DimensionExponent;
+}
+impl<Rhs: CanonicalSigned> AddExponent<Rhs> for Zero {
+    type Output = Rhs;
+}
+impl<N: NonZero> AddExponent<Zero> for Positive<N> {
+    type Output = Positive<N>;
+}
+impl<N: NonZero> AddExponent<Zero> for Negative<N> {
+    type Output = Negative<N>;
+}
+impl<A, B> AddExponent<Positive<B>> for Positive<A>
+where
+    A: NonZero + AddMagnitude<B>,
+    B: NonZero,
+    <A as AddMagnitude<B>>::Output: NonZero,
+{
+    type Output = Positive<<A as AddMagnitude<B>>::Output>;
+}
+impl<A, B> AddExponent<Negative<B>> for Negative<A>
+where
+    A: NonZero + AddMagnitude<B>,
+    B: NonZero,
+    <A as AddMagnitude<B>>::Output: NonZero,
+{
+    type Output = Negative<<A as AddMagnitude<B>>::Output>;
+}
+impl<A, B> AddExponent<Negative<B>> for Positive<A>
+where
+    A: NonZero + CompareMagnitude<B>,
+    B: NonZero,
+    <A as CompareMagnitude<B>>::Output: ResolveDifference<A, B>,
+{
+    type Output = <<A as CompareMagnitude<B>>::Output as ResolveDifference<A, B>>::Output;
+}
+impl<A, B> AddExponent<Positive<B>> for Negative<A>
+where
+    A: NonZero + CompareMagnitude<B>,
+    B: NonZero,
+    <A as CompareMagnitude<B>>::Output: ResolveDifference<A, B>,
+    <<A as CompareMagnitude<B>>::Output as ResolveDifference<A, B>>::Output: NegateExponent,
+{
+    type Output = <<<A as CompareMagnitude<B>>::Output as ResolveDifference<A, B>>::Output as NegateExponent>::Output;
+}
+
+/// Subtracts canonical signed exponents.
+pub trait SubExponent<Rhs>: DimensionExponent {
+    /// Canonical signed difference.
+    type Output: DimensionExponent;
+}
+impl<Lhs, Rhs> SubExponent<Rhs> for Lhs
+where
+    Lhs: CanonicalSigned + AddExponent<<Rhs as NegateExponent>::Output>,
+    Rhs: CanonicalSigned + NegateExponent,
+{
+    type Output = <Lhs as AddExponent<<Rhs as NegateExponent>::Output>>::Output;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::binary::{Bit0, Bit1};
+    use super::*;
+
+    trait Same<T> {}
+    impl<T> Same<T> for T {}
+    fn assert_same<A: Same<B>, B>() {}
+
+    type One = Bit1<Zero>;
+    type Z1<N> = Bit0<N>;
+    type Z2<N> = Z1<Z1<N>>;
+    type Z4<N> = Z2<Z2<N>>;
+    type Z8<N> = Z4<Z4<N>>;
+    type Z16<N> = Z8<Z8<N>>;
+    type Z32<N> = Z16<Z16<N>>;
+    type Z64<N> = Z32<Z32<N>>;
+    type Z128<N> = Z64<Z64<N>>;
+    type O1<N> = Bit1<N>;
+    type O2<N> = O1<O1<N>>;
+    type O4<N> = O2<O2<N>>;
+    type O8<N> = O4<O4<N>>;
+    type O16<N> = O8<O8<N>>;
+    type O32<N> = O16<O16<N>>;
+    type O64<N> = O32<O32<N>>;
+    type O128<N> = O64<O64<N>>;
+
+    #[test]
+    fn mixed_signs_cancel_and_negate_canonically() {
+        assert_same::<<Positive<One> as AddExponent<Negative<One>>>::Output, Zero>();
+        assert_same::<<Negative<One> as NegateExponent>::Output, Positive<One>>();
+        assert_same::<<Zero as NegateExponent>::Output, Zero>();
+    }
+
+    #[test]
+    fn signed_carry_and_borrow_cross_large_boundaries() {
+        assert_same::<
+            <Positive<O32<Zero>> as AddExponent<Positive<One>>>::Output,
+            Positive<Z32<One>>,
+        >();
+        assert_same::<
+            <Negative<O32<Zero>> as AddExponent<Negative<One>>>::Output,
+            Negative<Z32<One>>,
+        >();
+        assert_same::<
+            <Positive<Z32<One>> as AddExponent<Negative<One>>>::Output,
+            Positive<O32<Zero>>,
+        >();
+        assert_same::<
+            <Negative<Z32<One>> as AddExponent<Positive<One>>>::Output,
+            Negative<O32<Zero>>,
+        >();
+        assert_same::<
+            <Positive<O128<Zero>> as AddExponent<Positive<One>>>::Output,
+            Positive<Z128<One>>,
+        >();
+        assert_same::<
+            <Negative<O128<Zero>> as AddExponent<Negative<One>>>::Output,
+            Negative<Z128<One>>,
+        >();
+        assert_same::<
+            <Positive<Z128<One>> as SubExponent<Positive<One>>>::Output,
+            Positive<O128<Zero>>,
+        >();
+        assert_same::<
+            <Negative<Z128<One>> as SubExponent<Negative<One>>>::Output,
+            Negative<O128<Zero>>,
+        >();
+    }
+
+    #[test]
+    fn signed_reflection_preserves_large_magnitude() {
+        let mut bits = [false; 129];
+        let mut len = 0;
+        <Negative<Z128<One>>>::magnitude_bits(&mut |bit| {
+            bits[len] = bit;
+            len += 1;
+        });
+        assert_eq!(<Negative<Z128<One>> as DimensionExponent>::SIGN, -1);
+        assert_eq!(len, 129);
+        assert!(bits[0]);
+        assert!(bits[1..].iter().all(|bit| !bit));
+    }
+}
