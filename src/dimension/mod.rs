@@ -1,11 +1,13 @@
 //! Type-level physical dimensions and their algebra.
 
 mod algebra;
+mod exponent;
 mod model;
 mod pow;
 mod root;
 
 pub use algebra::{DivideDimension, MultiplyDimension};
+pub use exponent::{DimensionExponent, MagnitudeBitVisitor};
 pub use model::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, BaseSemantics, Dimension, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
