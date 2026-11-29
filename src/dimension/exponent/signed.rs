@@ -170,6 +170,7 @@ mod tests {
     type Z32<N> = Z16<Z16<N>>;
     type Z64<N> = Z32<Z32<N>>;
     type Z128<N> = Z64<Z64<N>>;
+    type Z127<N> = Z64<Z32<Z16<Z8<Z4<Z2<Z1<N>>>>>>>;
     type O1<N> = Bit1<N>;
     type O2<N> = O1<O1<N>>;
     type O4<N> = O2<O2<N>>;
@@ -187,6 +188,8 @@ mod tests {
         assert_same::<<Positive<One> as AddExponent<Positive<One>>>::Output, Positive<Two>>();
         assert_same::<<Negative<One> as AddExponent<Negative<One>>>::Output, Negative<Two>>();
         assert_same::<<Zero as AddExponent<Positive<One>>>::Output, Positive<One>>();
+        assert_same::<<Positive<One> as AddExponent<Zero>>::Output, Positive<One>>();
+        assert_same::<<Zero as AddExponent<Negative<One>>>::Output, Negative<One>>();
         assert_same::<<Negative<One> as AddExponent<Zero>>::Output, Negative<One>>();
         assert_same::<<Negative<One> as NegateExponent>::Output, Positive<One>>();
         assert_same::<<Zero as NegateExponent>::Output, Zero>();
@@ -205,6 +208,14 @@ mod tests {
 
     #[test]
     fn signed_carry_and_borrow_cross_large_boundaries() {
+        assert_same::<
+            <Positive<Z127<One>> as AddExponent<Positive<Z127<One>>>>::Output,
+            Positive<Z128<One>>,
+        >();
+        assert_same::<
+            <Negative<Z127<One>> as AddExponent<Negative<Z127<One>>>>::Output,
+            Negative<Z128<One>>,
+        >();
         assert_same::<
             <Positive<O32<Zero>> as AddExponent<Positive<One>>>::Output,
             Positive<Z32<One>>,
