@@ -182,6 +182,9 @@ mod tests {
 
     #[test]
     fn mixed_signs_cancel_and_negate_canonically() {
+        type NegativeDifference = <Positive<One> as AddExponent<Negative<Two>>>::Output;
+        type PositiveDifference = <Negative<One> as AddExponent<Positive<Two>>>::Output;
+
         assert_same::<<Positive<One> as AddExponent<Negative<One>>>::Output, Zero>();
         assert_same::<<Positive<One> as AddExponent<Negative<Two>>>::Output, Negative<One>>();
         assert_same::<<Negative<One> as AddExponent<Positive<Two>>>::Output, Positive<One>>();
@@ -194,8 +197,6 @@ mod tests {
         assert_same::<<Negative<One> as NegateExponent>::Output, Positive<One>>();
         assert_same::<<Zero as NegateExponent>::Output, Zero>();
 
-        type NegativeDifference = <Positive<One> as AddExponent<Negative<Two>>>::Output;
-        type PositiveDifference = <Negative<One> as AddExponent<Positive<Two>>>::Output;
         let mut negative_bit = false;
         let mut positive_bit = false;
         NegativeDifference::magnitude_bits(&mut |bit| negative_bit = bit);
