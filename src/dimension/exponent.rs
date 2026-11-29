@@ -2,6 +2,10 @@
 
 use typenum::{Bit, NInt, NonZero, PInt, UInt, UTerm, Unsigned, Z0};
 
+mod binary;
+
+pub use binary::{AddMagnitude, Bit0, Bit1, SubMagnitude, Zero};
+
 mod sealed {
     pub trait Sealed {}
 }

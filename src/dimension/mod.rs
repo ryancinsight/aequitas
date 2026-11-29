@@ -7,7 +7,7 @@ mod pow;
 mod root;
 
 pub use algebra::{DivideDimension, MultiplyDimension};
-pub use exponent::DimensionExponent;
+pub use exponent::{AddMagnitude, Bit0, Bit1, DimensionExponent, SubMagnitude, Zero};
 pub use model::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, BaseSemantics, Dimension, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
