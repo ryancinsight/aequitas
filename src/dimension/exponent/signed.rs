@@ -1,11 +1,14 @@
 //! Canonical signed exponents over binary magnitudes.
 
 use core::{marker::PhantomData, ops::Mul};
+use typenum::{P2, P3, PartialDiv};
 
 use super::DimensionExponent;
 use super::binary::{
-    AddMagnitude, CompareMagnitude, Equal, Greater, Less, MulMagnitude, NonZero, SubMagnitude, Zero,
+    AddMagnitude, Bit0, Bit1, CompareMagnitude, Equal, Greater, Less, MulMagnitude, NonZero,
+    SubMagnitude, Zero,
 };
+use super::division::DivExact;
 
 /// A positive nonzero exponent.
 ///
@@ -196,6 +199,45 @@ multiply_signed!(Positive, Positive, Positive);
 multiply_signed!(Positive, Negative, Negative);
 multiply_signed!(Negative, Positive, Negative);
 multiply_signed!(Negative, Negative, Positive);
+
+macro_rules! exact_signed_division {
+    ($divisor:ty, $magnitude:ty) => {
+        impl PartialDiv<$divisor> for Zero {
+            type Output = Zero;
+
+            fn partial_div(self, _: $divisor) -> Self::Output {
+                Zero
+            }
+        }
+
+        impl<N, Quotient> PartialDiv<$divisor> for Positive<N>
+        where
+            N: NonZero + DivExact<$magnitude, Output = Quotient>,
+            Quotient: NonZero,
+        {
+            type Output = Positive<Quotient>;
+
+            fn partial_div(self, _: $divisor) -> Self::Output {
+                Positive(PhantomData)
+            }
+        }
+
+        impl<N, Quotient> PartialDiv<$divisor> for Negative<N>
+        where
+            N: NonZero + DivExact<$magnitude, Output = Quotient>,
+            Quotient: NonZero,
+        {
+            type Output = Negative<Quotient>;
+
+            fn partial_div(self, _: $divisor) -> Self::Output {
+                Negative(PhantomData)
+            }
+        }
+    };
+}
+
+exact_signed_division!(P2, Bit0<Bit1<Zero>>);
+exact_signed_division!(P3, Bit1<Bit1<Zero>>);
 
 #[cfg(test)]
 mod tests {

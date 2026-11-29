@@ -3,6 +3,7 @@
 use typenum::{Bit, NInt, NonZero, PInt, UInt, UTerm, Unsigned, Z0};
 
 mod binary;
+mod division;
 mod signed;
 
 pub use binary::{AddMagnitude, Bit0, Bit1, MulMagnitude, SubMagnitude, Zero};
