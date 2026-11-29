@@ -176,6 +176,76 @@ where
 }
 
 #[doc(hidden)]
+pub struct Less;
+#[doc(hidden)]
+pub struct Equal;
+#[doc(hidden)]
+pub struct Greater;
+
+#[doc(hidden)]
+pub trait ResolveComparison<Low> {
+    type Output;
+}
+impl<Low> ResolveComparison<Low> for Less {
+    type Output = Less;
+}
+impl<Low> ResolveComparison<Low> for Equal {
+    type Output = Low;
+}
+impl<Low> ResolveComparison<Low> for Greater {
+    type Output = Greater;
+}
+
+#[doc(hidden)]
+pub trait CompareBits<Rhs> {
+    type Output;
+}
+impl CompareBits<Zero> for Zero {
+    type Output = Equal;
+}
+impl<N: NonZero> CompareBits<Bit0<N>> for Zero {
+    type Output = Less;
+}
+impl<N: Canonical> CompareBits<Bit1<N>> for Zero {
+    type Output = Less;
+}
+impl<N: NonZero> CompareBits<Zero> for Bit0<N> {
+    type Output = Greater;
+}
+impl<N: Canonical> CompareBits<Zero> for Bit1<N> {
+    type Output = Greater;
+}
+
+macro_rules! compare_bits {
+    ($left:ident, $right:ident, $low:ty) => {
+        impl<A, B> CompareBits<$right<B>> for $left<A>
+        where
+            A: Canonical + CompareBits<B>,
+            B: Canonical,
+            <A as CompareBits<B>>::Output: ResolveComparison<$low>,
+        {
+            type Output = <<A as CompareBits<B>>::Output as ResolveComparison<$low>>::Output;
+        }
+    };
+}
+compare_bits!(Bit0, Bit0, Equal);
+compare_bits!(Bit0, Bit1, Less);
+compare_bits!(Bit1, Bit0, Greater);
+compare_bits!(Bit1, Bit1, Equal);
+
+#[doc(hidden)]
+pub trait CompareMagnitude<Rhs>: DimensionExponent {
+    type Output;
+}
+impl<Lhs, Rhs> CompareMagnitude<Rhs> for Lhs
+where
+    Lhs: Canonical + CompareBits<Rhs>,
+    Rhs: Canonical,
+{
+    type Output = <Lhs as CompareBits<Rhs>>::Output;
+}
+
+#[doc(hidden)]
 pub trait SubBorrow<Rhs, Borrow> {
     type Output: Canonical;
 }
