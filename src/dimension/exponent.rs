@@ -5,7 +5,7 @@ use typenum::{Bit, NInt, NonZero, PInt, UInt, UTerm, Unsigned, Z0};
 mod binary;
 mod signed;
 
-pub use binary::{AddMagnitude, Bit0, Bit1, SubMagnitude, Zero};
+pub use binary::{AddMagnitude, Bit0, Bit1, MulMagnitude, SubMagnitude, Zero};
 pub use signed::{AddExponent, NegateExponent, Negative, Positive, SubExponent};
 
 mod sealed {
