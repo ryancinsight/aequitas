@@ -161,6 +161,7 @@ mod tests {
     fn assert_same<A: Same<B>, B>() {}
 
     type One = Bit1<Zero>;
+    type Two = Bit0<One>;
     type Z1<N> = Bit0<N>;
     type Z2<N> = Z1<Z1<N>>;
     type Z4<N> = Z2<Z2<N>>;
@@ -181,8 +182,25 @@ mod tests {
     #[test]
     fn mixed_signs_cancel_and_negate_canonically() {
         assert_same::<<Positive<One> as AddExponent<Negative<One>>>::Output, Zero>();
+        assert_same::<<Positive<One> as AddExponent<Negative<Two>>>::Output, Negative<One>>();
+        assert_same::<<Negative<One> as AddExponent<Positive<Two>>>::Output, Positive<One>>();
+        assert_same::<<Positive<One> as AddExponent<Positive<One>>>::Output, Positive<Two>>();
+        assert_same::<<Negative<One> as AddExponent<Negative<One>>>::Output, Negative<Two>>();
+        assert_same::<<Zero as AddExponent<Positive<One>>>::Output, Positive<One>>();
+        assert_same::<<Negative<One> as AddExponent<Zero>>::Output, Negative<One>>();
         assert_same::<<Negative<One> as NegateExponent>::Output, Positive<One>>();
         assert_same::<<Zero as NegateExponent>::Output, Zero>();
+
+        type NegativeDifference = <Positive<One> as AddExponent<Negative<Two>>>::Output;
+        type PositiveDifference = <Negative<One> as AddExponent<Positive<Two>>>::Output;
+        let mut negative_bit = false;
+        let mut positive_bit = false;
+        NegativeDifference::magnitude_bits(&mut |bit| negative_bit = bit);
+        PositiveDifference::magnitude_bits(&mut |bit| positive_bit = bit);
+        assert_eq!(NegativeDifference::SIGN, -1);
+        assert_eq!(PositiveDifference::SIGN, 1);
+        assert!(negative_bit);
+        assert!(positive_bit);
     }
 
     #[test]
