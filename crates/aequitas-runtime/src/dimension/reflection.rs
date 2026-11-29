@@ -1,21 +1,16 @@
 use super::{Exponent, RuntimeDimension};
-use aequitas::dimension::{Dimension, DimensionExponent, MagnitudeBitVisitor};
+use aequitas::dimension::{Dimension, DimensionExponent};
 use num_bigint::BigInt;
 use num_rational::BigRational;
 
 fn exponent_value<T: DimensionExponent>() -> BigInt {
-    struct Fold(BigInt);
-    impl MagnitudeBitVisitor for Fold {
-        fn visit(&mut self, bit: bool) {
-            self.0 <<= 1_u8;
-            if bit {
-                self.0 += 1_u8;
-            }
+    let mut magnitude = BigInt::from(0_u8);
+    T::magnitude_bits(&mut |bit| {
+        magnitude <<= 1_u8;
+        if bit {
+            magnitude += 1_u8;
         }
-    }
-    let mut fold = Fold(BigInt::from(0_u8));
-    T::magnitude_bits(&mut fold);
-    let magnitude = fold.0;
+    });
     match T::SIGN {
         -1 => -magnitude,
         0 | 1 => magnitude,
