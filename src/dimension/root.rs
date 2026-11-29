@@ -7,8 +7,8 @@
 //! length and `cbrt(volume)` is a length. The general `uom` crate cannot
 //! express fractional dimensions, so this is a strict capability extension.
 //!
-//! Both traits are implemented once, generically over every typenum integer
-//! exponent. Each base exponent is divided through [`typenum::PartialDiv`],
+//! Both traits are implemented once over every exponent that supports exact
+//! division. Each base exponent is divided through [`typenum::PartialDiv`],
 //! which is defined only when the division leaves no remainder. A dimension
 //! with any exponent that is odd (for `sqrt`) or not a multiple of three (for
 //! `cbrt`) therefore has no impl, and trait resolution rejects it for every
@@ -30,11 +30,21 @@
 //! surface. `ReciprocalVolume` roots through `CbrtDimension` to a reciprocal
 //! length.
 
-use typenum::{Integer, P2, P3, PartialDiv};
+use typenum::{P2, P3, PartialDiv};
 
 use super::{BaseSemantics, Dimension};
 
 /// Type-level square root of a physical dimension.
+///
+/// An inexact native root has no implementation.
+///
+/// ```compile_fail
+/// use aequitas::dimension::{Bit1, Dimension, Positive, SqrtDimension, Zero};
+/// type One = Bit1<Zero>;
+/// type Length = Dimension<Positive<One>, Zero, Zero, Zero, Zero, Zero, Zero>;
+/// fn require<D: SqrtDimension>() {}
+/// require::<Length>();
+/// ```
 #[diagnostic::on_unimplemented(
     message = "this type has no even-exponent square root",
     note = "SqrtDimension requires every SI exponent to be divisible by two"
@@ -45,6 +55,14 @@ pub trait SqrtDimension {
 }
 
 /// Type-level cube root of a physical dimension.
+///
+/// ```compile_fail
+/// use aequitas::dimension::{Bit0, Bit1, CbrtDimension, Dimension, Positive, Zero};
+/// type Two = Bit0<Bit1<Zero>>;
+/// type SquaredLength = Dimension<Positive<Two>, Zero, Zero, Zero, Zero, Zero, Zero>;
+/// fn require<D: CbrtDimension>() {}
+/// require::<SquaredLength>();
+/// ```
 #[diagnostic::on_unimplemented(
     message = "this type has no third-exponent cube root",
     note = "CbrtDimension requires every SI exponent to be divisible by three"
@@ -56,20 +74,13 @@ pub trait CbrtDimension {
 
 impl<L, M, T, I, Th, N, J, Semantics> SqrtDimension for Dimension<L, M, T, I, Th, N, J, Semantics>
 where
-    L: Integer + PartialDiv<P2>,
-    M: Integer + PartialDiv<P2>,
-    T: Integer + PartialDiv<P2>,
-    I: Integer + PartialDiv<P2>,
-    Th: Integer + PartialDiv<P2>,
-    N: Integer + PartialDiv<P2>,
-    J: Integer + PartialDiv<P2>,
-    <L as PartialDiv<P2>>::Output: Integer,
-    <M as PartialDiv<P2>>::Output: Integer,
-    <T as PartialDiv<P2>>::Output: Integer,
-    <I as PartialDiv<P2>>::Output: Integer,
-    <Th as PartialDiv<P2>>::Output: Integer,
-    <N as PartialDiv<P2>>::Output: Integer,
-    <J as PartialDiv<P2>>::Output: Integer,
+    L: PartialDiv<P2>,
+    M: PartialDiv<P2>,
+    T: PartialDiv<P2>,
+    I: PartialDiv<P2>,
+    Th: PartialDiv<P2>,
+    N: PartialDiv<P2>,
+    J: PartialDiv<P2>,
 {
     type Output = Dimension<
         <L as PartialDiv<P2>>::Output,
@@ -85,20 +96,13 @@ where
 
 impl<L, M, T, I, Th, N, J, Semantics> CbrtDimension for Dimension<L, M, T, I, Th, N, J, Semantics>
 where
-    L: Integer + PartialDiv<P3>,
-    M: Integer + PartialDiv<P3>,
-    T: Integer + PartialDiv<P3>,
-    I: Integer + PartialDiv<P3>,
-    Th: Integer + PartialDiv<P3>,
-    N: Integer + PartialDiv<P3>,
-    J: Integer + PartialDiv<P3>,
-    <L as PartialDiv<P3>>::Output: Integer,
-    <M as PartialDiv<P3>>::Output: Integer,
-    <T as PartialDiv<P3>>::Output: Integer,
-    <I as PartialDiv<P3>>::Output: Integer,
-    <Th as PartialDiv<P3>>::Output: Integer,
-    <N as PartialDiv<P3>>::Output: Integer,
-    <J as PartialDiv<P3>>::Output: Integer,
+    L: PartialDiv<P3>,
+    M: PartialDiv<P3>,
+    T: PartialDiv<P3>,
+    I: PartialDiv<P3>,
+    Th: PartialDiv<P3>,
+    N: PartialDiv<P3>,
+    J: PartialDiv<P3>,
 {
     type Output = Dimension<
         <L as PartialDiv<P3>>::Output,
@@ -110,4 +114,99 @@ where
         <J as PartialDiv<P3>>::Output,
         BaseSemantics,
     >;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dimension::{Bit0, Bit1, Negative, Positive, Zero};
+    use typenum::Integer;
+
+    trait Same<T> {}
+    impl<T> Same<T> for T {}
+    fn same<A: Same<B>, B>() {}
+
+    type One = Bit1<Zero>;
+    type Two = Bit0<One>;
+    type Three = Bit1<One>;
+    type Four = Bit0<Two>;
+    type Six = Bit0<Three>;
+    type Nine = Bit1<Four>;
+    type Z1<N> = Bit0<N>;
+    type Z2<N> = Z1<Z1<N>>;
+    type Z4<N> = Z2<Z2<N>>;
+    type Z8<N> = Z4<Z4<N>>;
+    type Z16<N> = Z8<Z8<N>>;
+    type Z32<N> = Z16<Z16<N>>;
+    type Z64<N> = Z32<Z32<N>>;
+    type Z128<N> = Z64<Z64<N>>;
+
+    type Square = Dimension<
+        Positive<Two>,
+        Negative<Two>,
+        Zero,
+        Positive<Four>,
+        Negative<Four>,
+        Positive<Six>,
+        Negative<Six>,
+    >;
+    type SquareRoot = Dimension<
+        Positive<One>,
+        Negative<One>,
+        Zero,
+        Positive<Two>,
+        Negative<Two>,
+        Positive<Three>,
+        Negative<Three>,
+    >;
+    type Cube = Dimension<
+        Positive<Three>,
+        Negative<Three>,
+        Zero,
+        Positive<Six>,
+        Negative<Six>,
+        Positive<Nine>,
+        Negative<Nine>,
+    >;
+
+    #[test]
+    fn native_roots_cover_zero_sign_and_every_axis() {
+        same::<<Square as SqrtDimension>::Output, SquareRoot>();
+        same::<<Cube as CbrtDimension>::Output, SquareRoot>();
+    }
+
+    #[test]
+    fn exact_roots_cross_a_wide_boundary() {
+        type WideSquare =
+            Dimension<Positive<Z128<Two>>, Negative<Z128<Two>>, Zero, Zero, Zero, Zero, Zero>;
+        type WideCube =
+            Dimension<Positive<Z128<Three>>, Negative<Z128<Three>>, Zero, Zero, Zero, Zero, Zero>;
+        type WideRoot =
+            Dimension<Positive<Z128<One>>, Negative<Z128<One>>, Zero, Zero, Zero, Zero, Zero>;
+        same::<<WideSquare as SqrtDimension>::Output, WideRoot>();
+        same::<<WideCube as CbrtDimension>::Output, WideRoot>();
+    }
+
+    #[test]
+    fn generic_typenum_bounds_still_imply_exact_roots() {
+        fn square<E>()
+        where
+            E: Integer + PartialDiv<P2>,
+            <E as PartialDiv<P2>>::Output: Integer,
+        {
+            fn require<D: SqrtDimension>() {}
+            require::<Dimension<E, E, E, E, E, E, E>>();
+        }
+        fn cube<E>()
+        where
+            E: Integer + PartialDiv<P3>,
+            <E as PartialDiv<P3>>::Output: Integer,
+        {
+            fn require<D: CbrtDimension>() {}
+            require::<Dimension<E, E, E, E, E, E, E>>();
+        }
+
+        square::<typenum::P2>();
+        cube::<typenum::P3>();
+    }
 }
