@@ -16,10 +16,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "aequitas"
+version = "0.5.0"
+source = "git+https://github.com/ryancinsight/aequitas?rev=ad2662b64a093b0a376be12e50fb98964ab027f1#ad2662b64a093b0a376be12e50fb98964ab027f1"
+dependencies = [
+ "eunomia",
+ "typenum",
+]
+
+[[package]]
 name = "aequitas-python"
 version = "0.1.0"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0",
  "pyo3",
  "typenum",
 ]
@@ -28,7 +37,7 @@ dependencies = [
 name = "aequitas-runtime"
 version = "0.1.0"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0 (git+https://github.com/ryancinsight/aequitas?rev=ad2662b64a093b0a376be12e50fb98964ab027f1)",
  "eunomia",
  "num-bigint",
  "num-rational",

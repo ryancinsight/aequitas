@@ -1,37 +1,25 @@
 use super::{Exponent, RuntimeDimension};
-use aequitas::dimension::Dimension;
+use aequitas::dimension::{Dimension, DimensionExponent, MagnitudeBitVisitor};
 use num_bigint::BigInt;
 use num_rational::BigRational;
-use typenum::{Bit, NInt, NonZero, PInt, UInt, UTerm, Unsigned, Z0};
 
-// Read the full type-level integer. A fixed-width typenum projection could
-// discard high bits before the runtime dimensional algebra ever sees them.
-trait IntegerValue {
-    fn value() -> BigInt;
-}
-impl IntegerValue for UTerm {
-    fn value() -> BigInt {
-        0.into()
+fn exponent_value<T: DimensionExponent>() -> BigInt {
+    struct Fold(BigInt);
+    impl MagnitudeBitVisitor for Fold {
+        fn visit(&mut self, bit: bool) {
+            self.0 <<= 1_u8;
+            if bit {
+                self.0 += 1_u8;
+            }
+        }
     }
-}
-impl IntegerValue for Z0 {
-    fn value() -> BigInt {
-        0.into()
-    }
-}
-impl<U: IntegerValue, B: Bit> IntegerValue for UInt<U, B> {
-    fn value() -> BigInt {
-        (U::value() << 1) + B::U8
-    }
-}
-impl<U: IntegerValue + Unsigned + NonZero> IntegerValue for PInt<U> {
-    fn value() -> BigInt {
-        U::value()
-    }
-}
-impl<U: IntegerValue + Unsigned + NonZero> IntegerValue for NInt<U> {
-    fn value() -> BigInt {
-        -U::value()
+    let mut fold = Fold(BigInt::from(0_u8));
+    T::magnitude_bits(&mut fold);
+    let magnitude = fold.0;
+    match T::SIGN {
+        -1 => -magnitude,
+        0 | 1 => magnitude,
+        _ => unreachable!("invariant: DimensionExponent::SIGN is restricted to -1, 0, or 1"),
     }
 }
 
@@ -44,24 +32,24 @@ pub trait StaticDimension {
 
 impl<L, M, T, I, K, N, J, S> StaticDimension for Dimension<L, M, T, I, K, N, J, S>
 where
-    L: IntegerValue,
-    M: IntegerValue,
-    T: IntegerValue,
-    I: IntegerValue,
-    K: IntegerValue,
-    N: IntegerValue,
-    J: IntegerValue,
+    L: DimensionExponent,
+    M: DimensionExponent,
+    T: DimensionExponent,
+    I: DimensionExponent,
+    K: DimensionExponent,
+    N: DimensionExponent,
+    J: DimensionExponent,
 {
     fn runtime_dimension() -> RuntimeDimension {
         RuntimeDimension::new(
             [
-                L::value(),
-                M::value(),
-                T::value(),
-                I::value(),
-                K::value(),
-                N::value(),
-                J::value(),
+                exponent_value::<L>(),
+                exponent_value::<M>(),
+                exponent_value::<T>(),
+                exponent_value::<I>(),
+                exponent_value::<K>(),
+                exponent_value::<N>(),
+                exponent_value::<J>(),
             ]
             .map(|x| Exponent(BigRational::from_integer(x))),
         )

@@ -21,3 +21,6 @@ captures the exact binary value supplied by a numerical algorithm. Exponents
 are shared by every element of a quantity buffer and remain exact through
 products, quotients and powers. Static quantity reflection preserves all
 seven SI axes. Quantities with distinct meanings can share those axes.
+Static reflection consumes Aequitas' `DimensionExponent` provider contract, so
+the runtime crate keeps `typenum` only for its test fixtures while the static
+dimension crate owns the type-level integer implementation.

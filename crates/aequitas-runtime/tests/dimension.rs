@@ -1,7 +1,10 @@
 //! Exact SI algebra for static and dynamically selected powers.
+#![recursion_limit = "256"]
+
 use aequitas::systems::si::{dimensions, quantities::Pressure};
 use aequitas_runtime::{Exponent, RuntimeDimension, RuntimeQuantity};
 use proptest::prelude::*;
+use typenum::{B0, B1, NInt, PInt, UInt, UTerm};
 
 #[test]
 fn pressure_per_root_second() {
@@ -25,6 +28,43 @@ fn pressure_per_root_second() {
             assert!(Exponent::from_scalar(f64::NAN).is_none());
         });
     });
+}
+
+#[test]
+fn static_reflection_preserves_more_than_128_bits() {
+    type Magnitude = UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UInt<UTerm, B1>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>, B0>;
+    type HugePositive = PInt<Magnitude>;
+    type HugeNegative = NInt<Magnitude>;
+    type Huge = aequitas::dimension::Dimension<
+        HugePositive,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        aequitas::dimension::BaseSemantics,
+    >;
+
+    let reflected = RuntimeDimension::of::<Huge>();
+    assert_eq!(
+        reflected.axes()[0].to_string(),
+        "340282366920938463463374607431768211456"
+    );
+    type Negative = aequitas::dimension::Dimension<
+        HugeNegative,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        typenum::Z0,
+        aequitas::dimension::BaseSemantics,
+    >;
+    assert_eq!(
+        RuntimeDimension::of::<Negative>().axes()[0].to_string(),
+        "-340282366920938463463374607431768211456"
+    );
 }
 
 proptest! {
