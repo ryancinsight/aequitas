@@ -1,5 +1,8 @@
 # Aequitas backlog
 
+[Atlas v1 dependency backlog and release checklist](docs/atlas-v1-handoffs.md)
+
+
 <a id="aequitas-stable-qualification"></a>
 ## AEQUITAS-STABLE-QUALIFICATION — aequitas stable-release qualification [patch] — todo
 - priority: verification; milestone: M-1.0; basis: `e28f4b022781`.
