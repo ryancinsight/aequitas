@@ -4,6 +4,8 @@
 
 [patch] Head `5afb584` has two distinct CI runs. The [manual run](https://github.com/ryancinsight/aequitas/actions/runs/46924188169) started at 16:17:29 UTC on December 2. GitHub registered the [automatic PR run](https://github.com/ryancinsight/aequitas/actions/runs/46924662559) at 16:20:35 UTC. The earlier empty checks list preceded registration. The PR run passed conformance and invoked cargo-semver-checks against base `5615ccf` for core, Python and runtime. Each comparison reported no SemVer update required. The Actions history supplies no explanation for the two earlier superseded revisions without PR runs.
 
+GitHub identified a database-related incident that delayed Actions and webhook delivery. The follow-up head `fce404e` reached GitHub at 17:45 UTC and had no Actions suite after an hour. At 18:48 UTC GitHub reported webhook deliveries had recovered and Actions was still catching up. These observations support a service-side delay. GitHub does not expose a delivery trace for each missing run. [GitHub incident](https://www.githubstatus.com/incidents/121bhnw0ptrb)
+
 Use the PR head SHA and `pull_request` event to identify the automatic run. Its title now records the activity, including `synchronize` for a branch update. [Monitoring commands](README.md#keeping-workspace-versions-aligned)
 
 ## Automated conformance repair
