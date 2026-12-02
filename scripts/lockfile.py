@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Verify the crates.io scalar provider and regenerate the lock outside Atlas."""
+"""Check workspace dependency identities and maintain the Cargo lock outside Atlas."""
 
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -56,7 +57,72 @@ def run_outside_the_overlay(arguments: list[str]) -> subprocess.CompletedProcess
         )
 
 
-def check() -> int:
+def dependency_declarations(data: dict):
+    scopes = [("", data)]
+    scopes.extend((f"target.{target}.", table) for target, table in data.get("target", {}).items())
+    for prefix, table in scopes:
+        for kind in ("dependencies", "dev-dependencies", "build-dependencies"):
+            for alias, spec in table.get(kind, {}).items():
+                fields = spec if isinstance(spec, dict) else {}
+                yield prefix + kind + "." + alias, fields.get("package", alias), fields
+
+
+def inheritance_errors(metadata: dict) -> list[str]:
+    """Report independent declarations of dependencies owned by the workspace."""
+    import tomllib  # The index-only staged check also works on older Python versions.
+
+    def manifest(path: Path) -> dict:
+        with path.open("rb") as source:
+            return tomllib.load(source)
+
+    root = manifest(Path(metadata["workspace_root"]) / "Cargo.toml")
+    shared = {
+        spec.get("package", key) if isinstance(spec, dict) else key
+        for key, spec in root["workspace"].get("dependencies", {}).items()
+    }
+    errors = []
+    members = set(metadata["workspace_members"])
+    for package in metadata["packages"]:
+        if package["id"] not in members:
+            continue
+        for location, name, fields in dependency_declarations(manifest(Path(package["manifest_path"]))):
+            if name in shared and not fields.get("workspace"):
+                errors.append(
+                    f"{package['name']}: {location} declares {name} separately; "
+                    "inherit workspace.dependencies"
+                )
+    return errors
+
+
+def workspace_errors(metadata: dict) -> list[str]:
+    """Each direct dependency on a sibling must resolve to that workspace member."""
+    members = set(metadata["workspace_members"])
+    packages = {package["id"]: package for package in metadata["packages"]}
+    expected = {packages[member]["name"]: member for member in members}
+    errors = inheritance_errors(metadata)
+    for node in metadata["resolve"]["nodes"]:
+        if node["id"] not in members:
+            continue
+        consumer = packages[node["id"]]["name"]
+        for edge in node["deps"]:
+            actual = edge["pkg"]
+            sibling = expected.get(packages[actual]["name"])
+            if sibling is not None and actual != sibling:
+                errors.append(f"{consumer}: {edge['name']} resolves to {actual}, expected {sibling}")
+    return sorted(errors)
+
+
+def semver_packages(metadata: dict) -> list[str]:
+    """List workspace members eligible for crates.io, including non-default members."""
+    members = set(metadata["workspace_members"])
+    return sorted(
+        package["name"] for package in metadata["packages"]
+        if package["id"] in members
+        and (package["publish"] is None or "crates-io" in package["publish"])
+    )
+
+
+def check(*, list_packages: bool = False) -> int:
     if not LOCKFILE.is_file():
         print(f"error: {LOCKFILE} does not exist", file=sys.stderr)
         return 1
@@ -69,12 +135,21 @@ def check() -> int:
     if completed.returncode != 0:
         print(
             "error: Cargo.lock does not resolve under --locked.\n"
-            "Regenerate with python3 scripts/lockfile.py --regenerate.\n\n"
+            "Review shared manifest requirements, then run python3 scripts/lockfile.py --update-workspace.\n\n"
             f"{completed.stderr.strip()}",
             file=sys.stderr,
         )
         return 1
-    print("Cargo.lock resolves under --locked with one crates.io Eunomia provider.")
+    metadata = json.loads(completed.stdout)
+    errors = workspace_errors(metadata)
+    if errors:
+        for error in errors:
+            print(f"error: {error}", file=sys.stderr)
+        return 1
+    if list_packages:
+        print(",".join(semver_packages(metadata)))
+    else:
+        print("Verified the locked workspace dependency identities and crates.io Eunomia provider.")
     return 0
 
 
@@ -102,12 +177,13 @@ def check_staged() -> int:
     return check_provider(blob.stdout)
 
 
-def regenerate() -> int:
-    completed = run_outside_the_overlay(["generate-lockfile"])
+def refresh(*, workspace_only: bool) -> int:
+    arguments = ["update", "--workspace"] if workspace_only else ["generate-lockfile"]
+    completed = run_outside_the_overlay(arguments)
     if completed.returncode != 0:
-        print(f"error: regeneration failed:\n{completed.stderr.strip()}", file=sys.stderr)
+        print(f"error: lockfile update failed:\n{completed.stderr.strip()}", file=sys.stderr)
         return 1
-    print("Cargo.lock regenerated outside the Atlas overlay.")
+    print("Cargo.lock refreshed outside the Atlas overlay.")
     return check()
 
 
@@ -117,12 +193,19 @@ def main() -> int:
     mode.add_argument("--check", action="store_true", help="verify the committed lock")
     mode.add_argument("--check-staged", action="store_true", help="verify the staged lock")
     mode.add_argument("--regenerate", action="store_true", help="regenerate the lock")
+    mode.add_argument("--semver-packages", action="store_true",
+                      help="verify conformance and print crates.io workspace members as CSV")
+    mode.add_argument("--update-workspace", action="store_true",
+                      help="refresh workspace packages while retaining compatible locked dependencies")
     arguments = parser.parse_args()
-    if arguments.regenerate:
-        return regenerate()
     if arguments.check_staged:
         return check_staged()
-    return check()
+    if sys.version_info < (3, 11):
+        print("error: workspace conformance requires Python 3.11 or newer", file=sys.stderr)
+        return 1
+    if arguments.regenerate or arguments.update_workspace:
+        return refresh(workspace_only=arguments.update_workspace)
+    return check(list_packages=arguments.semver_packages)
 
 
 if __name__ == "__main__":

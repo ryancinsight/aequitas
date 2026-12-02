@@ -415,11 +415,31 @@ Install the hooks once per clone:
 git config core.hooksPath .githooks
 ```
 
-The lockfile check verifies the crates.io source and checksum for Eunomia and
-Eunomia Derive, then checks locked Cargo resolution from outside the Atlas
-workspace. Run `python3 scripts/lockfile.py --check` before committing lockfile changes.
-Use `python3 scripts/lockfile.py --regenerate` to refresh it from a directory
-with no Atlas dependency overrides.
+### Keeping workspace versions aligned
+
+Core, runtime and Python have independent package versions. Their manifests inherit
+the shared Aequitas, Eunomia and typenum requirements from `[workspace.dependencies]`
+where used. Core and runtime also inherit their shared test dependencies.
+When moving core to an incompatible release line, update its package
+version and its workspace dependency requirement together. Features such as the
+Python binding’s `std` stay on the consuming member. The Python distribution
+gets its version from the binding’s Cargo manifest.
+
+Run these from the repository with Python 3.11 or newer:
+
+```sh
+python3 scripts/lockfile.py --update-workspace  # refresh Cargo.lock after a version edit
+python3 scripts/lockfile.py --check             # read-only check using the locked graph
+python3 scripts/lockfile.py --semver-packages   # emit the verified crates.io member list
+```
+
+Cargo runs outside the Atlas overlay. The check verifies the two Eunomia registry
+checksums are present, rejects separately declared shared requirements and checks
+that direct sibling dependencies resolve to the workspace package ID. CI and the
+release workflow use the generated package list. Use `--regenerate` for a full
+lockfile refresh. The `--check-staged` hook checks only the staged provider records.
+After a release, verify the normalized archive and run the registry consumer
+separately. [Release checklist](checklist.md)
 
 The release-mode codegen fixture compares typed velocity arithmetic with raw
 scalar division. Layout tests prove the dimension and unit markers are

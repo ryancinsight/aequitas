@@ -1,5 +1,14 @@
 # Aequitas gap audit
 
+## Workspace version conformance
+
+[patch] The guard on planning base `31a0fe7` accepted a real locked graph with Python on local core 0.6.0 and runtime on registry core 0.5.0. Both workflow lists also omitted runtime. The updated [guard](scripts/lockfile.py) checks Cargo package IDs and workspace inheritance. CI and the Rust release workflow use its crates.io member list. The default-branch and scheduled publication paths also depend on the workspace check. The Rust release jobs read their compiler version from `rust-toolchain.toml`.
+
+- In a temporary export, the old check passed the split graph. The new one failed and named the runtime edge and both package IDs. After inheriting the shared requirement and running `--update-workspace`, Cargo resolved one local 0.6.0 core for both 0.1.0 adapters. On the current versions the update left the committed lock byte-identical. All 74 resolved nodes, their edges and enabled features matched the base after normalizing the checkout path.
+- Four offline Cargo resolver tests exercise independent versions and publication eligibility, a renamed edge to an older provider, a copied declaration with a matching resolution, and a target-specific copy. Both workflows passed actionlint 1.7.7 locally. Using that generated list, local cargo-semver-checks against the three published baselines with `--release-type minor` reported 196 passes and 57 skips per package. Hosted workflow results remain pending integration.
+- On Rust 1.97.0 the workspace passed 327 native tests, 56 doctests (one ignored), formatting and all-target/all-feature Clippy. Inspection of both locally packaged adapter manifests found the registry requirement `0.5.0` with defaults disabled. Only Python requested `std`.
+- A fresh Rust 1.95 registry-only consumer resolved core 0.5.0 once for itself and both published 0.1.0 adapters. Conversion of a pressure buffer retained `[3, 4]` and differentiation by the square root of time gave time exponent −5/2. The next provider release still needs its own receipt and downstream tests.
+
 ## Second-pass release audit
 
 **Scope, December 2, 2026.** Reviewed main `5615ccfd9`, the prior plan `4123d9e`, and draft [#185](https://github.com/ryancinsight/aequitas/pull/185) at `4df561762`. The sparse index still lists core 0.5.0, runtime 0.1.0 and Python adapter 0.1.0 as their latest active versions. The crates.io releases and temporary local package rehearsals below are distinct.
@@ -21,7 +30,7 @@ Both probes used the public crates from an external binary on Rust 1.95.0, first
 
 ### Executed qualification probes
 
-- **Public API.** cargo-semver-checks 0.49.0 ran for all three packages with `--release-type minor`, using `--baseline-version` 0.5.0 for core and 0.1.0 for each adapter. Each comparison reported 196 passing checks and 57 skips. This measures compatibility against those releases; rerun after fixes. The two [CI](.github/workflows/ci.yml) and [release](.github/workflows/rust-release.yml) SemVer package lists currently omit runtime.
+- **Public API.** cargo-semver-checks 0.49.0 ran for all three packages with `--release-type minor`, using `--baseline-version` 0.5.0 for core and 0.1.0 for each adapter. Each comparison reported 196 passing checks and 57 skips. This measures compatibility against those releases; rerun after fixes. The two [CI](.github/workflows/ci.yml) and [release](.github/workflows/rust-release.yml) SemVer package lists omitted runtime on that revision.
 - **Wide exponents.** On Rust 1.95.0 with core defaults disabled, an external caller at main recovered sign and all 129 magnitude bits of ±2¹²⁸ for both native and typenum witnesses. Native zero visited no bits. The caller explicitly set its compiler recursion limit to 512 for these deep types.
 - **Code generation.** `cargo rustc --locked --release --test codegen_equivalence -- --emit=asm` on Rust 1.97.0, aarch64-apple-darwin, emitted two calls to the same velocity routine from the [test fixture](tests/codegen_equivalence.rs). Its arithmetic body was one binary64 division followed by return. This covers that operation, compiler and target.
 - **Governance.** Main protection lists verify, both Python bindings jobs, supply-chain and lockfile integrity. The planned [conformance guard](backlog.md#AEQ-CONFORMANCE-GUARD-001) is still absent. PyPI returned 404 for aequitas-python. The registry-backed 0.6/0.2 consumer matrix, future hosted release gates and PyPI installation remain open.
