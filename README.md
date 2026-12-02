@@ -431,8 +431,9 @@ The job checks the committed lock and five generated Rust inventory and Python
 stub files. When it can correct drift, it uploads a patch named for the source
 commit and marks the run failed until the correction lands. Download the
 artifact, extract it, and run `git apply --check conformance.patch && git apply conformance.patch`
-on that revision. A manifest conflict or lock requiring full regeneration
-leaves a diagnostic for the maintainer. Clean runs produce no patch.
+on that revision. The job retains compatible locked versions and proposes a full
+rebuild when the lock is unreadable TOML. A manifest conflict leaves a diagnostic
+for the maintainer. Clean runs produce no patch.
 
 For local diagnosis or a full refresh, use Python 3.11 or newer:
 

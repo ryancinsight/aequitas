@@ -162,7 +162,12 @@ def verified_packages(lockfile: Path) -> list[str] | None:
     if not lockfile.is_file():
         print("error: Cargo.lock is missing. Run python3 scripts/lockfile.py --update-workspace.", file=sys.stderr)
         return None
-    if check_provider(lockfile.read_text(encoding="utf-8")) != 0:
+    try:
+        contents = lockfile.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        print("error: Cargo.lock contains invalid UTF-8. Rebuild it with --regenerate.", file=sys.stderr)
+        return None
+    if check_provider(contents) != 0:
         return None
 
     completed = run_outside_the_overlay(
@@ -227,7 +232,9 @@ def install_verified_lock(candidate: Path, original: bytes | None) -> bool:
         marker.unlink()
 
 
-def refresh(*, workspace_only: bool) -> int:
+def refresh(mode: str) -> int:
+    import tomllib
+
     # Older Cargo silently ignores resolver.lockfile-path and would edit the real lock.
     version = run_outside_the_overlay(["--version"])
     match = re.match(r"cargo (\d+)\.(\d+)", version.stdout)
@@ -239,6 +246,13 @@ def refresh(*, workspace_only: bool) -> int:
         return 1
 
     original = LOCKFILE.read_bytes() if LOCKFILE.exists() else None
+    workspace_only = mode != "regenerate"
+    if mode == "repair" and original is not None:
+        try:
+            tomllib.loads(original.decode("utf-8"))
+        except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+            print("Rebuilding the unreadable lockfile from the workspace manifests.", file=sys.stderr)
+            workspace_only = False
     with tempfile.TemporaryDirectory(dir=REPOSITORY, prefix=".aequitas-lock-") as directory:
         candidate = Path(directory) / "Cargo.lock"
         if workspace_only and original is not None:
@@ -262,10 +276,13 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="verify the committed lock")
     mode.add_argument("--check-staged", action="store_true", help="verify the staged lock")
-    mode.add_argument("--regenerate", action="store_true", help="regenerate the lock")
+    mode.add_argument("--regenerate", dest="refresh_mode", action="store_const", const="regenerate",
+                      help="regenerate the lock")
+    mode.add_argument("--repair", dest="refresh_mode", action="store_const", const="repair",
+                      help="update workspace entries, rebuilding if the lock is unreadable TOML")
     mode.add_argument("--semver-packages", action="store_true",
                       help="verify conformance and print crates.io workspace members as CSV")
-    mode.add_argument("--update-workspace", action="store_true",
+    mode.add_argument("--update-workspace", dest="refresh_mode", action="store_const", const="update",
                       help="refresh workspace packages while retaining compatible locked dependencies")
     arguments = parser.parse_args()
     if arguments.check_staged:
@@ -273,8 +290,8 @@ def main() -> int:
     if sys.version_info < (3, 11):
         print("error: workspace conformance requires Python 3.11 or newer", file=sys.stderr)
         return 1
-    if arguments.regenerate or arguments.update_workspace:
-        return refresh(workspace_only=arguments.update_workspace)
+    if arguments.refresh_mode:
+        return refresh(arguments.refresh_mode)
     packages = verified_packages(LOCKFILE)
     if packages is None:
         return 1

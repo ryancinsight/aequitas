@@ -9,7 +9,7 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 if ! python3 scripts/lockfile.py --check >&2; then
-  python3 scripts/lockfile.py --update-workspace >&2
+  python3 scripts/lockfile.py --repair >&2
 fi
 if ! python3 scripts/generate-surface.py check >&2; then
   python3 scripts/generate-surface.py generate >&2

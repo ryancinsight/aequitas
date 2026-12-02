@@ -76,6 +76,20 @@ class ConformancePatch(unittest.TestCase):
         self.assertEqual(recheck.returncode, 0, recheck.stderr)
         self.assertEqual(recheck.stdout, b"")
 
+    def test_malformed_lock_gets_a_verified_rebuild_patch(self):
+        lock = self.repo / "Cargo.lock"
+        lock.write_bytes(lock.read_bytes() + b"\n[unclosed-table\n")
+        self.commit()
+        result = self.prepare()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.git("reset", "--hard", "--quiet", "HEAD")
+        self.git("apply", "--index", "-", data=result.stdout)
+        self.assertEqual(self.git("diff", "--cached", "--name-only"), b"Cargo.lock\n")
+        self.commit()
+        recheck = self.prepare()
+        self.assertEqual(recheck.returncode, 0, recheck.stderr)
+        self.assertEqual(recheck.stdout, b"")
+
     def test_invalid_manifest_has_diagnostic_and_no_patch(self):
         runtime = self.repo / "crates/aequitas-runtime/Cargo.toml"
         runtime.write_text(runtime.read_text().replace("typenum.workspace = true", 'typenum = "*"'))
