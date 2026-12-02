@@ -436,6 +436,19 @@ on that revision. The job retains compatible locked versions and proposes a full
 rebuild when the lock is unreadable TOML. A manifest conflict leaves a diagnostic
 for the maintainer. Clean runs produce no patch.
 
+To verify an automatic PR update, select the CI run by its event and the pushed
+commit. GitHub can take several minutes to register the run. Repeat the lookup
+if the list is empty, then watch the returned run ID:
+
+```sh
+gh run list --workflow ci.yml --event pull_request --commit "$(git rev-parse HEAD)"
+gh run watch RUN_ID --exit-status
+```
+
+For PRs that change Rust sources or manifests, inspect the informational SemVer
+step for the packages compared and the verdict. A manually dispatched run skips
+that PR-only comparison.
+
 For local diagnosis or a full refresh, use Python 3.11 or newer:
 
 ```sh

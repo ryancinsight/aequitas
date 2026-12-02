@@ -1,5 +1,11 @@
 # Aequitas gap audit
 
+## Automatic PR verification
+
+[patch] Head `5afb584` has two distinct CI runs. The [manual run](https://github.com/ryancinsight/aequitas/actions/runs/46924188169) started at 16:17:29 UTC on December 2. GitHub registered the [automatic PR run](https://github.com/ryancinsight/aequitas/actions/runs/46924662559) at 16:20:35 UTC. The earlier empty checks list preceded registration. The PR run passed conformance and invoked cargo-semver-checks against base `5615ccf` for core, Python and runtime. Each comparison reported no SemVer update required. The Actions history supplies no explanation for the two earlier superseded revisions without PR runs.
+
+Use the PR head SHA and `pull_request` event to identify the automatic run. Its title now records the activity, including `synchronize` for a branch update. [Monitoring commands](README.md#keeping-workspace-versions-aligned)
+
 ## Automated conformance repair
 
 [patch] On `715c86160c07`, CI detected stale lockfiles and binding outputs. A contributor still had to run each generator. The new [workflow](.github/workflows/conformance-repair.yml) runs the existing validators and repair commands in a disposable checkout of the PR head or triggering commit. A verified nonempty diff becomes a downloadable artifact. The job has read-only repository permissions.
@@ -12,7 +18,7 @@ Four end-to-end Git tests cover a clean revision, a combined stale lock and dele
 
 - The [CLI regressions](scripts/test_lockfile_cli.py) run the installed Python interpreter, Git index and Cargo resolver against disposable copies of the working source. The combined suite passes **13 tests** after warming a new Cargo home with `--check` and running the cases offline. It follows diagnostics through repair and a second check, including malformed TOML, an absent lock and a valid working copy with a damaged staged blob.
 - Both update modes validate before installing a candidate. An invalid provider resolved through a real path override preserved the pre-existing lock bytes or the absence of a lock. Four concurrent update processes produced one verified runtime version in a separate rehearsal. Explicit Rust 1.95 passed the read-only check and rejected repair before writing. The pinned Rust 1.97 toolchain supports isolated repairs.
-- The CI workflow passed actionlint locally. The workspace passed formatting, Clippy, 327 native tests and 56 doctests with one ignored. A fresh registry-only Rust 1.95 consumer resolved a single core 0.5.0 for both published adapters and retained the pressure buffer values with the exact time exponent −5/2. Hosted results remain pending.
+- The CI workflow passed actionlint locally. The workspace passed formatting, Clippy, 327 native tests and 56 doctests with one ignored. A fresh registry-only Rust 1.95 consumer resolved a single core 0.5.0 for both published adapters and retained the pressure buffer values with the exact time exponent −5/2. The automatic PR run on `5afb584` subsequently passed the hosted checks.
 
 ## Workspace version conformance
 
