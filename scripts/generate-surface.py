@@ -442,10 +442,16 @@ def targets(root: Path) -> dict[str, Path]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("generate", "check"))
+    parser.add_argument("mode", choices=("generate", "check", "paths"))
     args = parser.parse_args()
 
     root = repo_root(Path(__file__))
+    destinations = targets(root)
+    if args.mode == "paths":
+        for path in destinations.values():
+            print(path.relative_to(root).as_posix())
+        return 0
+
     quantities = collect_quantities(root)
     units = collect_units(root)
     prefixes = collect_prefixes(root)
@@ -471,8 +477,6 @@ def main() -> int:
         "extension_stub": render_extension_stub(classes, dimension_types),
         "package_stub": render_package_stub(quantities, units, affine),
     }
-    destinations = targets(root)
-
     stale = 0
     for key, path in destinations.items():
         relative = path.relative_to(root)

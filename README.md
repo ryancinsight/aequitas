@@ -415,11 +415,69 @@ Install the hooks once per clone:
 git config core.hooksPath .githooks
 ```
 
-The lockfile check verifies the crates.io source and checksum for Eunomia and
-Eunomia Derive, then checks locked Cargo resolution from outside the Atlas
-workspace. Run `python3 scripts/lockfile.py --check` before committing lockfile changes.
-Use `python3 scripts/lockfile.py --regenerate` to refresh it from a directory
-with no Atlas dependency overrides.
+### Keeping workspace versions aligned
+
+Core, runtime and Python have independent package versions. Their manifests inherit
+the shared Aequitas, Eunomia and typenum requirements from `[workspace.dependencies]`
+where used. Core and runtime also inherit their shared test dependencies.
+When moving core to an incompatible release line, update its package
+version and its workspace dependency requirement together. Features such as the
+Python binding’s `std` stay on the consuming member. The Python distribution
+gets its version from the binding’s Cargo manifest.
+
+[CI](.github/workflows/ci.yml) calls [Conformance repair](.github/workflows/conformance-repair.yml)
+on pull requests and pushes to main. The repair workflow also runs Mondays at
+07:43 UTC. Both workflows support manual dispatch on a selected branch.
+The job checks the committed lock and five generated Rust inventory and Python
+stub files. When it can correct drift, it uploads a patch named for the source
+commit and marks the run failed until the correction lands. Download the
+artifact, extract it, and run `git apply --check conformance.patch && git apply conformance.patch`
+on that revision. The job retains compatible locked versions and proposes a full
+rebuild when the lock is unreadable TOML. A manifest conflict leaves a diagnostic
+for the maintainer. Clean runs produce no patch.
+
+To verify an automatic PR update, select the CI run by its event and the pushed
+commit. GitHub can take several minutes to register the run. Repeat the lookup
+if the list is empty. The PR checks page can show the run link sooner. Watch
+the returned run ID:
+
+```sh
+gh run list --workflow ci.yml --event pull_request --commit "$(git rev-parse HEAD)"
+gh run watch RUN_ID --exit-status
+```
+
+For PRs that change Rust sources or manifests, inspect the `SemVer (informational)`
+job for the packages compared and the verdict. A manually dispatched run skips
+that PR-only comparison.
+
+For local diagnosis or a full refresh, use Python 3.11 or newer:
+
+```sh
+python3 scripts/lockfile.py --update-workspace  # refresh Cargo.lock after a version edit
+python3 scripts/lockfile.py --check             # read-only check using the locked graph
+python3 scripts/lockfile.py --semver-packages   # emit the verified crates.io member list
+```
+
+Cargo runs outside the Atlas overlay. The check verifies the two Eunomia registry
+checksums are present, rejects separately declared shared requirements and checks
+that direct sibling dependencies resolve to the workspace package ID. CI and the
+release workflow use the generated package list. A crates.io member needs a registry
+version requirement for each sibling it ships as a normal or build dependency.
+
+Both repair modes resolve and check a temporary lock before replacing `Cargo.lock`.
+`--update-workspace` starts from the current lock. Use `--regenerate` to resolve
+from scratch. Repairs require Cargo 1.97+ for isolated lockfile resolution. With
+rustup, the script selects the repository toolchain unless `RUSTUP_TOOLCHAIN` is
+explicitly set. A failed check reports the affected dependency on stderr.
+If two repairs overlap, retry after the other writer finishes. If a terminated
+process leaves `.aequitas-lock-update`, confirm the updater has stopped before
+removing that marker and retrying.
+
+The `--check-staged` hook reads the Git index. After correcting a staged provider
+error, run `--check`, stage the verified lock with `git add -- Cargo.lock`, and
+rerun `--check-staged`.
+After a release, verify the normalized archive and run the registry consumer
+separately. [Release checklist](checklist.md)
 
 The release-mode codegen fixture compares typed velocity arithmetic with raw
 scalar division. Layout tests prove the dimension and unit markers are
