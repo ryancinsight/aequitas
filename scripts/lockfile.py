@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,26 +36,36 @@ def provider_errors(lockfile: str) -> list[str]:
     return errors
 
 
-def check_provider(lockfile: str) -> int:
+def check_provider(lockfile: str, *, staged: bool = False) -> int:
     errors = provider_errors(lockfile)
     if not errors:
         return 0
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
-    print("Regenerate with python3 scripts/lockfile.py --regenerate.", file=sys.stderr)
+    if staged:
+        print("Verify the working copy with --check, then stage the repair with git add -- Cargo.lock.", file=sys.stderr)
+    else:
+        print("Check the Eunomia dependency source and any [patch] overrides before rebuilding with --regenerate.", file=sys.stderr)
     return 1
 
 
-def run_outside_the_overlay(arguments: list[str]) -> subprocess.CompletedProcess[str]:
-    """Keep Cargo from loading a parent workspace's local dependency overrides."""
+def run_outside_the_overlay(arguments: list[str], *, lockfile: Path | None = None) -> subprocess.CompletedProcess[str]:
+    """Select the checkout's toolchain even when Cargo runs outside its directory."""
+    import tomllib
+
+    env = os.environ.copy()
+    if "RUSTUP_TOOLCHAIN" not in env:
+        with (REPOSITORY / "rust-toolchain.toml").open("rb") as source:
+            env["RUSTUP_TOOLCHAIN"] = tomllib.load(source)["toolchain"]["channel"]
+    command = ["cargo", *arguments]
+    if lockfile is not None:
+        # CLI config takes precedence over Cargo home config and environment overrides.
+        setting = "resolver.lockfile-path=" + json.dumps(str(lockfile), ensure_ascii=False)
+        command.extend(["--manifest-path", str(MANIFEST), "--config", setting])
     with tempfile.TemporaryDirectory() as neutral_directory:
         return subprocess.run(
-            ["cargo", *arguments, "--manifest-path", str(MANIFEST)],
-            cwd=neutral_directory,
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
+            command, cwd=neutral_directory, env=env, capture_output=True,
+            encoding="utf-8", errors="replace", check=False,
         )
 
 
@@ -100,6 +112,18 @@ def workspace_errors(metadata: dict) -> list[str]:
     packages = {package["id"]: package for package in metadata["packages"]}
     expected = {packages[member]["name"]: member for member in members}
     errors = inheritance_errors(metadata)
+    for member in members:
+        package = packages[member]
+        if not crates_io_eligible(package):
+            continue
+        for dep in package["dependencies"]:
+            if dep["name"] in expected and dep["kind"] != "dev" and dep["req"] == "*":
+                provider = packages[expected[dep["name"]]]
+                errors.append(
+                    f"{package['name']}: {dep['rename'] or dep['name']} needs a registry version "
+                    f"requirement for {dep['name']} (workspace version {provider['version']}). "
+                    "Set version in the dependency declaration, using [workspace.dependencies] when inherited."
+                )
     for node in metadata["resolve"]["nodes"]:
         if node["id"] not in members:
             continue
@@ -112,45 +136,48 @@ def workspace_errors(metadata: dict) -> list[str]:
     return sorted(errors)
 
 
+def crates_io_eligible(package: dict) -> bool:
+    return package["publish"] is None or "crates-io" in package["publish"]
+
+
 def semver_packages(metadata: dict) -> list[str]:
     """List workspace members eligible for crates.io, including non-default members."""
     members = set(metadata["workspace_members"])
     return sorted(
         package["name"] for package in metadata["packages"]
         if package["id"] in members
-        and (package["publish"] is None or "crates-io" in package["publish"])
+        and crates_io_eligible(package)
     )
 
 
-def check(*, list_packages: bool = False) -> int:
-    if not LOCKFILE.is_file():
-        print(f"error: {LOCKFILE} does not exist", file=sys.stderr)
-        return 1
-    if check_provider(LOCKFILE.read_text(encoding="utf-8")) != 0:
-        return 1
+def report_cargo_error(stderr: str) -> None:
+    print(stderr.strip(), file=sys.stderr)
+    if "failed to parse lock file" in stderr and "TOML parse error" in stderr:
+        print("Rebuild the malformed Cargo.lock with python3 scripts/lockfile.py --regenerate.", file=sys.stderr)
+    elif "--locked" in stderr:
+        print("After correcting the manifests, run python3 scripts/lockfile.py --update-workspace.", file=sys.stderr)
+
+
+def verified_packages(lockfile: Path) -> list[str] | None:
+    if not lockfile.is_file():
+        print("error: Cargo.lock is missing. Run python3 scripts/lockfile.py --update-workspace.", file=sys.stderr)
+        return None
+    if check_provider(lockfile.read_text(encoding="utf-8")) != 0:
+        return None
 
     completed = run_outside_the_overlay(
-        ["metadata", "--locked", "--format-version", "1", "--all-features"]
+        ["metadata", "--locked", "--format-version", "1", "--all-features"], lockfile=lockfile,
     )
     if completed.returncode != 0:
-        print(
-            "error: Cargo.lock does not resolve under --locked.\n"
-            "Review shared manifest requirements, then run python3 scripts/lockfile.py --update-workspace.\n\n"
-            f"{completed.stderr.strip()}",
-            file=sys.stderr,
-        )
-        return 1
+        report_cargo_error(completed.stderr)
+        return None
     metadata = json.loads(completed.stdout)
     errors = workspace_errors(metadata)
     if errors:
         for error in errors:
             print(f"error: {error}", file=sys.stderr)
-        return 1
-    if list_packages:
-        print(",".join(semver_packages(metadata)))
-    else:
-        print("Verified the locked workspace dependency identities and crates.io Eunomia provider.")
-    return 0
+        return None
+    return semver_packages(metadata)
 
 
 def check_staged() -> int:
@@ -174,17 +201,60 @@ def check_staged() -> int:
     if blob.returncode != 0:
         print("error: the staged change removes Cargo.lock", file=sys.stderr)
         return 1
-    return check_provider(blob.stdout)
+    return check_provider(blob.stdout, staged=True)
+
+
+def install_verified_lock(candidate: Path, original: bytes | None) -> bool:
+    """Serialize the compare-and-replace step across instances of this updater."""
+    marker = REPOSITORY / ".aequitas-lock-update"
+    try:
+        marker.touch(exist_ok=False)
+    except FileExistsError:
+        print(f"error: {marker.name} is held by another repair. Review and retry.", file=sys.stderr)
+        return False
+    try:
+        current = LOCKFILE.read_bytes() if LOCKFILE.exists() else None
+        if current == candidate.read_bytes():
+            return True
+        if current != original:
+            print("error: Cargo.lock changed during verification. Review it and retry.", file=sys.stderr)
+            return False
+        if current is not None:
+            shutil.copymode(LOCKFILE, candidate)
+        candidate.replace(LOCKFILE)
+        return True
+    finally:
+        marker.unlink()
 
 
 def refresh(*, workspace_only: bool) -> int:
-    arguments = ["update", "--workspace"] if workspace_only else ["generate-lockfile"]
-    completed = run_outside_the_overlay(arguments)
-    if completed.returncode != 0:
-        print(f"error: lockfile update failed:\n{completed.stderr.strip()}", file=sys.stderr)
+    # Older Cargo silently ignores resolver.lockfile-path and would edit the real lock.
+    version = run_outside_the_overlay(["--version"])
+    match = re.match(r"cargo (\d+)\.(\d+)", version.stdout)
+    if version.returncode or not match or tuple(map(int, match.groups())) < (1, 97):
+        print("error: lockfile repair requires Cargo 1.97+ for isolated resolution. "
+              "Use the repository toolchain.", file=sys.stderr)
+        if version.stderr:
+            print(version.stderr.strip(), file=sys.stderr)
         return 1
-    print("Cargo.lock refreshed outside the Atlas overlay.")
-    return check()
+
+    original = LOCKFILE.read_bytes() if LOCKFILE.exists() else None
+    with tempfile.TemporaryDirectory(dir=REPOSITORY, prefix=".aequitas-lock-") as directory:
+        candidate = Path(directory) / "Cargo.lock"
+        if workspace_only and original is not None:
+            candidate.write_bytes(original)
+        arguments = ["update", "--workspace"] if workspace_only else ["generate-lockfile"]
+        completed = run_outside_the_overlay(arguments, lockfile=candidate)
+        if completed.returncode != 0:
+            report_cargo_error(completed.stderr)
+            return 1
+        if verified_packages(candidate) is None:
+            return 1
+
+        if not install_verified_lock(candidate, original):
+            return 1
+    print("Verified Cargo.lock against the workspace manifests.")
+    return 0
 
 
 def main() -> int:
@@ -205,7 +275,14 @@ def main() -> int:
         return 1
     if arguments.regenerate or arguments.update_workspace:
         return refresh(workspace_only=arguments.update_workspace)
-    return check(list_packages=arguments.semver_packages)
+    packages = verified_packages(LOCKFILE)
+    if packages is None:
+        return 1
+    if arguments.semver_packages:
+        print(",".join(packages))
+    else:
+        print("Verified the locked workspace dependency identities and crates.io Eunomia provider.")
+    return 0
 
 
 if __name__ == "__main__":

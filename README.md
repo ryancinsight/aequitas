@@ -436,8 +436,21 @@ python3 scripts/lockfile.py --semver-packages   # emit the verified crates.io me
 Cargo runs outside the Atlas overlay. The check verifies the two Eunomia registry
 checksums are present, rejects separately declared shared requirements and checks
 that direct sibling dependencies resolve to the workspace package ID. CI and the
-release workflow use the generated package list. Use `--regenerate` for a full
-lockfile refresh. The `--check-staged` hook checks only the staged provider records.
+release workflow use the generated package list. A crates.io member needs a registry
+version requirement for each sibling it ships as a normal or build dependency.
+
+Both repair modes resolve and check a temporary lock before replacing `Cargo.lock`.
+`--update-workspace` starts from the current lock. Use `--regenerate` to resolve
+from scratch. Repairs require Cargo 1.97+ for isolated lockfile resolution. With
+rustup, the script selects the repository toolchain unless `RUSTUP_TOOLCHAIN` is
+explicitly set. A failed check reports the affected dependency on stderr.
+If two repairs overlap, retry after the other writer finishes. If a terminated
+process leaves `.aequitas-lock-update`, confirm the updater has stopped before
+removing that marker and retrying.
+
+The `--check-staged` hook reads the Git index. After correcting a staged provider
+error, run `--check`, stage the verified lock with `git add -- Cargo.lock`, and
+rerun `--check-staged`.
 After a release, verify the normalized archive and run the registry consumer
 separately. [Release checklist](checklist.md)
 

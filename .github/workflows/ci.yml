@@ -71,7 +71,7 @@ jobs:
           packages="$(python3 scripts/lockfile.py --semver-packages)"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
       - name: Test version conformance
-        run: python3 -B scripts/test_workspace_versions.py
+        run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
       - name: Format
         run: cargo fmt --all -- --check
       - name: Feature check

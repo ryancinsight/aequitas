@@ -8,6 +8,7 @@ The [backlog](backlog.md#aequitas-stable-qualification) owns release scope. This
 - [x] [patch] Exercise published core 0.5.0 on Rust 1.95 with defaults enabled and disabled. Require one Eunomia identity, the 10 K / 18 °F subtraction result and compiler rejection of absolute addition. This closes the baseline evidence for the planned 0.5.1 checkpoint. [Results](gap_audit.md#december-2026-sprint-baseline)
 - [x] [patch] Repeat the published and source checks for the two exponent conversions. Both lose information for callable inputs. The [second-pass audit](gap_audit.md#second-pass-release-audit) records the inputs, expected values and observed values.
 - [x] [patch] Enforce inherited shared dependencies and resolved sibling identity. Discover crates.io members for CI and release SemVer. Exercise the guard on a split graph and on an aligned core 0.6 rehearsal with independently versioned adapters. [Results](gap_audit.md#workspace-version-conformance)
+- [x] [patch] Exercise rejected and corrected manifests through the CLI. Verify stale, missing, overridden and staged locks, isolated repair, and retry after a competing writer. [Repair evidence](gap_audit.md#lockfile-repair-verification)
 
 ## Core sprints — 0.5.1 maintenance candidate, then 0.6.0
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [patch] Validate registry requirements for publishable sibling dependencies and verify candidate lockfiles before replacing the repository lock.
 - [patch] Check shared dependency declarations and locked sibling package identities. Derive SemVer coverage for CI and release from crates.io-eligible workspace members.
 
 ## [aequitas-runtime 0.1.0](https://crates.io/crates/aequitas-runtime/0.1.0) — 2026-11-22

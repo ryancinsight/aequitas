@@ -1,5 +1,13 @@
 # Aequitas gap audit
 
+## Lockfile repair verification
+
+[patch] On base `d926d270c625`, the SemVer package list included runtime after the core dependency lost its registry requirement. Cargo then rejected the runtime package because it could not normalize the path dependency. Both lockfile repair modes rewrote the repository lock before reporting a copied requirement. On Cargo 1.97, a valid external lock selected through `CARGO_RESOLVER_LOCKFILE_PATH` also let a stale repository lock pass.
+
+- The [CLI regressions](scripts/test_lockfile_cli.py) run the installed Python interpreter, Git index and Cargo resolver against disposable copies of the working source. The combined suite passes **13 tests** after warming a new Cargo home with `--check` and running the cases offline. It follows diagnostics through repair and a second check, including malformed TOML, an absent lock and a valid working copy with a damaged staged blob.
+- Both update modes validate before installing a candidate. An invalid provider resolved through a real path override preserved the pre-existing lock bytes or the absence of a lock. Four concurrent update processes produced one verified runtime version in a separate rehearsal. Explicit Rust 1.95 passed the read-only check and rejected repair before writing. The pinned Rust 1.97 toolchain supports isolated repairs.
+- The CI workflow passed actionlint locally. The workspace passed formatting, Clippy, 327 native tests and 56 doctests with one ignored. A fresh registry-only Rust 1.95 consumer resolved a single core 0.5.0 for both published adapters and retained the pressure buffer values with the exact time exponent −5/2. Hosted results remain pending.
+
 ## Workspace version conformance
 
 [patch] The guard on planning base `31a0fe7` accepted a real locked graph with Python on local core 0.6.0 and runtime on registry core 0.5.0. Both workflow lists also omitted runtime. The updated [guard](scripts/lockfile.py) checks Cargo package IDs and workspace inheritance. CI and the Rust release workflow use its crates.io member list. The default-branch and scheduled publication paths also depend on the workspace check. The Rust release jobs read their compiler version from `rust-toolchain.toml`.

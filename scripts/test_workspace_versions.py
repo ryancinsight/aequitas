@@ -28,11 +28,11 @@ class WorkspaceVersions(unittest.TestCase):
             f'[package]\nname = "{name}"\nversion = "{version}"\nedition = "2021"\n{extra}\n'
         )
 
-    def resolve(self, provider_path, table="dependencies"):
+    def resolve(self, provider_path, table="dependencies", requirement=">=0.5, <0.7"):
         with (self.root / "adapter/Cargo.toml").open("a") as manifest:
             manifest.write(
                 f'\n[{table}]\n'
-                f'units = {{ package = "provider", path = "{provider_path}" }}\n'
+                f'units = {{ package = "provider", path = "{provider_path}", version = "{requirement}" }}\n'
             )
         return json.loads(subprocess.check_output(
             ["cargo", "metadata", "--offline", "--all-features", "--format-version", "1"],
@@ -60,6 +60,19 @@ class WorkspaceVersions(unittest.TestCase):
             "adapter: target.cfg(windows).build-dependencies.units declares provider separately; "
             "inherit workspace.dependencies"
         ])
+
+    def test_dev_only_wildcard_can_resolve_a_sibling(self):
+        metadata = self.resolve("..", "dev-dependencies", "*")
+        self.assertEqual(lockfile.workspace_errors(metadata), [])
+
+    def test_private_member_can_use_a_path_only_sibling(self):
+        manifest = self.root / "adapter/Cargo.toml"
+        with manifest.open("a") as out:
+            out.write('publish = false\n[dependencies]\nprovider = { path = ".." }\n')
+        metadata = json.loads(subprocess.check_output(
+            ["cargo", "metadata", "--offline", "--format-version", "1"], cwd=self.root, timeout=60,
+        ))
+        self.assertEqual(lockfile.workspace_errors(metadata), [])
 
     def test_renamed_edge_to_another_provider(self):
         self.write_crate(self.root.parent / "previous", "provider", "0.5.0")
