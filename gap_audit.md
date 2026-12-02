@@ -1,5 +1,31 @@
 # Aequitas gap audit
 
+## Second-pass release audit
+
+**Scope, December 2, 2026.** Reviewed main `5615ccfd9`, the prior plan `4123d9e`, and draft [#185](https://github.com/ryancinsight/aequitas/pull/185) at `4df561762`. The sparse index still lists core 0.5.0, runtime 0.1.0 and Python adapter 0.1.0 as their latest active versions. The crates.io releases and temporary local package rehearsals below are distinct.
+
+### Reproduced correctness gaps
+
+| Public operation | Independent expectation | Actual result and affected versions |
+| --- | --- | --- |
+| [Quantity integer power](src/quantity/pow.rs) | For positive integer n, 0ⁿ = 0. A length raised to n has length exponent n. | A Rust 1.95 caller evaluated `Length::<f64>::from_base(0.0).powi::<typenum::P4294967296>().into_base()` as **1.0** on both registry core 0.5.0 and main. The dimension uses the full power; the value path passes `P::to_i32()`, which yields zero for 2³². This is the first core maintenance candidate. |
+| [Static dimension to Python protocol tag](crates/aequitas-python/src/tag/derive.rs) | A length exponent of 256 is outside the protocol-v1 interval [−128, 127]. Assigning it dimensionless identity loses the unit. | Using `D = Dimension<P256,Z0,Z0,Z0,Z0,Z0,Z0>`, the same caller observed `D::TAG.exponents()[0] == 0` on registry adapter 0.1.0 and main. Each type axis projects through `Integer::I8`. The [wire reader](crates/aequitas-python/src/consumer/value.rs) checks the incoming range, but the [extractor](crates/aequitas-python/src/consumer/dimensioned.rs) compares that input with the derived expected tag. The reproduced case concerns custom dimensions; it does not establish a failure for a catalog unit. |
+
+Both probes used the public crates from an external binary on Rust 1.95.0, first against exact registry versions, then with core and binding redirected to the reviewed checkout. These are observed failures of value or identity even when compilation and API checks pass. [Fix order and boundary cases](checklist.md#core-sprints--051-maintenance-candidate-then-060)
+
+### Release order and consumer identity
+
+1. **Provider staging.** In a temporary export, changing only the core package version to 0.6.0 made Cargo reject Python’s inherited `^0.5.0` path requirement. Advancing the matching workspace requirement restored resolution. Locked metadata then contained local core 0.6.0 for Python, registry core 0.5.0 for runtime, and one Eunomia 0.12.1. All 327 workspace tests passed in that split graph. `cargo package --locked -p aequitas@0.6.0` verified the unpacked provider. A 0.6 registry receipt and a cross-crate exchange using it remain outstanding.
+2. **Runtime staging.** A three-way merge of draft #185 with main conflicts in exactly two files: `src/dimension/exponent.rs` and `src/dimension/mod.rs`. In a separate export, retained main’s provider code, applied the draft runtime implementation and tests, and resolved its proposed 0.2.0 manifest against local core 0.6.0. All four runtime integration tests passed. An external MSRV caller reflected native +2¹²⁸ and −2¹²⁸ on separate axes in one dimension, obtaining exactly ±340282366920938463463374607431768211456. This exercise used a local patch; the draft itself still pins a Git revision.
+3. **Kwavers scope.** [Kwavers main at bd5b39f](https://github.com/ryancinsight/kwavers/blob/bd5b39f708766d626cbc9e64a2e012bea610a966/Cargo.toml) requests core 0.5 and Python adapter 0.1. [Its Python consumer](https://github.com/ryancinsight/kwavers/blob/bd5b39f708766d626cbc9e64a2e012bea610a966/crates/kwavers-python/src/quantity_args/mod.rs) reuses the structural protocol and distinguishes finite-only fields from a focus-distance field allowing infinity. Released kwavers-medium 6.0.0 depends on core 0.5. The runtime derivative suite belongs to the separate local Kwavers revision `b808470d4`. Each adapter sprint must name the downstream revision and dependency graph it actually tested.
+
+### Executed qualification probes
+
+- **Public API.** cargo-semver-checks 0.49.0 ran for all three packages with `--release-type minor`, using `--baseline-version` 0.5.0 for core and 0.1.0 for each adapter. Each comparison reported 196 passing checks and 57 skips. This measures compatibility against those releases; rerun after fixes. The two [CI](.github/workflows/ci.yml) and [release](.github/workflows/rust-release.yml) SemVer package lists currently omit runtime.
+- **Wide exponents.** On Rust 1.95.0 with core defaults disabled, an external caller at main recovered sign and all 129 magnitude bits of ±2¹²⁸ for both native and typenum witnesses. Native zero visited no bits. The caller explicitly set its compiler recursion limit to 512 for these deep types.
+- **Code generation.** `cargo rustc --locked --release --test codegen_equivalence -- --emit=asm` on Rust 1.97.0, aarch64-apple-darwin, emitted two calls to the same velocity routine from the [test fixture](tests/codegen_equivalence.rs). Its arithmetic body was one binary64 division followed by return. This covers that operation, compiler and target.
+- **Governance.** Main protection lists verify, both Python bindings jobs, supply-chain and lockfile integrity. The planned [conformance guard](backlog.md#AEQ-CONFORMANCE-GUARD-001) is still absent. PyPI returned 404 for aequitas-python. The registry-backed 0.6/0.2 consumer matrix, future hosted release gates and PyPI installation remain open.
+
 ## December 2026 sprint baseline
 
 At [5615ccfd9](https://github.com/ryancinsight/aequitas/tree/5615ccfd9f3df95f34df4e4058e295f58ba24aa6) on December 2, the manifests and active crates.io versions agree: [core 0.5.0](https://crates.io/crates/aequitas/0.5.0), [runtime 0.1.0](https://crates.io/crates/aequitas-runtime/0.1.0) and [Python adapter 0.1.0](https://crates.io/crates/aequitas-python/0.1.0). The PyPI project endpoint returned 404. The runtime receipt below remains the record of its first release.
