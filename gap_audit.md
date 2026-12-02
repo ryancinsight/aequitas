@@ -1,5 +1,13 @@
 # Aequitas gap audit
 
+## December 2026 sprint baseline
+
+At [5615ccfd9](https://github.com/ryancinsight/aequitas/tree/5615ccfd9f3df95f34df4e4058e295f58ba24aa6) on December 2, the manifests and active crates.io versions agree: [core 0.5.0](https://crates.io/crates/aequitas/0.5.0), [runtime 0.1.0](https://crates.io/crates/aequitas-runtime/0.1.0) and [Python adapter 0.1.0](https://crates.io/crates/aequitas-python/0.1.0). The PyPI project endpoint returned 404. The runtime receipt below remains the record of its first release.
+
+[Runtime #172](https://github.com/ryancinsight/aequitas/pull/172), [Python units #171](https://github.com/ryancinsight/aequitas/pull/171) and [core reflection #184](https://github.com/ryancinsight/aequitas/pull/184) have merged. Main also implements native signed exponent algebra and exact roots. Runtime still decodes typenum privately. [Draft #185](https://github.com/ryancinsight/aequitas/pull/185) pins a Git provider; published core 0.5.0 lacks its reflection trait. CI and release SemVer package lists cover core and Python only.
+
+On Rust 1.97.0, `cargo nextest run --locked --workspace --all-features` passed 327 tests. `cargo test --locked --workspace --doc --all-features` passed 56 doctests with one ignored. A fresh registry-only Rust 1.95.0 consumer of core 0.5.0 resolved one Eunomia 0.12.1 and ran with core defaults on and off. Subtracting 290 K from 300 K yielded exactly 10 K and 18 °F of interval; adding the absolute readings failed at the operator with a semantic type mismatch. The [checklist](checklist.md) tracks the next release gates.
+
 ## Incremental release baseline
 
 Reviewed [aequitas 0.5.0](Cargo.toml) at [e28f4b022781](https://github.com/ryancinsight/aequitas/tree/e28f4b0227811973b6d0d1723604da8ac563abb6). The exact version appears in the [registry](https://crates.io/crates/aequitas/0.5.0).
