@@ -1,5 +1,11 @@
 # Aequitas gap audit
 
+## Automated conformance repair
+
+[patch] On `715c86160c07`, CI detected stale lockfiles and binding outputs. A contributor still had to run each generator. The new [workflow](.github/workflows/conformance-repair.yml) runs the existing validators and repair commands in a disposable checkout of the PR head or triggering commit. A verified nonempty diff becomes a downloadable artifact. The job has read-only repository permissions.
+
+Three end-to-end Git tests cover a clean revision, a combined stale lock and deleted binding stub, and an invalid independently declared dependency. The combined patch applies to a fresh copy of the triggering revision, restores both files byte-for-byte and yields an empty diff on the second run. The invalid manifest returns a failure diagnostic without offering a patch.
+
 ## Lockfile repair verification
 
 [patch] On base `d926d270c625`, the SemVer package list included runtime after the core dependency lost its registry requirement. Cargo then rejected the runtime package because it could not normalize the path dependency. Both lockfile repair modes rewrote the repository lock before reporting a copied requirement. On Cargo 1.97, a valid external lock selected through `CARGO_RESOLVER_LOCKFILE_PATH` also let a stale repository lock pass.

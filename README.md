@@ -425,7 +425,16 @@ version and its workspace dependency requirement together. Features such as the
 Python binding’s `std` stay on the consuming member. The Python distribution
 gets its version from the binding’s Cargo manifest.
 
-Run these from the repository with Python 3.11 or newer:
+[Conformance repair](.github/workflows/conformance-repair.yml) runs on pull requests,
+pushes to main, and Mondays at 07:43 UTC. It also supports manual dispatch.
+The job checks the committed lock and five generated Rust inventory and Python
+stub files. When it can correct drift, it uploads a patch named for the source
+commit and marks the run failed until the correction lands. Download the
+artifact, extract it, and run `git apply --check conformance.patch && git apply conformance.patch`
+on that revision. A manifest conflict or lock requiring full regeneration
+leaves a diagnostic for the maintainer. Clean runs produce no patch.
+
+For local diagnosis or a full refresh, use Python 3.11 or newer:
 
 ```sh
 python3 scripts/lockfile.py --update-workspace  # refresh Cargo.lock after a version edit

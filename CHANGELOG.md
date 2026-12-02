@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [patch] Automate reviewable correction patches for workspace lock and generated binding drift.
+
 - [patch] Validate registry requirements for publishable sibling dependencies and verify candidate lockfiles before replacing the repository lock.
 - [patch] Check shared dependency declarations and locked sibling package identities. Derive SemVer coverage for CI and release from crates.io-eligible workspace members.
 
