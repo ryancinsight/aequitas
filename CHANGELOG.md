@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
+
 - [patch] Automate reviewable correction patches for workspace lock and generated binding drift.
 
 - [patch] Validate registry requirements for publishable sibling dependencies and verify candidate lockfiles before replacing the repository lock.

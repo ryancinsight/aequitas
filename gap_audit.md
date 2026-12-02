@@ -6,6 +6,8 @@
 
 GitHub identified a database-related incident that delayed Actions and webhook delivery. The follow-up head `fce404e` reached GitHub at 17:45 UTC and had no Actions suite after an hour. At 18:48 UTC GitHub reported webhook deliveries had recovered and Actions was still catching up. These observations support a service-side delay. GitHub does not expose a delivery trace for each missing run. [GitHub incident](https://www.githubstatus.com/incidents/121bhnw0ptrb)
 
+After GitHub reported webhook recovery, the [first post-recovery push](https://github.com/ryancinsight/aequitas/actions/runs/46944350481) registered automatically with action `synchronize`. Conformance repair passed. Both the supply-chain policy and offline lock-rebuild tests caught the newly yanked `pin-project-lite 0.2.17`. SemVer depends on workspace verification and skipped when those tests failed. Refreshing that single transitive entry selects the active compatible 0.2.19 while retaining the rest of the graph.
+
 Use the PR head SHA and `pull_request` event to identify the automatic run. Its title now records the activity, including `synchronize` for a branch update. [Monitoring commands](README.md#keeping-workspace-versions-aligned)
 
 ## Automated conformance repair

@@ -438,15 +438,16 @@ for the maintainer. Clean runs produce no patch.
 
 To verify an automatic PR update, select the CI run by its event and the pushed
 commit. GitHub can take several minutes to register the run. Repeat the lookup
-if the list is empty, then watch the returned run ID:
+if the list is empty. The PR checks page can show the run link sooner. Watch
+the returned run ID:
 
 ```sh
 gh run list --workflow ci.yml --event pull_request --commit "$(git rev-parse HEAD)"
 gh run watch RUN_ID --exit-status
 ```
 
-For PRs that change Rust sources or manifests, inspect the informational SemVer
-step for the packages compared and the verdict. A manually dispatched run skips
+For PRs that change Rust sources or manifests, inspect the `SemVer (informational)`
+job for the packages compared and the verdict. A manually dispatched run skips
 that PR-only comparison.
 
 For local diagnosis or a full refresh, use Python 3.11 or newer:
