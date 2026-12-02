@@ -1,9 +1,7 @@
 name: Conformance repair
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   schedule:
     - cron: "43 7 * * 1"
   workflow_dispatch:

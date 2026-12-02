@@ -425,8 +425,9 @@ version and its workspace dependency requirement together. Features such as the
 Python binding’s `std` stay on the consuming member. The Python distribution
 gets its version from the binding’s Cargo manifest.
 
-[Conformance repair](.github/workflows/conformance-repair.yml) runs on pull requests,
-pushes to main, and Mondays at 07:43 UTC. It also supports manual dispatch.
+[CI](.github/workflows/ci.yml) calls [Conformance repair](.github/workflows/conformance-repair.yml)
+on pull requests and pushes to main. The repair workflow also runs Mondays at
+07:43 UTC. Both workflows support manual dispatch on a selected branch.
 The job checks the committed lock and five generated Rust inventory and Python
 stub files. When it can correct drift, it uploads a patch named for the source
 commit and marks the run failed until the correction lands. Download the
