@@ -1,0 +1,47 @@
+name: Conformance repair
+
+on:
+  workflow_call:
+  schedule:
+    - cron: "43 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-repair-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          # A contributor applies the patch to their branch head.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Prepare verified corrections
+        id: repair
+        shell: bash
+        run: |
+          patch="$RUNNER_TEMP/conformance.patch"
+          bash .github/scripts/conformance-patch.sh > "$patch"
+          if [[ -s "$patch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload the correction patch
+        if: steps.repair.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: conformance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/conformance.patch
+          if-no-files-found: error
+      - name: Report outstanding drift
+        if: steps.repair.outputs.changed == 'true'
+        shell: bash
+        run: |
+          echo 'Download the conformance artifact from this run, extract it, and run `git apply --check conformance.patch && git apply conformance.patch` on the indicated revision.' >> "$GITHUB_STEP_SUMMARY"
+          exit 1

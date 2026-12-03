@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
+
+- [patch] Automate reviewable correction patches for workspace lock and generated binding drift.
+
+- [patch] Validate registry requirements for publishable sibling dependencies and verify candidate lockfiles before replacing the repository lock.
+- [patch] Check shared dependency declarations and locked sibling package identities. Derive SemVer coverage for CI and release from crates.io-eligible workspace members.
+
 ## [aequitas-runtime 0.1.0](https://crates.io/crates/aequitas-runtime/0.1.0) — 2026-11-22
 
 - [minor] Add exact rational SI dimension algebra and dimensioned scalars

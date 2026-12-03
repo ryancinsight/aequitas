@@ -2,24 +2,27 @@
 
 [Atlas v1 dependency backlog and release checklist](docs/atlas-v1-handoffs.md)
 
-
 <a id="aequitas-stable-qualification"></a>
-## AEQUITAS-STABLE-QUALIFICATION — aequitas stable-release qualification [patch] — todo
-- priority: verification; milestone: M-1.0; basis: `e28f4b022781`.
-- Outcome: Freeze the quantity and unit boundary on the published Eunomia line. Follow the [release scope](docs/adr/0020-release-scope-1-0.md) and [milestone exits](backlog/milestones.md). Planning targets for `aequitas` are 0.5.1, then 0.6.0 if the fractional-dimension proposal lands, then 1.0.0. Verification alone can advance the current version.
-- Representative manifest `aequitas 0.5.0`. Target 1.0.0.
-- [ ] [patch] Run dimension laws, affine-temperature, scalar arithmetic and conversion properties on the candidate. Compare composed dimensions and converted values to the independent unit oracle, including values adjacent to a rounding boundary.
-- [ ] [patch] Build fresh consumers with default features on and off and verify a single Eunomia type identity. Reconcile the fractional-dimension and Python spelling proposals ([#172](https://github.com/ryancinsight/aequitas/pull/172) and [#171](https://github.com/ryancinsight/aequitas/pull/171)) with the freeze before choosing the candidate.
-- [ ] [major] Apply ADR 0020 to the stable Rust surface. Keep the Python wheel and proof-tool decision in M-ecosystem with their existing owners.
-- [ ] [patch] **0.5.1.** Qualify the 0.5 API with an external Rust caller. For affine temperatures, subtract two absolute readings and check the interval in both units. Reject addition of two absolute readings at compile time. [Source and baseline](gap_audit.md#incremental-release-baseline).
-- [ ] [minor] **0.6.0 if the fractional-dimension proposal lands.** Resolve #172 before freeze. If admitted, compose fractional exponents and recover the original dimension after inversion. Otherwise carry the existing integer contract directly to beta.
-- [ ] [major] **1.0.0-beta.1 → 1.0.0-rc.1 → 1.0.0.** Freeze the supported surface at beta. A default-off quantity consumer resolves one Eunomia identity and reproduces the unit and dimension laws. Repeat the applicable exits on the exact RC before stable promotion. Attach exact-revision evidence for the local exits and this member’s [Atlas qualification criteria](https://github.com/ryancinsight/atlas/blob/17b0124a7548ad81e817284afc5cb115c1d1bc78/docs/parity/repositories.json).
+## AEQUITAS-STABLE-QUALIFICATION — qualify the core quantity and unit contracts [major]
 
-- [minor] Runtime 0.1.0 is published. The [release record](gap_audit.md)
-  identifies the checksummed archive and source tag.
+- status: active; priority: verification; milestone: M-1.0; basis: `5615ccfd9`.
+- Owner: core maintainers. The active delivery target is **aequitas 0.6.0**. [Sprint checklist](checklist.md) · [review evidence](gap_audit.md#second-pass-release-audit) · [milestone exits](backlog/milestones.md).
+- [patch] **0.5.x maintenance / 0.5.1 checkpoint.** The published 0.5.0 power operation loses exponent bits above the scalar backend’s signed-32-bit range. First repair the value/dimension disagreement across the accepted input domain. Target 0.5.1 on the maintenance line if callers remain compatible. Carry the regression to 0.6.0. Main already exports new dimension and unit APIs.
+- [minor] **0.6.0 provider.** Once the power regression passes, ship exact exponent reflection and qualify native dimension products, quotients, powers and exact roots alongside existing typenum callers. Include the merged metric unit additions and decimal-scale fixes. Publish and verify the provider before either adapter adopts it.
+- [major] **1.0.0-alpha.1 → beta.1 → rc.1 → 1.0.0.** At alpha inventory the supported surface and exercise real callers. Freeze at beta, allow critical fixes at RC and rerun the exact candidate before promotion. The core owner applies [ADR 0020](docs/adr/0020-release-scope-1-0.md) and the [Atlas qualification criteria](https://github.com/ryancinsight/atlas/blob/17b0124a7548ad81e817284afc5cb115c1d1bc78/docs/parity/repositories.json).
+- [patch] **Workspace version alignment.** Shared type dependencies have one declaration each. Publishable sibling dependencies carry registry requirements. Lockfile repairs install only validated candidates. PR, main and weekly checks prepare reviewable corrections for lock and generated binding drift. PR and release workflows discover SemVer packages from the locked workspace. Verify the PR-event SemVer verdict on the final head and registry consumer identity at each package release. [Conformance evidence](gap_audit.md#workspace-version-conformance)
+- [patch] Close the [conformance guard](#AEQ-CONFORMANCE-GUARD-001) before core stable. The Python wheel, proof-tool decision and third-party recurseml verdict retain their M-ecosystem owners.
+
+<a id="aeq-companion-qualification"></a>
+## AEQ-COMPANION-QUALIFICATION — qualify the runtime and Python adapter independently [major]
+
+- status: todo; priority: verification; milestone: M-companions; needs: verified registry core for each target line. Owners: runtime and Python maintainers respectively.
+- [minor] **Runtime 0.1.0 → 0.2.0.** Preserve the [published 0.1.0 receipt](gap_audit.md#runtime-010-fractional-si-exponents-minor). Keep main’s exponent implementation and reapply the runtime consumer changes from [#185](https://github.com/ryancinsight/aequitas/pull/185) against the released 0.6 provider. Exchange a registry pressure quantity with Kwavers and verify exact SI exponents through both derivative paths.
+- [minor] **Python adapter 0.1.0 → 0.2.0.** First close the confirmed static-tag collision at length exponent 256 and preserve the protocol-v1 signed-byte range and semantic identity. Adopt registry core 0.6, qualify the metric and Fahrenheit spellings, and verify the protocol consumed by Kwavers. Cargo and wheel versions derive from the binding manifest. Each registry needs its own receipt.
+- [major] **Each adapter: 1.0.0-alpha.1 → beta.1 → rc.1 → 1.0.0.** Exercise candidate core versions explicitly during prerelease. Publish stable core first, then qualify each adapter against registry core 1.0. A companion can remain on 0.x while its own exits are open. The [release rehearsal and defect evidence](gap_audit.md#second-pass-release-audit) distinguish local candidate tests from registry acceptance. The [wheel publication item](#AEQ-PY-BINDING-001) tracks PyPI independently.
 
 <a id="AEQ-CONFORMANCE-GUARD-001"></a>
-## AEQ-CONFORMANCE-GUARD-001 — Fail a member PR that raises a conformance debt class
+## AEQ-CONFORMANCE-GUARD-001 — Fail a member PR that raises a conformance debt class [patch]
 
 - status: todo; priority: verification; needs: none
 - basis: a55971204a5c6e1fdd22de5636927272d6415c8e
@@ -35,7 +38,7 @@
 - milestone: M-1.0
 
 <a id="AEQ-LEAN-SPIKE-001"></a>
-## AEQ-LEAN-SPIKE-001 — Decide a machine-checked proof tool for numeric laws
+## AEQ-LEAN-SPIKE-001 — Decide a machine-checked proof tool for numeric laws [patch]
 
 - status: blocked; priority: verification; needs: none
 - basis: 64898d22720ad88437f464c82d6ef0a52e15a801
@@ -51,7 +54,7 @@
 - milestone: M-ecosystem (owner-gated; does not gate 1.0 per ADR 0020).
 
 <a id="AEQ-PY-BINDING-001"></a>
-## AEQ-PY-BINDING-001 — Publish the quantity surface as a Python wheel
+## AEQ-PY-BINDING-001 — Publish the quantity surface as a Python wheel [minor]
 
 - status: blocked; priority: feature; needs: none
 - basis: 64898d22720ad88437f464c82d6ef0a52e15a801
@@ -63,5 +66,5 @@
 - blocker: the PyPI trusted publisher is not registered (project `aequitas-python`, owner `ryancinsight`,
   repo `aequitas`, workflow `python-release.yml`, environment `pypi`); `pypi.org/pypi/aequitas-python/json` was 404 on 2026-11-13.
 - re-open trigger: the publisher is registered.
-- next step: tag `aequitas-python-v0.1.0` under release authority.
+- next step: under release authority, verify trusted publishing and tag the tested binding version as `aequitas-python-v<version>`.
 - milestone: M-ecosystem (owner-gated; does not gate 1.0 per ADR 0020).

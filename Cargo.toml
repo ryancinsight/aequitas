@@ -12,14 +12,14 @@ keywords = ["units", "dimensional-analysis", "simulation", "no-std"]
 categories = ["no-std", "science"]
 
 [dependencies]
-eunomia = { version = "0.12.0", default-features = false }
-typenum = "1.20.1"
+eunomia.workspace = true
+typenum.workspace = true
 serde = { version = "1.0", default-features = false, optional = true }
 
 [dev-dependencies]
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
-proptest = "1.11.0"
+tracing.workspace = true
+tracing-subscriber.workspace = true
+proptest.workspace = true
 uom = { version = "0.38.0", default-features = false, features = ["f32", "f64", "si", "std"] }
 
 [features]
@@ -36,13 +36,13 @@ resolver = "3"
 # in this repo keeps building the `no_std` law crate alone. Gate commands that
 # must cover it pass `--workspace`.
 
-# Workspace-only resolution gives the binding and runtime crate one static
-# quantity identity while testing this checkout. Consumers resolve crates.io.
-[patch.crates-io]
-aequitas = { path = "." }
-
 [workspace.dependencies]
 aequitas = { path = ".", version = "0.5.0", default-features = false }
+eunomia = { version = "0.12.0", default-features = false }
+proptest = "1.11.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+typenum = "1.20.1"
 
 [lints]
 workspace = true

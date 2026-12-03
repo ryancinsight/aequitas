@@ -1,5 +1,72 @@
 # Aequitas gap audit
 
+## Automatic PR verification
+
+[patch] Head `5afb584` has two distinct CI runs. The [manual run](https://github.com/ryancinsight/aequitas/actions/runs/46924188169) started at 16:17:29 UTC on December 2. GitHub registered the [automatic PR run](https://github.com/ryancinsight/aequitas/actions/runs/46924662559) at 16:20:35 UTC. The earlier empty checks list preceded registration. The PR run passed conformance and invoked cargo-semver-checks against base `5615ccf` for core, Python and runtime. Each comparison reported no SemVer update required. The Actions history supplies no explanation for the two earlier superseded revisions without PR runs.
+
+GitHub identified a database-related incident that delayed Actions and webhook delivery. The follow-up head `fce404e` reached GitHub at 17:45 UTC and had no Actions suite after an hour. At 18:48 UTC GitHub reported webhook deliveries had recovered and Actions was still catching up. These observations support a service-side delay. GitHub does not expose a delivery trace for each missing run. [GitHub incident](https://www.githubstatus.com/incidents/121bhnw0ptrb)
+
+After GitHub reported webhook recovery, the [first post-recovery push](https://github.com/ryancinsight/aequitas/actions/runs/46944350481) registered automatically with action `synchronize`. Conformance repair passed. Both the supply-chain policy and offline lock-rebuild tests caught the newly yanked `pin-project-lite 0.2.17`. SemVer depends on workspace verification and skipped when those tests failed. Refreshing that single transitive entry selects the active compatible 0.2.19 while retaining the rest of the graph.
+
+Use the PR head SHA and `pull_request` event to identify the automatic run. Its title now records the activity, including `synchronize` for a branch update. [Monitoring commands](README.md#keeping-workspace-versions-aligned)
+
+## Automated conformance repair
+
+[patch] On `715c86160c07`, CI detected stale lockfiles and binding outputs. A contributor still had to run each generator. The new [workflow](.github/workflows/conformance-repair.yml) runs the existing validators and repair commands in a disposable checkout of the PR head or triggering commit. A verified nonempty diff becomes a downloadable artifact. The job has read-only repository permissions.
+
+Four end-to-end Git tests cover a clean revision, a combined stale lock and deleted binding stub, an unreadable lock requiring a verified rebuild, and an invalid independently declared dependency. The combined patch applies to a fresh copy of the triggering revision, restores both files byte-for-byte and yields an empty diff on the second run. The invalid manifest returns a failure diagnostic without offering a patch.
+
+## Lockfile repair verification
+
+[patch] On base `d926d270c625`, the SemVer package list included runtime after the core dependency lost its registry requirement. Cargo then rejected the runtime package because it could not normalize the path dependency. Both lockfile repair modes rewrote the repository lock before reporting a copied requirement. On Cargo 1.97, a valid external lock selected through `CARGO_RESOLVER_LOCKFILE_PATH` also let a stale repository lock pass.
+
+- The [CLI regressions](scripts/test_lockfile_cli.py) run the installed Python interpreter, Git index and Cargo resolver against disposable copies of the working source. The combined suite passes **13 tests** after warming a new Cargo home with `--check` and running the cases offline. It follows diagnostics through repair and a second check, including malformed TOML, an absent lock and a valid working copy with a damaged staged blob.
+- Both update modes validate before installing a candidate. An invalid provider resolved through a real path override preserved the pre-existing lock bytes or the absence of a lock. Four concurrent update processes produced one verified runtime version in a separate rehearsal. Explicit Rust 1.95 passed the read-only check and rejected repair before writing. The pinned Rust 1.97 toolchain supports isolated repairs.
+- The CI workflow passed actionlint locally. The workspace passed formatting, Clippy, 327 native tests and 56 doctests with one ignored. A fresh registry-only Rust 1.95 consumer resolved a single core 0.5.0 for both published adapters and retained the pressure buffer values with the exact time exponent −5/2. The automatic PR run on `5afb584` subsequently passed the hosted checks.
+
+## Workspace version conformance
+
+[patch] The guard on planning base `31a0fe7` accepted a real locked graph with Python on local core 0.6.0 and runtime on registry core 0.5.0. Both workflow lists also omitted runtime. The updated [guard](scripts/lockfile.py) checks Cargo package IDs and workspace inheritance. CI and the Rust release workflow use its crates.io member list. The default-branch and scheduled publication paths also depend on the workspace check. The Rust release jobs read their compiler version from `rust-toolchain.toml`.
+
+- In a temporary export, the old check passed the split graph. The new one failed and named the runtime edge and both package IDs. After inheriting the shared requirement and running `--update-workspace`, Cargo resolved one local 0.6.0 core for both 0.1.0 adapters. On the current versions the update left the committed lock byte-identical. All 74 resolved nodes, their edges and enabled features matched the base after normalizing the checkout path.
+- Four offline Cargo resolver tests exercise independent versions and publication eligibility, a renamed edge to an older provider, a copied declaration with a matching resolution, and a target-specific copy. Both workflows passed actionlint 1.7.7 locally. Using that generated list, local cargo-semver-checks against the three published baselines with `--release-type minor` reported 196 passes and 57 skips per package. Hosted workflow results remain pending integration.
+- On Rust 1.97.0 the workspace passed 327 native tests, 56 doctests (one ignored), formatting and all-target/all-feature Clippy. Inspection of both locally packaged adapter manifests found the registry requirement `0.5.0` with defaults disabled. Only Python requested `std`.
+- A fresh Rust 1.95 registry-only consumer resolved core 0.5.0 once for itself and both published 0.1.0 adapters. Conversion of a pressure buffer retained `[3, 4]` and differentiation by the square root of time gave time exponent −5/2. The next provider release still needs its own receipt and downstream tests.
+
+## Second-pass release audit
+
+**Scope, December 2, 2026.** Reviewed main `5615ccfd9`, the prior plan `4123d9e`, and draft [#185](https://github.com/ryancinsight/aequitas/pull/185) at `4df561762`. The sparse index still lists core 0.5.0, runtime 0.1.0 and Python adapter 0.1.0 as their latest active versions. The crates.io releases and temporary local package rehearsals below are distinct.
+
+### Reproduced correctness gaps
+
+| Public operation | Independent expectation | Actual result and affected versions |
+| --- | --- | --- |
+| [Quantity integer power](src/quantity/pow.rs) | For positive integer n, 0ⁿ = 0. A length raised to n has length exponent n. | A Rust 1.95 caller evaluated `Length::<f64>::from_base(0.0).powi::<typenum::P4294967296>().into_base()` as **1.0** on both registry core 0.5.0 and main. The dimension uses the full power; the value path passes `P::to_i32()`, which yields zero for 2³². This is the first core maintenance candidate. |
+| [Static dimension to Python protocol tag](crates/aequitas-python/src/tag/derive.rs) | A length exponent of 256 is outside the protocol-v1 interval [−128, 127]. Assigning it dimensionless identity loses the unit. | Using `D = Dimension<P256,Z0,Z0,Z0,Z0,Z0,Z0>`, the same caller observed `D::TAG.exponents()[0] == 0` on registry adapter 0.1.0 and main. Each type axis projects through `Integer::I8`. The [wire reader](crates/aequitas-python/src/consumer/value.rs) checks the incoming range, but the [extractor](crates/aequitas-python/src/consumer/dimensioned.rs) compares that input with the derived expected tag. The reproduced case concerns custom dimensions; it does not establish a failure for a catalog unit. |
+
+Both probes used the public crates from an external binary on Rust 1.95.0, first against exact registry versions, then with core and binding redirected to the reviewed checkout. These are observed failures of value or identity even when compilation and API checks pass. [Fix order and boundary cases](checklist.md#core-sprints--051-maintenance-candidate-then-060)
+
+### Release order and consumer identity
+
+1. **Provider staging.** In a temporary export, changing only the core package version to 0.6.0 made Cargo reject Python’s inherited `^0.5.0` path requirement. Advancing the matching workspace requirement restored resolution. Locked metadata then contained local core 0.6.0 for Python, registry core 0.5.0 for runtime, and one Eunomia 0.12.1. All 327 workspace tests passed in that split graph. `cargo package --locked -p aequitas@0.6.0` verified the unpacked provider. A 0.6 registry receipt and a cross-crate exchange using it remain outstanding.
+2. **Runtime staging.** A three-way merge of draft #185 with main conflicts in exactly two files: `src/dimension/exponent.rs` and `src/dimension/mod.rs`. In a separate export, retained main’s provider code, applied the draft runtime implementation and tests, and resolved its proposed 0.2.0 manifest against local core 0.6.0. All four runtime integration tests passed. An external MSRV caller reflected native +2¹²⁸ and −2¹²⁸ on separate axes in one dimension, obtaining exactly ±340282366920938463463374607431768211456. This exercise used a local patch; the draft itself still pins a Git revision.
+3. **Kwavers scope.** [Kwavers main at bd5b39f](https://github.com/ryancinsight/kwavers/blob/bd5b39f708766d626cbc9e64a2e012bea610a966/Cargo.toml) requests core 0.5 and Python adapter 0.1. [Its Python consumer](https://github.com/ryancinsight/kwavers/blob/bd5b39f708766d626cbc9e64a2e012bea610a966/crates/kwavers-python/src/quantity_args/mod.rs) reuses the structural protocol and distinguishes finite-only fields from a focus-distance field allowing infinity. Released kwavers-medium 6.0.0 depends on core 0.5. The runtime derivative suite belongs to the separate local Kwavers revision `b808470d4`. Each adapter sprint must name the downstream revision and dependency graph it actually tested.
+
+### Executed qualification probes
+
+- **Public API.** cargo-semver-checks 0.49.0 ran for all three packages with `--release-type minor`, using `--baseline-version` 0.5.0 for core and 0.1.0 for each adapter. Each comparison reported 196 passing checks and 57 skips. This measures compatibility against those releases; rerun after fixes. The two [CI](.github/workflows/ci.yml) and [release](.github/workflows/rust-release.yml) SemVer package lists omitted runtime on that revision.
+- **Wide exponents.** On Rust 1.95.0 with core defaults disabled, an external caller at main recovered sign and all 129 magnitude bits of ±2¹²⁸ for both native and typenum witnesses. Native zero visited no bits. The caller explicitly set its compiler recursion limit to 512 for these deep types.
+- **Code generation.** `cargo rustc --locked --release --test codegen_equivalence -- --emit=asm` on Rust 1.97.0, aarch64-apple-darwin, emitted two calls to the same velocity routine from the [test fixture](tests/codegen_equivalence.rs). Its arithmetic body was one binary64 division followed by return. This covers that operation, compiler and target.
+- **Governance.** Main protection lists verify, both Python bindings jobs, supply-chain and lockfile integrity. The planned [conformance guard](backlog.md#AEQ-CONFORMANCE-GUARD-001) is still absent. PyPI returned 404 for aequitas-python. The registry-backed 0.6/0.2 consumer matrix, future hosted release gates and PyPI installation remain open.
+
+## December 2026 sprint baseline
+
+At [5615ccfd9](https://github.com/ryancinsight/aequitas/tree/5615ccfd9f3df95f34df4e4058e295f58ba24aa6) on December 2, the manifests and active crates.io versions agree: [core 0.5.0](https://crates.io/crates/aequitas/0.5.0), [runtime 0.1.0](https://crates.io/crates/aequitas-runtime/0.1.0) and [Python adapter 0.1.0](https://crates.io/crates/aequitas-python/0.1.0). The PyPI project endpoint returned 404. The runtime receipt below remains the record of its first release.
+
+[Runtime #172](https://github.com/ryancinsight/aequitas/pull/172), [Python units #171](https://github.com/ryancinsight/aequitas/pull/171) and [core reflection #184](https://github.com/ryancinsight/aequitas/pull/184) have merged. Main also implements native signed exponent algebra and exact roots. Runtime still decodes typenum privately. [Draft #185](https://github.com/ryancinsight/aequitas/pull/185) pins a Git provider; published core 0.5.0 lacks its reflection trait. CI and release SemVer package lists cover core and Python only.
+
+On Rust 1.97.0, `cargo nextest run --locked --workspace --all-features` passed 327 tests. `cargo test --locked --workspace --doc --all-features` passed 56 doctests with one ignored. A fresh registry-only Rust 1.95.0 consumer of core 0.5.0 resolved one Eunomia 0.12.1 and ran with core defaults on and off. Subtracting 290 K from 300 K yielded exactly 10 K and 18 °F of interval; adding the absolute readings failed at the operator with a semantic type mismatch. The [checklist](checklist.md) tracks the next release gates.
+
 ## Incremental release baseline
 
 Reviewed [aequitas 0.5.0](Cargo.toml) at [e28f4b022781](https://github.com/ryancinsight/aequitas/tree/e28f4b0227811973b6d0d1723604da8ac563abb6). The exact version appears in the [registry](https://crates.io/crates/aequitas/0.5.0).

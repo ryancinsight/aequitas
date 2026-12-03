@@ -1,9 +1,11 @@
 name: CI
+run-name: CI · ${{ github.event.action || github.event_name }} · ${{ github.head_ref || github.ref_name }}
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,6 +23,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  conformance-repair:
+    uses: ./.github/workflows/conformance-repair.yml
+    permissions:
+      contents: read
+
   # Runs first and alone: it needs no toolchain, no cache and no build, and it
   # guards the one artifact whose correctness cannot be checked from inside the
   # environment that produces it. Working on this repository inside the Atlas
@@ -38,13 +45,16 @@ jobs:
 
   semver:
     name: SemVer
+    needs: verify
     uses: ryancinsight/atlas/.github/workflows/semver-gate.yml@50802ef4c975bdb1e668b94a700d8310f0348e9c
     with:
-      package: aequitas,aequitas-python
+      package: ${{ needs.verify.outputs.packages }}
     permissions:
       contents: read
 
   verify:
+    outputs:
+      packages: ${{ steps.workspace.outputs.packages }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -61,9 +71,14 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Verify the committed lock graph
+      - name: Verify dependency identities and discover SemVer packages
+        id: workspace
         shell: bash
-        run: cargo metadata --locked --format-version 1 --all-features > /dev/null
+        run: |
+          packages="$(python3 scripts/lockfile.py --semver-packages)"
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+      - name: Test version conformance
+        run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
       - name: Format
         run: cargo fmt --all -- --check
       - name: Feature check
