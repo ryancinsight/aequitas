@@ -477,7 +477,7 @@ The `--check-staged` hook reads the Git index. After correcting a staged provide
 error, run `--check`, stage the verified lock with `git add -- Cargo.lock`, and
 rerun `--check-staged`.
 After a release, verify the normalized archive and run the registry consumer
-separately. [Release checklist](checklist.md)
+separately. [Release backlog](backlog.md#aequitas-stable-qualification)
 
 The release-mode codegen fixture compares typed velocity arithmetic with raw
 scalar division. Layout tests prove the dimension and unit markers are
