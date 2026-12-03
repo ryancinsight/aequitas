@@ -11,8 +11,9 @@ Aequitas main at [`4a3dd1d`](https://github.com/ryancinsight/aequitas/tree/4a3dd
 contains native `DimensionExponent` algebra, but core 0.5.0 still publishes
 Typenum-backed dimension, quantity, unit-power and SI contracts. The downstream
 Python and runtime adapters in this workspace expose additional consumers; they
-are not artifacts published by the core 0.5.0 registry package. The 0.6.0 roadmap deliberately qualifies native operations alongside
-those existing callers. The published baseline is
+are not artifacts published by the core 0.5.0 registry package. The 0.6.0
+roadmap deliberately qualifies native operations alongside those existing
+callers. The published baseline is
 [`aequitas 0.5.0`](https://crates.io/api/v1/crates/aequitas/0.5.0); current
 Atlas main [`90750c9a`](https://github.com/ryancinsight/atlas/tree/90750c9a)
 lands Electra at
