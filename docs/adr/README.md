@@ -31,3 +31,4 @@
 | [0020](0020-release-scope-1-0.md) | Aequitas release scope for 1.0 | Accepted |
 | [0022](0022-si-brochure-units.md) | Complete the SI Brochure unit catalog | Proposed |
 | [0023](0023-runtime-fractional-dimensions.md) | Represent fractional SI dimensions at runtime | Accepted |
+| [0024](0024-typenum-removal-migration.md) | Remove Typenum from the published dimension contract | Proposed |
