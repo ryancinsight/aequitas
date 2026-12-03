@@ -1,5 +1,7 @@
 # Aequitas backlog
 
+[Atlas v1 dependency backlog and release checklist](docs/atlas-v1-handoffs.md)
+
 <a id="aequitas-stable-qualification"></a>
 ## AEQUITAS-STABLE-QUALIFICATION — qualify the core quantity and unit contracts [major]
 
