@@ -381,6 +381,120 @@ nextest `252/252`, doctests, `cargo doc -D warnings`,
 performance improvement is claimed, and the 208 lines of value tests are the
 ones that came with the change.
 
+**`MassDiffusivity` is not a gap being closed but a capability added to a
+boundary that was already dimension-complete:** the `m²/s` exponents already
+existed three times over (`ThermalDiffusivity`, `KinematicViscosity`,
+`AreaPerTime`) with no semantic distinction between mass diffusion and heat
+conduction. The addition is one marker (`MassDiffusivitySemantics`), one
+dimension alias, one quantity alias, and a second `LinearUnit` reading on
+`SquareMeterPerSecond` — the Pascal/Stress precedent for one marker serving
+two readings. It groups as a new Python class through the generator's
+existing dimension grouping (regenerated artifacts committed, `check` green),
+registers in the binding's `SemanticTag` vocabulary beside the other
+markers, and is consumed immediately by the Fick law it was added for
+(`quantity_laws/chemistry.rs`, 1 test). No existing dimension changed
+meaning; `ThermalDiffusivity` and `KinematicViscosity` keep their aliases
+and their classes.
+
+**`OpticalPower` is not a gap being closed but a capability added to a
+boundary that was already dimension-complete:** the `m⁻¹` exponents already
+existed as `ReciprocalLength` (with the `PerMeter`/`PerCentimeter` readings
+and the `Wavenumber` alias). The addition is one marker
+(`OpticalPowerSemantics`), one dimension alias, one quantity alias, and one
+unit (`Dioptre`, `"dpt"`). It groups as a new Python class through the
+generator's existing dimension grouping (regenerated artifacts committed,
+`check` green), registers in the binding's `SemanticTag` vocabulary beside
+the other markers (`ALL` 27→28), and is consumed immediately by the
+lensmaker law it was added for (`quantity_laws/optics.rs`, 7 tests: Snell,
+critical angle, thin-lens imaging, magnification, biconvex and plano-concave
+lensmaker). No existing dimension changed meaning; `ReciprocalLength` and
+`Wavenumber` keep their aliases and their classes.
+
+**`Momentum` is not a gap being closed but a capability added to a
+boundary that was already dimension-complete:** the `kg·m/s` exponents had
+no named dimension at all. The addition is one plain dimension alias (no
+marker — momentum needs no semantic distinction the way dioptre did), one
+quantity alias, and one unit (`NewtonSecond`, `"N·s"`). It groups as a new
+Python class through the generator's existing dimension grouping
+(regenerated artifacts committed, `check` green), needs no `SemanticTag`
+registration (plain dimensions ride `BaseSemantics`), and is consumed
+immediately by the relativistic-momentum law it was added for
+(`quantity_laws/relativity.rs`, 9 tests: Lorentz factor, dilation,
+contraction, rest/relativistic energy, momentum, invariant mass, velocity
+addition subluminal and Galilean-limit). No existing dimension changed
+meaning.
+
+**`quantum` is a law leaf, not a gap being closed:** de Broglie,
+photoelectric, Compton, Bohr, Heisenberg and Compton-frequency laws over
+the existing exact constants (`h`, `ħ`, `k_B`, `m_e`, `e`, `ε₀`, `c`) with
+no new constants, dimensions, or units
+(`quantity_laws/quantum.rs`, 10 tests). Two precision notes for the next
+increment. The Bohr radius composes to 5.291772105443e-11 against CODATA
+5.29177210903e-11 — a 7e-10 relative composition floor from the f64
+constant inputs, not an implementation error, so the orbital tests pin
+1e-18 absolute rather than the CODATA ulps. And the ħ cross-check needs
+12 digits (1.054571817646e-34): the 9-digit truncation disagrees with
+`h/2π` at 6e-10 relative, which alone exceeds a 2π-relation bound.
+
+**`ReciprocalVelocity` is not a gap being closed but a capability added to
+a boundary that was already dimension-complete:** the `s/m` exponents had
+no named dimension at all. The addition is one plain dimension alias (no
+marker), one quantity alias, and no new unit (densities read in base
+units). It groups as a new Python class through the generator's existing
+dimension grouping (regenerated artifacts committed, `check` green), needs
+no `SemanticTag` registration (plain dimensions ride `BaseSemantics`), and
+is consumed immediately by the Maxwell-density law it was added for
+(`quantity_laws/statistical.rs`, 6 tests: three Maxwell speeds with
+ordering, equipartition, Boltzmann factor, thermal voltage, density peak
+position and closed form). No existing dimension changed meaning.
+
+**`statistical` is a law leaf, not a gap being closed:**
+Maxwell–Boltzmann speeds, equipartition, Boltzmann factor, thermal
+voltage, and the speed distribution over the existing exact constants
+(`k_B`, `e`) with one new plain dimension and no new markers or units.
+One honesty fix is recorded: the first draft typed thermal voltage
+`V_T = kT/e` as `Energy` — energy over charge is a potential, so the
+method moved to an associated function on `ElectricPotential`, where the
+dimensional analysis caught what a value test could not.
+
+**`AngularMomentum`, `MomentOfInertia` and `MassFlowRate` are not gaps
+being closed but capabilities added to a boundary that was already
+dimension-complete:** rotational mechanics had `Torque`, `AngularVelocity`
+and `AngularAcceleration` but no inertia, no angular momentum and no mass
+flow, so `L = I*omega`, `tau = I*alpha`, `E = I*omega^2/2` and
+`mdot = rho*v*A` could not be stated over typed quantities. The additions
+are two markers (`AngularMomentumSemantics` against action,
+`MassFlowRateSemantics` against the damping coefficient — both share
+their exponents with an existing concept, the MassDiffusivity precedent),
+three dimension aliases, three quantity aliases, one new unit
+(`KilogramSquareMeter`), and second `LinearUnit` readings on `JouleSecond`
+(angular momentum) and `KilogramPerSecond` (mass flow). They group as new
+Python classes through the generator's existing dimension grouping
+(regenerated artifacts in the working tree, `check` green), register in
+the binding's `SemanticTag` vocabulary (`ALL` 28→30), and are consumed
+immediately by the laws they were added for (`quantity_laws/rotation.rs`,
+4 tests; `mass_flow_is_density_times_velocity_times_area` in
+`quantity_laws/fluid.rs`). No existing dimension changed meaning.
+
+**`GravitationalConstant` + `StandardGravitationalParameter` are not gaps
+being closed but capabilities added to a boundary that already had the
+mass, length, and time axes:** `G` (`m³/kg/s²`, CODATA 2022 central value
+with its 2.2e-5 uncertainty stated — a measured constant like the dalton
+uncertainty, not an exact SI definition) and `μ = GM` (`m³/s²`) each get a
+plain dimension alias, a quantity alias, and no new unit or marker. Both
+group as new Python classes through the generator's existing grouping
+(regenerated artifacts committed, `check` green) with no `SemanticTag`
+registration. They are consumed immediately by the gravitation leaf
+(`quantity_laws/gravitation.rs`, 10 tests: μ, escape/circular velocity,
+Kepler period, √2 ratio, surface gravity, Schwarzschild, Hill, Roche,
+free-fall). Two honesty notes. First, tests pin the composition against
+the *same inputs* (`G·M`), not the published μ⊕: central-G times rounded
+Earth mass sits 3.4e-5 above μ⊕, inside G's own uncertainty but outside any
+honest absolute bound — the tests say so rather than pretending otherwise.
+Second, one test caught my own hand-computed LEO period (5556 s) against
+the implementation (5544 s): the implementation was right and the
+reference was fixed, not the reverse.
+
 ## Deferred (documented boundary)
 
 - Affine unit kinds and quantity kinds beyond the linear-unit slice.
