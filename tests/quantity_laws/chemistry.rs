@@ -2,10 +2,12 @@
 
 use aequitas::systems::si::{
     quantities::{
-        AmountOfSubstance, Dimensionless, Length, MassDiffusivity, MolarConcentration, MolarEnergy,
-        Pressure, ReciprocalTime, ThermodynamicTemperature, Volume,
+        AmountOfSubstance, Dimensionless, Length, Mass, MassDiffusivity, MolarConcentration,
+        MolarEnergy, MolarMass, Pressure, ReciprocalTime, ThermodynamicTemperature, Volume,
     },
-    units::{CubicMeter, JoulePerMole, Kelvin, Meter, Mole, Pascal, PerSecond},
+    units::{
+        CubicMeter, JoulePerMole, Kelvin, Kilogram, KilogramPerMole, Meter, Mole, Pascal, PerSecond,
+    },
 };
 
 #[test]
@@ -66,4 +68,17 @@ fn q10_of_typical_activation_exceeds_one() {
 
     assert!(q10.into_base() > 1.0);
     assert!((q10.into_base() - want).abs() <= 1e-9 * want.abs());
+}
+
+#[test]
+fn molar_mass_converts_between_mass_and_amount() {
+    // Water: M = 18.01528 g/mol; 2 mol weighs 36.03056 g.
+    let molar_mass = MolarMass::from_unit::<KilogramPerMole>(0.018_015_28_f64);
+    let amount = AmountOfSubstance::from_unit::<Mole>(2.0_f64);
+
+    let mass: Mass = molar_mass.mass(amount);
+    assert!((mass.in_unit::<Kilogram>() - 0.036_030_56).abs() <= 1e-12);
+
+    let back: AmountOfSubstance = molar_mass.amount(mass);
+    assert!((back.in_unit::<Mole>() - 2.0).abs() <= 1e-12);
 }

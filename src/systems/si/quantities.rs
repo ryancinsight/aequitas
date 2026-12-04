@@ -20,6 +20,8 @@ pub type Time<T = f64> = Quantity<T, dimensions::Time>;
 pub type ElectricCurrent<T = f64> = Quantity<T, dimensions::ElectricCurrent>;
 /// Electric-charge quantity.
 pub type ElectricCharge<T = f64> = Quantity<T, dimensions::ElectricCharge>;
+/// Electric-dipole-moment quantity.
+pub type ElectricDipoleMoment<T = f64> = Quantity<T, dimensions::ElectricDipoleMoment>;
 /// Electric-potential quantity.
 pub type ElectricPotential<T = f64> = Quantity<T, dimensions::ElectricPotential>;
 /// Electric-conductance quantity.
@@ -59,6 +61,8 @@ pub type NumberDensity<T = f64> = Quantity<T, dimensions::NumberDensity>;
 pub type ReciprocalVolume<T = f64> = Quantity<T, dimensions::ReciprocalVolume>;
 /// Molar-concentration quantity, expressed as amount of substance per volume.
 pub type MolarConcentration<T = f64> = Quantity<T, dimensions::MolarConcentration>;
+/// Molar-mass quantity.
+pub type MolarMass<T = f64> = Quantity<T, dimensions::MolarMass>;
 /// Volumetric reaction rate.
 pub type ReactionRate<T = f64> = Quantity<T, dimensions::ReactionRate>;
 /// Molar flux across a surface.

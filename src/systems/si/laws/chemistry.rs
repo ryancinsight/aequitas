@@ -7,8 +7,8 @@ use eunomia::FloatElement;
 
 use super::super::constants::MOLAR_GAS_CONSTANT;
 use super::super::quantities::{
-    AmountOfSubstance, Dimensionless, Length, MassDiffusivity, MolarConcentration, MolarEnergy,
-    MolarFlux, Pressure, ReciprocalTime, ThermodynamicTemperature, Volume,
+    AmountOfSubstance, Dimensionless, Length, Mass, MassDiffusivity, MolarConcentration,
+    MolarEnergy, MolarFlux, MolarMass, Pressure, ReciprocalTime, ThermodynamicTemperature, Volume,
 };
 
 impl<T: FloatElement> AmountOfSubstance<T> {
@@ -25,6 +25,22 @@ impl<T: FloatElement> AmountOfSubstance<T> {
     ) -> Pressure<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         self * gas * temperature / volume
+    }
+}
+
+impl<T: FloatElement> MolarMass<T> {
+    /// Mass `m = M * n` of `amount` of substance.
+    #[inline]
+    #[must_use]
+    pub fn mass(self, amount: AmountOfSubstance<T>) -> Mass<T> {
+        self * amount
+    }
+
+    /// Amount `n = m / M` in a sample of `mass`.
+    #[inline]
+    #[must_use]
+    pub fn amount(self, mass: Mass<T>) -> AmountOfSubstance<T> {
+        mass / self
     }
 }
 
