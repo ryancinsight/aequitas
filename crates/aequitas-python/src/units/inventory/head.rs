@@ -305,4 +305,7 @@ crate::quantity_inventory! {
     specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
         JoulePerKilogram: units::JoulePerKilogram,
     },
+    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
+        GrayPerSecond: units::GrayPerSecond,
+    },
 }

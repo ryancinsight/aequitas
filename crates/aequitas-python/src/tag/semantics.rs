@@ -3,13 +3,14 @@
 use aequitas::dimension::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, AngularAccelerationSemantics, AngularMomentumSemantics,
-    AngularVelocitySemantics, BaseSemantics, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
-    FlexuralRigiditySemantics, InformationSemantics, LuminanceSemantics, LuminousFluxSemantics,
-    MassDiffusivitySemantics, MassFlowRateSemantics, MechanicalImpedanceSemantics,
-    MolarConcentrationSemantics, OpticalPowerSemantics, RadianceSemantics,
-    RadiantIntensitySemantics, RadiationExposureSemantics, ReactivePowerSemantics,
-    ReciprocalVolumeSemantics, SolidAngleSemantics, SpringStiffnessSemantics, StressSemantics,
-    SurfaceTensionSemantics, TemperatureDifferenceSemantics, TorqueSemantics,
+    AngularVelocitySemantics, BaseSemantics, DecayConstantSemantics, DoseEquivalentRateSemantics,
+    DoseEquivalentSemantics, FlexuralRigiditySemantics, InformationSemantics, LuminanceSemantics,
+    LuminousFluxSemantics, MassDiffusivitySemantics, MassFlowRateSemantics,
+    MechanicalImpedanceSemantics, MolarConcentrationSemantics, OpticalPowerSemantics,
+    RadianceSemantics, RadiantIntensitySemantics, RadiationExposureSemantics,
+    ReactivePowerSemantics, ReciprocalVolumeSemantics, SolidAngleSemantics,
+    SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
+    TemperatureDifferenceSemantics, TorqueSemantics,
 };
 
 /// Runtime image of a type-level semantic marker.
@@ -82,6 +83,8 @@ pub enum SemanticTag {
     AngularMomentum,
     /// Mass flow rate.
     MassFlowRate,
+    /// Radioactive decay constant.
+    DecayConstant,
 }
 
 impl SemanticTag {
@@ -123,6 +126,7 @@ impl SemanticTag {
             Self::OpticalPower => "optical_power",
             Self::AngularMomentum => "angular_momentum",
             Self::MassFlowRate => "mass_flow_rate",
+            Self::DecayConstant => "decay_constant",
         }
     }
 
@@ -168,6 +172,7 @@ impl SemanticTag {
             "optical_power" => Some(Self::OpticalPower),
             "angular_momentum" => Some(Self::AngularMomentum),
             "mass_flow_rate" => Some(Self::MassFlowRate),
+            "decay_constant" => Some(Self::DecayConstant),
             _ => None,
         }
     }
@@ -185,7 +190,7 @@ impl SemanticTag {
     ///
     /// Exhaustive by construction: adding a variant without extending this
     /// array fails the round-trip test in this module's test module.
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 31] = [
         Self::Base,
         Self::AbsoluteTemperature,
         Self::TemperatureDifference,
@@ -216,6 +221,7 @@ impl SemanticTag {
         Self::OpticalPower,
         Self::AngularMomentum,
         Self::MassFlowRate,
+        Self::DecayConstant,
     ];
 }
 
@@ -266,6 +272,7 @@ tagged_semantics! {
     OpticalPowerSemantics => OpticalPower,
     AngularMomentumSemantics => AngularMomentum,
     MassFlowRateSemantics => MassFlowRate,
+    DecayConstantSemantics => DecayConstant,
     RadianceSemantics => Radiance,
     RadiantIntensitySemantics => RadiantIntensity,
     ReactivePowerSemantics => ReactivePower,
