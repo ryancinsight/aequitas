@@ -12,7 +12,7 @@
 - Core power oracle: compile released generic `Integer` and `PowDimension` callers; cover zero, one, both signs, i32 endpoints and neighbors, full native sign/magnitude bits, and include a base adjacent to 1 whose wide power uses an exponent outside signed i32, remains finite, and is compared with an independent high-precision reference using a justified rounding bound. Preserve the released caller contract or record the 0.6 migration.
 - [major] **1.0.0-alpha.1 → beta.1 → rc.1 → 1.0.0.** At alpha inventory the supported surface and exercise real callers. Freeze at beta, allow critical fixes at RC and rerun the exact candidate before promotion. The core owner applies [ADR 0020](docs/adr/0020-release-scope-1-0.md) and the [Atlas qualification criteria](https://github.com/ryancinsight/atlas/blob/17b0124a7548ad81e817284afc5cb115c1d1bc78/docs/parity/repositories.json).
 - [patch] **Workspace version alignment.** Shared type dependencies have one declaration each. Publishable sibling dependencies carry registry requirements. Lockfile repairs install only validated candidates. PR, main and weekly checks prepare reviewable corrections for lock and generated binding drift. PR and release workflows discover SemVer packages from the locked workspace. Verify the PR-event SemVer verdict on the final head and registry consumer identity at each package release. [Conformance evidence](gap_audit.md#workspace-version-conformance)
-- [patch] Close the [conformance guard](#AEQ-CONFORMANCE-GUARD-001) before core stable. The Python wheel, proof-tool decision and third-party recurseml verdict retain their M-ecosystem owners.
+- [patch] The Python wheel, proof-tool decision and third-party recurseml verdict retain their M-ecosystem owners.
 
 <a id="aeq-companion-qualification"></a>
 ## AEQ-COMPANION-QUALIFICATION — qualify the runtime and Python adapter independently [major]
@@ -21,22 +21,6 @@
 - [minor] **Runtime 0.1.0 → 0.2.0.** Preserve the [published 0.1.0 receipt](gap_audit.md#runtime-010-fractional-si-exponents-minor). Keep main’s exponent implementation and reapply the runtime consumer changes from [#185](https://github.com/ryancinsight/aequitas/pull/185) against the released 0.6 provider. Exchange a registry pressure quantity with Kwavers and verify exact SI exponents through both derivative paths.
 - [minor] **Python adapter 0.1.0 → 0.2.0.** First close the confirmed static-tag collision at length exponent 256 and preserve the protocol-v1 signed-byte range and semantic identity. Adopt registry core 0.6, qualify the metric and Fahrenheit spellings, and verify the protocol consumed by Kwavers. Cargo and wheel versions derive from the binding manifest. Each registry needs its own receipt.
 - [major] **Each adapter: 1.0.0-alpha.1 → beta.1 → rc.1 → 1.0.0.** Exercise candidate core versions explicitly during prerelease. Publish stable core first, then qualify each adapter against registry core 1.0. A companion can remain on 0.x while its own exits are open. The [release rehearsal and defect evidence](gap_audit.md#second-pass-release-audit) distinguish local candidate tests from registry acceptance. The [wheel publication item](#AEQ-PY-BINDING-001) tracks PyPI independently.
-
-<a id="AEQ-CONFORMANCE-GUARD-001"></a>
-## AEQ-CONFORMANCE-GUARD-001 — Fail a member PR that raises a conformance debt class [patch]
-
-- status: todo; priority: verification; needs: none
-- basis: a55971204a5c6e1fdd22de5636927272d6415c8e
-- scope: `.github/workflows/ci.yml`, the `main` required status checks
-- outcome: a PR that raises an `aequitas` debt class above its Atlas baseline row fails a required check; one that raises nothing passes.
-  `ci.yml:33-45` omits `conformance-guard.yml`; `missing_deny_docs` rose 0 to 1 until `0d0efbe91de676f991451de50e200984aaa46f65`.
-- acceptance: `ci.yml` calls `ryancinsight/atlas/.github/workflows/conformance-guard.yml@<full SHA>` with `atlas-ref` equal to it and `member: aequitas`; at the
-  delivering PR's head, after `git -C <atlas> fetch origin`, `<SHA>` equals `git -C <atlas> rev-parse origin/main` (pins `4cb1fe2f560c47aee89ab8a783a8d8c80a12ccd9`
-  and `3d480848872a` are rejected); `gh api repos/ryancinsight/aequitas/branches/main/protection --jq .required_status_checks.contexts` lists its context (today
-  `verify`, `Python bindings`, `supply-chain`, `Lockfile integrity / Lockfile integrity`, `Python bindings (free-threaded)`); probe branches that remove
-  `#![deny(missing_docs)]` from one crate or add a board item with status and priority but no `milestone:` fail it; an unmodified branch passes.
-- next step: add the job beside `lockfile` at the current Atlas `main` commit, then require its context.
-- milestone: M-1.0
 
 <a id="AEQ-LEAN-SPIKE-001"></a>
 ## AEQ-LEAN-SPIKE-001 — Decide a machine-checked proof tool for numeric laws [patch]
