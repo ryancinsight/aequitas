@@ -43,6 +43,18 @@ jobs:
     permissions:
       contents: read
 
+  # A member's own PR fails when it raises a debt class above this
+  # repository's recorded Atlas baseline row, instead of the stack learning of
+  # the raise at its next gitlink advance. `atlas-ref` equals the `uses` ref.
+  conformance:
+    name: Conformance guard
+    uses: ryancinsight/atlas/.github/workflows/conformance-guard.yml@8833153108d1e670db7563c70b4456dcb01fe911
+    with:
+      atlas-ref: 8833153108d1e670db7563c70b4456dcb01fe911
+      member: aequitas
+    permissions:
+      contents: read
+
   semver:
     name: SemVer
     needs: verify
