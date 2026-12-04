@@ -69,6 +69,24 @@ impl LinearUnit<dimensions::ReciprocalLength> for PerMeter {
     const SCALE: f64 = 1.0;
 }
 
+/// Dioptre, the coherent SI unit of optical power.
+///
+/// Shares the `m⁻¹` scale with `PerMeter` but reads the `OpticalPower`
+/// dimension, so a lens prescription cannot be assigned where a wavenumber
+/// is meant.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Dioptre;
+impl Sealed for Dioptre {}
+impl crate::unit::private::Named for Dioptre {}
+impl crate::unit::UnitDimension for Dioptre {
+    type Dimension = dimensions::OpticalPower;
+}
+
+impl LinearUnit<dimensions::OpticalPower> for Dioptre {
+    const SYMBOL: &'static str = "dpt";
+    const SCALE: f64 = 1.0;
+}
+
 /// Square metre per kilogram, the coherent SI unit of area per mass.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SquareMeterPerKilogram;

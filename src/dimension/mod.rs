@@ -14,14 +14,15 @@ pub use exponent::{
 pub use model::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, BaseSemantics, Dimension, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
-    FlexuralRigiditySemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
+    FlexuralRigiditySemantics, MassDiffusivitySemantics, MassFlowRateSemantics,
+    MechanicalImpedanceSemantics, MolarConcentrationSemantics, OpticalPowerSemantics,
     RadiationExposureSemantics, ReciprocalVolumeSemantics, SpringStiffnessSemantics,
     StressSemantics, SurfaceTensionSemantics, TemperatureDifferenceSemantics,
 };
 pub use model::{
-    AngularAccelerationSemantics, AngularVelocitySemantics, InformationSemantics,
-    LuminanceSemantics, LuminousFluxSemantics, RadianceSemantics, RadiantIntensitySemantics,
-    ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
+    AngularAccelerationSemantics, AngularMomentumSemantics, AngularVelocitySemantics,
+    InformationSemantics, LuminanceSemantics, LuminousFluxSemantics, RadianceSemantics,
+    RadiantIntensitySemantics, ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
 };
 pub use pow::PowDimension;
 pub use root::{CbrtDimension, SqrtDimension};

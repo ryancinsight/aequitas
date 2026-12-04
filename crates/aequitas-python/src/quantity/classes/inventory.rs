@@ -44,6 +44,7 @@ crate::quantity_classes! {
     },
     MolarFlux: dimensions::MolarFlux,
     Velocity: dimensions::Velocity,
+    ReciprocalVelocity: dimensions::ReciprocalVelocity,
     VelocityPerTemperature: dimensions::VelocityPerTemperature,
     Acceleration: dimensions::Acceleration,
     Frequency: dimensions::Frequency {
@@ -58,6 +59,10 @@ crate::quantity_classes! {
         VolumetricPowerDensity: dimensions::VolumetricPowerDensity,
     },
     Force: dimensions::Force,
+    Momentum: dimensions::Momentum,
+    MassFlowRate: dimensions::MassFlowRate,
+    MomentOfInertia: dimensions::MomentOfInertia,
+    AngularMomentum: dimensions::AngularMomentum,
     PressurePerElectricCurrent: dimensions::PressurePerElectricCurrent,
     PressurePerElectricPotential: dimensions::PressurePerElectricPotential {
         VolumeChargeDensity: dimensions::VolumeChargeDensity,
@@ -108,6 +113,8 @@ crate::quantity_classes! {
     MassDensityPerTemperature: dimensions::MassDensityPerTemperature,
     MassDensityRate: dimensions::MassDensityRate,
     DynamicViscosity: dimensions::DynamicViscosity,
+    MassDiffusivity: dimensions::MassDiffusivity,
+    OpticalPower: dimensions::OpticalPower,
     VolumetricFlowRate: dimensions::VolumetricFlowRate,
     AcousticImpedance: dimensions::AcousticImpedance,
     Intensity: dimensions::Intensity {
@@ -117,6 +124,8 @@ crate::quantity_classes! {
     VolumetricPowerDensityGradient: dimensions::VolumetricPowerDensityGradient,
     ReciprocalLengthPerTemperature: dimensions::ReciprocalLengthPerTemperature,
     Action: dimensions::Action,
+    GravitationalConstant: dimensions::GravitationalConstant,
+    StandardGravitationalParameter: dimensions::StandardGravitationalParameter,
     ReciprocalAmountOfSubstance: dimensions::ReciprocalAmountOfSubstance,
     Permittivity: dimensions::Permittivity,
     MagneticPermeability: dimensions::MagneticPermeability,

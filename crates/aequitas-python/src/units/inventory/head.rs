@@ -177,6 +177,8 @@ crate::quantity_inventory! {
         MeterPerSecond: units::MeterPerSecond,
         MilePerHour: units::MilePerHour,
     },
+    reciprocal_velocity => ReciprocalVelocity, dimensions::ReciprocalVelocity {
+    },
     velocity_per_temperature => VelocityPerTemperature, dimensions::VelocityPerTemperature {
         MeterPerSecondKelvin: units::MeterPerSecondKelvin,
     },
@@ -224,6 +226,18 @@ crate::quantity_inventory! {
     force => Force, dimensions::Force {
         Newton: units::Newton,
         @prefixed Newton: units::Newton => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    momentum => Momentum, dimensions::Momentum {
+        NewtonSecond: units::NewtonSecond,
+    },
+    mass_flow_rate => MassFlowRate, dimensions::MassFlowRate {
+        KilogramPerSecond: units::KilogramPerSecond,
+    },
+    moment_of_inertia => MomentOfInertia, dimensions::MomentOfInertia {
+        KilogramSquareMeter: units::KilogramSquareMeter,
+    },
+    angular_momentum => AngularMomentum, dimensions::AngularMomentum {
+        JouleSecond: units::JouleSecond,
     },
     pressure_per_electric_current => PressurePerElectricCurrent, dimensions::PressurePerElectricCurrent {
     },
@@ -290,8 +304,5 @@ crate::quantity_inventory! {
     },
     specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
         JoulePerKilogram: units::JoulePerKilogram,
-    },
-    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
-        GrayPerSecond: units::GrayPerSecond,
     },
 }

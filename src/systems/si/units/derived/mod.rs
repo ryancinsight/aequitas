@@ -11,7 +11,7 @@ pub use electrical::{
     Ohm, PascalPerVolt, Siemens, SiemensPerMeter, Tesla, Volt, VoltPerPascal,
 };
 pub use geometry::{
-    CubicCentimeter, CubicDecimeter, CubicMeter, CubicMillimeter, PerCubicMeter, PerMeter,
+    CubicCentimeter, CubicDecimeter, CubicMeter, CubicMillimeter, Dioptre, PerCubicMeter, PerMeter,
     SquareCentimeter, SquareDecameter, SquareDecimeter, SquareHectometer, SquareKilometer,
     SquareMeter, SquareMeterPerKilogram, SquareMillimeter,
 };
@@ -20,7 +20,8 @@ pub use kinematics::{
     MolePerCubicMeterSecond, MolePerSquareMeterSecond, PerSecond,
 };
 pub use mechanics::{
-    Joule, JoulePerSquareMeter, KilogramPerSecond, Newton, NewtonPerMeter, Pascal, PascalPerSecond,
+    Joule, JoulePerSquareMeter, KilogramPerSecond, KilogramSquareMeter, Newton, NewtonPerMeter,
+    NewtonSecond, Pascal, PascalPerSecond,
 };
 pub use radiation::{
     Becquerel, BecquerelPerCubicMeter, BecquerelPerMilliliter, Centigray, CoulombPerKilogram,
