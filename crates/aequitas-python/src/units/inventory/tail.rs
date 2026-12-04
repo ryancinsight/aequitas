@@ -9,6 +9,9 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
+    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
+        GrayPerSecond: units::GrayPerSecond,
+    },
     specific_absorption_rate => SpecificAbsorptionRate, dimensions::SpecificAbsorptionRate {
         WattPerKilogram: units::WattPerKilogram,
     },
@@ -52,6 +55,12 @@ crate::quantity_inventory! {
     },
     kinematic_viscosity => KinematicViscosity, dimensions::KinematicViscosity {
     },
+    mass_diffusivity => MassDiffusivity, dimensions::MassDiffusivity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+    },
+    optical_power => OpticalPower, dimensions::OpticalPower {
+        Dioptre: units::Dioptre,
+    },
     volumetric_flow_rate => VolumetricFlowRate, dimensions::VolumetricFlowRate {
         CubicMeterPerSecond: units::CubicMeterPerSecond,
     },
@@ -76,6 +85,10 @@ crate::quantity_inventory! {
     },
     action => Action, dimensions::Action {
         JouleSecond: units::JouleSecond,
+    },
+    gravitational_constant => GravitationalConstant, dimensions::GravitationalConstant {
+    },
+    standard_gravitational_parameter => StandardGravitationalParameter, dimensions::StandardGravitationalParameter {
     },
     reciprocal_amount_of_substance => ReciprocalAmountOfSubstance, dimensions::ReciprocalAmountOfSubstance {
         PerMole: units::PerMole,
