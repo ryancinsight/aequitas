@@ -6,9 +6,10 @@
 use super::{
     dimensions,
     quantities::{
-        Acceleration, Action, ElectricCharge, ElectricalImpedance, Frequency, HeatCapacity,
-        LuminousEfficacy, MagneticPermeability, Mass, MolarHeatCapacity, Permittivity, Pressure,
-        ReciprocalAmountOfSubstance, StefanBoltzmannCoefficient, Velocity,
+        Acceleration, Action, ElectricCharge, ElectricalImpedance, Frequency,
+        GravitationalConstant, HeatCapacity, LuminousEfficacy, MagneticPermeability, Mass,
+        MolarHeatCapacity, Permittivity, Pressure, ReciprocalAmountOfSubstance,
+        StefanBoltzmannCoefficient, Velocity,
     },
     units::StandardAtmosphere,
 };
@@ -72,3 +73,9 @@ pub const VACUUM_IMPEDANCE: ElectricalImpedance = ElectricalImpedance::from_base
 
 /// Electron rest mass (CODATA 2022 central value).
 pub const ELECTRON_MASS: Mass = Mass::from_base(9.109_383_713_9e-31);
+
+/// Newtonian constant of gravitation (CODATA 2022 central value,
+/// relative uncertainty 2.2e-5 — a measured constant, not an exact
+/// SI definition like the seven above).
+pub const GRAVITATIONAL_CONSTANT: GravitationalConstant =
+    GravitationalConstant::from_base(6.674_30e-11);

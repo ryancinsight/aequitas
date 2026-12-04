@@ -5,15 +5,16 @@ use typenum::{N1, N2, N3, N4, N7, P1, P2, P3, P4, Z0};
 use crate::dimension::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, Dimension, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
-    FlexuralRigiditySemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
+    FlexuralRigiditySemantics, MassDiffusivitySemantics, MassFlowRateSemantics,
+    MechanicalImpedanceSemantics, MolarConcentrationSemantics, OpticalPowerSemantics,
     RadiationExposureSemantics, ReciprocalVolumeSemantics, SpringStiffnessSemantics,
     StressSemantics, SurfaceTensionSemantics, TemperatureDifferenceSemantics,
 };
 
 use crate::dimension::{
-    AngularAccelerationSemantics, AngularVelocitySemantics, InformationSemantics,
-    LuminanceSemantics, LuminousFluxSemantics, RadianceSemantics, RadiantIntensitySemantics,
-    ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
+    AngularAccelerationSemantics, AngularMomentumSemantics, AngularVelocitySemantics,
+    InformationSemantics, LuminanceSemantics, LuminousFluxSemantics, RadianceSemantics,
+    RadiantIntensitySemantics, ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
 };
 
 /// Dimensionless quantity.
@@ -87,6 +88,8 @@ pub type ReactionRate = Dimension<N3, Z0, N1, Z0, Z0, P1, Z0>;
 pub type MolarFlux = Dimension<N2, Z0, N1, Z0, Z0, P1, Z0>;
 /// Velocity.
 pub type Velocity = Dimension<P1, Z0, N1, Z0, Z0, Z0, Z0>;
+/// Reciprocal velocity, the dimension of a per-speed probability density.
+pub type ReciprocalVelocity = Dimension<N1, Z0, P1, Z0, Z0, Z0, Z0>;
 /// Temperature derivative of velocity, expressed as metres per second-kelvin.
 pub type VelocityPerTemperature = Dimension<P1, Z0, N1, Z0, N1, Z0, Z0>;
 /// Acceleration.
@@ -107,6 +110,16 @@ pub type Stress = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, StressSemantics>;
 pub type PressureRate = Dimension<N1, P1, N3, Z0, Z0, Z0, Z0>;
 /// Force.
 pub type Force = Dimension<P1, P1, N2, Z0, Z0, Z0, Z0>;
+/// Linear momentum, mass times velocity, with coherent unit `N·s`.
+pub type Momentum = Dimension<P1, P1, N1, Z0, Z0, Z0, Z0>;
+/// Mass flow rate, mass per unit time, with coherent unit `kg/s`, sharing
+/// the damping-coefficient exponents under a distinct semantic marker.
+pub type MassFlowRate = Dimension<Z0, P1, N1, Z0, Z0, Z0, Z0, MassFlowRateSemantics>;
+/// Moment of inertia, mass times squared radius, with coherent unit `kg·m²`.
+pub type MomentOfInertia = Dimension<P2, P1, Z0, Z0, Z0, Z0, Z0>;
+/// Angular momentum, moment of inertia times angular velocity, sharing the
+/// action exponents under a distinct semantic marker.
+pub type AngularMomentum = Dimension<P2, P1, N1, Z0, Z0, Z0, Z0, AngularMomentumSemantics>;
 /// Pressure per electric current, used for pressure transducer gain.
 pub type PressurePerElectricCurrent = Dimension<N1, P1, N2, N1, Z0, Z0, Z0>;
 /// Pressure per electric potential, used for voltage-driven transducer gain.
@@ -186,6 +199,12 @@ pub type MassDensityRate = Dimension<N3, P1, N1, Z0, Z0, Z0, Z0>;
 pub type DynamicViscosity = Dimension<N1, P1, N1, Z0, Z0, Z0, Z0>;
 /// Kinematic viscosity, dimensionally identical to thermal diffusivity.
 pub type KinematicViscosity = ThermalDiffusivity;
+/// Mass diffusivity, sharing the `m²/s` exponents with thermal diffusivity
+/// under a distinct semantic marker.
+pub type MassDiffusivity = Dimension<P2, Z0, N1, Z0, Z0, Z0, Z0, MassDiffusivitySemantics>;
+/// Optical power, sharing the `m⁻¹` exponents with reciprocal length under a
+/// distinct semantic marker.
+pub type OpticalPower = Dimension<N1, Z0, Z0, Z0, Z0, Z0, Z0, OpticalPowerSemantics>;
 /// Volumetric flow rate.
 pub type VolumetricFlowRate = Dimension<P3, Z0, N1, Z0, Z0, Z0, Z0>;
 /// Acoustic impedance.
@@ -205,6 +224,10 @@ pub type ReciprocalLengthPerTemperature = Dimension<N1, Z0, Z0, Z0, N1, Z0, Z0>;
 
 /// Action, the product of energy and time.
 pub type Action = Dimension<P2, P1, N1, Z0, Z0, Z0, Z0>;
+/// Newtonian gravitational constant, volume per mass per time squared.
+pub type GravitationalConstant = Dimension<P3, N1, N2, Z0, Z0, Z0, Z0>;
+/// Standard gravitational parameter, the product of `G` and a central mass.
+pub type StandardGravitationalParameter = Dimension<P3, Z0, N2, Z0, Z0, Z0, Z0>;
 /// Reciprocal amount of substance.
 pub type ReciprocalAmountOfSubstance = Dimension<Z0, Z0, Z0, Z0, Z0, N1, Z0>;
 /// Electric permittivity, capacitance per length.

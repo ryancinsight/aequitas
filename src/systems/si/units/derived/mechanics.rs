@@ -50,6 +50,34 @@ impl LinearUnit<dimensions::Force> for Newton {
     const SCALE: f64 = 1.0;
 }
 
+/// Newton second, the coherent SI unit of linear momentum.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NewtonSecond;
+impl Sealed for NewtonSecond {}
+impl crate::unit::private::Named for NewtonSecond {}
+impl crate::unit::UnitDimension for NewtonSecond {
+    type Dimension = dimensions::Momentum;
+}
+
+impl LinearUnit<dimensions::Momentum> for NewtonSecond {
+    const SYMBOL: &'static str = "N·s";
+    const SCALE: f64 = 1.0;
+}
+
+/// Kilogram square meter, the coherent SI unit of moment of inertia.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct KilogramSquareMeter;
+impl Sealed for KilogramSquareMeter {}
+impl crate::unit::private::Named for KilogramSquareMeter {}
+impl crate::unit::UnitDimension for KilogramSquareMeter {
+    type Dimension = dimensions::MomentOfInertia;
+}
+
+impl LinearUnit<dimensions::MomentOfInertia> for KilogramSquareMeter {
+    const SYMBOL: &'static str = "kg·m²";
+    const SCALE: f64 = 1.0;
+}
+
 /// Joule, the coherent SI unit of energy.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Joule;
@@ -117,6 +145,11 @@ impl LinearUnit<dimensions::DampingCoefficient> for KilogramPerSecond {
 }
 
 impl LinearUnit<dimensions::MechanicalImpedance> for KilogramPerSecond {
+    const SYMBOL: &'static str = "kg/s";
+    const SCALE: f64 = 1.0;
+}
+
+impl LinearUnit<dimensions::MassFlowRate> for KilogramPerSecond {
     const SYMBOL: &'static str = "kg/s";
     const SCALE: f64 = 1.0;
 }

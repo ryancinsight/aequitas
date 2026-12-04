@@ -19,6 +19,11 @@ impl LinearUnit<dimensions::Action> for JouleSecond {
     const SCALE: f64 = 1.0;
 }
 
+impl LinearUnit<dimensions::AngularMomentum> for JouleSecond {
+    const SYMBOL: &'static str = "J·s";
+    const SCALE: f64 = 1.0;
+}
+
 /// mol⁻¹, the coherent SI unit for [`ReciprocalAmountOfSubstance`](dimensions::ReciprocalAmountOfSubstance).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PerMole;

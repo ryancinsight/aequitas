@@ -20,6 +20,13 @@ pub struct SurfaceTensionSemantics;
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct SpringStiffnessSemantics;
 
+/// Semantic marker for mass diffusivity.
+///
+/// Fickian mass diffusion and Fourier heat conduction share the `m²/s` SI
+/// exponents; the marker keeps a mass-diffusion coefficient from being
+/// substituted for a thermal diffusivity at public boundaries.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct MassDiffusivitySemantics;
 /// Semantic marker for force-per-velocity mechanical impedance.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct MechanicalImpedanceSemantics;
@@ -49,6 +56,15 @@ pub struct StressSemantics;
 /// Semantic marker for amount-of-substance concentration per volume.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct MolarConcentrationSemantics;
+
+/// Semantic marker for lens optical power.
+///
+/// A dioptre shares the reciprocal-length `m⁻¹` SI exponents with wavenumber,
+/// but a focusing power is not a spatial frequency: the marker keeps a lens
+/// prescription from being substituted for a spectroscopic line position at
+/// public boundaries.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct OpticalPowerSemantics;
 
 /// Seven-axis SI dimension vector with an optional semantic marker.
 ///
@@ -142,3 +158,21 @@ pub struct SolidAngleSemantics;
 /// Semantic marker for moment of force.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct TorqueSemantics;
+
+/// Semantic marker for mass flow rate.
+///
+/// A mass flow shares the `kg/s` SI exponents with a mechanical damping
+/// coefficient (force per velocity), but a species/continuity flux is not
+/// a damper: the marker keeps a mass flow from being substituted for a
+/// damping coefficient at public boundaries.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct MassFlowRateSemantics;
+
+/// Semantic marker for angular momentum.
+///
+/// Angular momentum shares the `kg·m²/s` SI exponents with action (the
+/// Planck-constant dimension), but a rotational state variable is not a
+/// Lagrangian action: the marker keeps an angular momentum from being
+/// substituted for an action at public boundaries.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct AngularMomentumSemantics;

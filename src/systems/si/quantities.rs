@@ -65,6 +65,8 @@ pub type ReactionRate<T = f64> = Quantity<T, dimensions::ReactionRate>;
 pub type MolarFlux<T = f64> = Quantity<T, dimensions::MolarFlux>;
 /// Velocity quantity.
 pub type Velocity<T = f64> = Quantity<T, dimensions::Velocity>;
+/// Reciprocal-velocity quantity, the unit of a per-speed density.
+pub type ReciprocalVelocity<T = f64> = Quantity<T, dimensions::ReciprocalVelocity>;
 /// Temperature derivative of velocity, expressed in m/(s·K).
 pub type VelocityPerTemperature<T = f64> = Quantity<T, dimensions::VelocityPerTemperature>;
 /// Acceleration quantity.
@@ -83,6 +85,14 @@ pub type Stress<T = f64> = Quantity<T, dimensions::Stress>;
 pub type PressureRate<T = f64> = Quantity<T, dimensions::PressureRate>;
 /// Force quantity.
 pub type Force<T = f64> = Quantity<T, dimensions::Force>;
+/// Linear-momentum quantity.
+pub type Momentum<T = f64> = Quantity<T, dimensions::Momentum>;
+/// Mass-flow-rate quantity.
+pub type MassFlowRate<T = f64> = Quantity<T, dimensions::MassFlowRate>;
+/// Moment-of-inertia quantity.
+pub type MomentOfInertia<T = f64> = Quantity<T, dimensions::MomentOfInertia>;
+/// Angular-momentum quantity.
+pub type AngularMomentum<T = f64> = Quantity<T, dimensions::AngularMomentum>;
 /// Pressure-per-electric-current quantity.
 pub type PressurePerElectricCurrent<T = f64> = Quantity<T, dimensions::PressurePerElectricCurrent>;
 /// Pressure-per-electric-potential quantity.
@@ -159,6 +169,10 @@ pub type MassDensityRate<T = f64> = Quantity<T, dimensions::MassDensityRate>;
 pub type DynamicViscosity<T = f64> = Quantity<T, dimensions::DynamicViscosity>;
 /// Kinematic-viscosity quantity.
 pub type KinematicViscosity<T = f64> = Quantity<T, dimensions::KinematicViscosity>;
+/// Mass-diffusivity quantity, the Fick-law coefficient.
+pub type MassDiffusivity<T = f64> = Quantity<T, dimensions::MassDiffusivity>;
+/// Optical-power quantity, the lensmaker/thin-lens focusing power in dioptres.
+pub type OpticalPower<T = f64> = Quantity<T, dimensions::OpticalPower>;
 /// Volumetric-flow-rate quantity.
 pub type VolumetricFlowRate<T = f64> = Quantity<T, dimensions::VolumetricFlowRate>;
 /// Acoustic-impedance quantity.
@@ -178,6 +192,11 @@ pub type ReciprocalLengthPerTemperature<T = f64> =
 
 /// Action, the product of energy and time.
 pub type Action<T = f64> = Quantity<T, dimensions::Action>;
+/// Newtonian gravitational constant quantity.
+pub type GravitationalConstant<T = f64> = Quantity<T, dimensions::GravitationalConstant>;
+/// Standard gravitational parameter quantity, `μ = GM`.
+pub type StandardGravitationalParameter<T = f64> =
+    Quantity<T, dimensions::StandardGravitationalParameter>;
 /// Reciprocal amount of substance.
 pub type ReciprocalAmountOfSubstance<T = f64> =
     Quantity<T, dimensions::ReciprocalAmountOfSubstance>;
