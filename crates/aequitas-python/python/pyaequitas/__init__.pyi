@@ -49,6 +49,7 @@ from ._pyaequitas import (
     ReactionRate as ReactionRate,
     MolarFlux as MolarFlux,
     Velocity as Velocity,
+    ReciprocalVelocity as ReciprocalVelocity,
     VelocityPerTemperature as VelocityPerTemperature,
     Acceleration as Acceleration,
     Frequency as Frequency,
@@ -58,6 +59,10 @@ from ._pyaequitas import (
     Stress as Stress,
     PressureRate as PressureRate,
     Force as Force,
+    Momentum as Momentum,
+    MassFlowRate as MassFlowRate,
+    MomentOfInertia as MomentOfInertia,
+    AngularMomentum as AngularMomentum,
     PressurePerElectricCurrent as PressurePerElectricCurrent,
     PressurePerElectricPotential as PressurePerElectricPotential,
     ElectricPotentialPerPressure as ElectricPotentialPerPressure,
@@ -94,6 +99,8 @@ from ._pyaequitas import (
     MassDensityRate as MassDensityRate,
     DynamicViscosity as DynamicViscosity,
     KinematicViscosity as KinematicViscosity,
+    MassDiffusivity as MassDiffusivity,
+    OpticalPower as OpticalPower,
     VolumetricFlowRate as VolumetricFlowRate,
     AcousticImpedance as AcousticImpedance,
     Intensity as Intensity,
@@ -102,6 +109,8 @@ from ._pyaequitas import (
     EnergyPerVolume as EnergyPerVolume,
     ReciprocalLengthPerTemperature as ReciprocalLengthPerTemperature,
     Action as Action,
+    GravitationalConstant as GravitationalConstant,
+    StandardGravitationalParameter as StandardGravitationalParameter,
     ReciprocalAmountOfSubstance as ReciprocalAmountOfSubstance,
     Permittivity as Permittivity,
     MagneticPermeability as MagneticPermeability,
@@ -205,6 +214,8 @@ def reaction_rate(value: float, unit: Optional[str] = ...) -> ReactionRate: ...
 def molar_flux(value: float, unit: Optional[str] = ...) -> MolarFlux: ...
 # Velocity: FootPerSecond, KilometerPerHour, Knot, MeterPerSecond, MilePerHour
 def velocity(value: float, unit: Optional[str] = ...) -> Velocity: ...
+# ReciprocalVelocity: base units only
+def reciprocal_velocity(value: float, unit: Optional[str] = ...) -> ReciprocalVelocity: ...
 # VelocityPerTemperature: MeterPerSecondKelvin
 def velocity_per_temperature(value: float, unit: Optional[str] = ...) -> VelocityPerTemperature: ...
 # Acceleration: Gal, MeterPerSecondSquared
@@ -223,6 +234,14 @@ def stress(value: float, unit: Optional[str] = ...) -> Stress: ...
 def pressure_rate(value: float, unit: Optional[str] = ...) -> PressureRate: ...
 # Force: Newton
 def force(value: float, unit: Optional[str] = ...) -> Force: ...
+# Momentum: NewtonSecond
+def momentum(value: float, unit: Optional[str] = ...) -> Momentum: ...
+# MassFlowRate: KilogramPerSecond
+def mass_flow_rate(value: float, unit: Optional[str] = ...) -> MassFlowRate: ...
+# MomentOfInertia: KilogramSquareMeter
+def moment_of_inertia(value: float, unit: Optional[str] = ...) -> MomentOfInertia: ...
+# AngularMomentum: JouleSecond
+def angular_momentum(value: float, unit: Optional[str] = ...) -> AngularMomentum: ...
 # PressurePerElectricCurrent: base units only
 def pressure_per_electric_current(value: float, unit: Optional[str] = ...) -> PressurePerElectricCurrent: ...
 # PressurePerElectricPotential: PascalPerVolt
@@ -295,6 +314,10 @@ def mass_density_rate(value: float, unit: Optional[str] = ...) -> MassDensityRat
 def dynamic_viscosity(value: float, unit: Optional[str] = ...) -> DynamicViscosity: ...
 # KinematicViscosity: base units only
 def kinematic_viscosity(value: float, unit: Optional[str] = ...) -> KinematicViscosity: ...
+# MassDiffusivity: SquareMeterPerSecond
+def mass_diffusivity(value: float, unit: Optional[str] = ...) -> MassDiffusivity: ...
+# OpticalPower: Dioptre
+def optical_power(value: float, unit: Optional[str] = ...) -> OpticalPower: ...
 # VolumetricFlowRate: CubicMeterPerSecond
 def volumetric_flow_rate(value: float, unit: Optional[str] = ...) -> VolumetricFlowRate: ...
 # AcousticImpedance: Rayl
@@ -311,6 +334,10 @@ def energy_per_volume(value: float, unit: Optional[str] = ...) -> EnergyPerVolum
 def reciprocal_length_per_temperature(value: float, unit: Optional[str] = ...) -> ReciprocalLengthPerTemperature: ...
 # Action: JouleSecond
 def action(value: float, unit: Optional[str] = ...) -> Action: ...
+# GravitationalConstant: base units only
+def gravitational_constant(value: float, unit: Optional[str] = ...) -> GravitationalConstant: ...
+# StandardGravitationalParameter: base units only
+def standard_gravitational_parameter(value: float, unit: Optional[str] = ...) -> StandardGravitationalParameter: ...
 # ReciprocalAmountOfSubstance: PerMole
 def reciprocal_amount_of_substance(value: float, unit: Optional[str] = ...) -> ReciprocalAmountOfSubstance: ...
 # Permittivity: FaradPerMeter
