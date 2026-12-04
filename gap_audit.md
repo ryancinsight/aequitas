@@ -457,20 +457,6 @@ One honesty fix is recorded: the first draft typed thermal voltage
 method moved to an associated function on `ElectricPotential`, where the
 dimensional analysis caught what a value test could not.
 
-**`DecayConstant` is not a gap being closed but a capability added to a
-boundary that already had the reciprocal-time axes:** radioactivity had
-`Activity` (Bq) and `Frequency` (Hz) sharing the `1/s` exponents, but no
-per-nucleus decay probability rate, so `λ = ln2/t½`, `A = λN`, the
-exponential law, and the two-step Bateman daughter population could not be
-stated over typed quantities. The addition is one marker
-(`DecayConstantSemantics` against frequency and activity), one dimension
-alias, one quantity alias, one law leaf (`laws/nuclear.rs`), and seven
-value tests (`quantity_laws/nuclear.rs`, including C-14/T-12.32 closed
-forms and secular equilibrium). It groups as a new Python class through
-the generator (regenerated artifacts in the working tree, `check`
-green) and registers in the binding's `SemanticTag` vocabulary (`ALL`
-30→31). No existing dimension changed meaning.
-
 **`AngularMomentum`, `MomentOfInertia` and `MassFlowRate` are not gaps
 being closed but capabilities added to a boundary that was already
 dimension-complete:** rotational mechanics had `Torque`, `AngularVelocity`
@@ -508,6 +494,25 @@ honest absolute bound — the tests say so rather than pretending otherwise.
 Second, one test caught my own hand-computed LEO period (5556 s) against
 the implementation (5544 s): the implementation was right and the
 reference was fixed, not the reverse.
+
+**`DecayConstant` is not a gap being closed but a capability added to a
+boundary that already had `Activity` and the becquerel:** the decay
+constant (`1/s`, per-nucleus probability rate — neither cycle frequency
+nor counted activity) gets a marker (`DecayConstantSemantics`, the
+MassFlowRate precedent), a dimension alias, a quantity alias, and a
+`SemanticTag` registration (`ALL` 30→31, name/from_name/tag impl). No new
+unit (rates read in base units). It groups as a new Python class through
+the generator's existing grouping (`check` green) and is consumed
+immediately by the nuclear leaf (`quantity_laws/nuclear.rs`, 7 tests:
+λ from t½, round-trip, mean life, e^(−λt) = 1/2 at t½, A = λN for a mole
+of tritium, Bateman two-step, secular equilibrium). One honesty note: the
+secular-equilibrium bound is 1e-5, not 1e-6 — the approximation itself
+errs at λ₁/λ₂, so the test sits one order above the approximation floor.
+Concurrent-lane note: this file's `DecayConstant` alias briefly existed
+twice (an identical same-concept addition landed alongside mine with
+different docs); the duplicate was removed and the workspace compiles
+with a single definition — no behavior difference, the types were
+identical.
 
 ## Deferred (documented boundary)
 
