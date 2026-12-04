@@ -20,6 +20,7 @@ crate::quantity_classes! {
     Time: dimensions::Time,
     ElectricCurrent: dimensions::ElectricCurrent,
     ElectricCharge: dimensions::ElectricCharge,
+    ElectricDipoleMoment: dimensions::ElectricDipoleMoment,
     ElectricPotential: dimensions::ElectricPotential,
     ElectricConductance: dimensions::ElectricConductance,
     ElectricalConductivity: dimensions::ElectricalConductivity,
@@ -39,6 +40,7 @@ crate::quantity_classes! {
     NumberDensity: dimensions::NumberDensity,
     ReciprocalVolume: dimensions::ReciprocalVolume,
     MolarConcentration: dimensions::MolarConcentration,
+    MolarMass: dimensions::MolarMass,
     ReactionRate: dimensions::ReactionRate {
         CatalyticActivityConcentration: dimensions::CatalyticActivityConcentration,
     },

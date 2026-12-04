@@ -67,6 +67,9 @@ crate::quantity_inventory! {
         Coulomb: units::Coulomb,
         @prefixed Coulomb: units::Coulomb => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    electric_dipole_moment => ElectricDipoleMoment, dimensions::ElectricDipoleMoment {
+        CoulombMeter: units::CoulombMeter,
+    },
     electric_potential => ElectricPotential, dimensions::ElectricPotential {
         Volt: units::Volt,
         @prefixed Volt: units::Volt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
@@ -163,6 +166,9 @@ crate::quantity_inventory! {
         MicromolePerLiter: units::MicromolePerLiter,
         MolePerCubicMeter: units::MolePerCubicMeter,
         MolePerLiter: units::MolePerLiter,
+    },
+    molar_mass => MolarMass, dimensions::MolarMass {
+        KilogramPerMole: units::KilogramPerMole,
     },
     reaction_rate => ReactionRate, dimensions::ReactionRate {
         MolePerCubicMeterSecond: units::MolePerCubicMeterSecond,
@@ -304,8 +310,5 @@ crate::quantity_inventory! {
     },
     specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
         JoulePerKilogram: units::JoulePerKilogram,
-    },
-    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
-        GrayPerSecond: units::GrayPerSecond,
     },
 }

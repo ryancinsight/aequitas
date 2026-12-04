@@ -27,6 +27,7 @@ from ._pyaequitas import (
     Time as Time,
     ElectricCurrent as ElectricCurrent,
     ElectricCharge as ElectricCharge,
+    ElectricDipoleMoment as ElectricDipoleMoment,
     ElectricPotential as ElectricPotential,
     ElectricConductance as ElectricConductance,
     ElectricalConductivity as ElectricalConductivity,
@@ -46,6 +47,7 @@ from ._pyaequitas import (
     NumberDensity as NumberDensity,
     ReciprocalVolume as ReciprocalVolume,
     MolarConcentration as MolarConcentration,
+    MolarMass as MolarMass,
     ReactionRate as ReactionRate,
     MolarFlux as MolarFlux,
     Velocity as Velocity,
@@ -171,6 +173,8 @@ def time(value: float, unit: Optional[str] = ...) -> Time: ...
 def electric_current(value: float, unit: Optional[str] = ...) -> ElectricCurrent: ...
 # ElectricCharge: Coulomb
 def electric_charge(value: float, unit: Optional[str] = ...) -> ElectricCharge: ...
+# ElectricDipoleMoment: CoulombMeter
+def electric_dipole_moment(value: float, unit: Optional[str] = ...) -> ElectricDipoleMoment: ...
 # ElectricPotential: Volt
 def electric_potential(value: float, unit: Optional[str] = ...) -> ElectricPotential: ...
 # ElectricConductance: Siemens
@@ -209,6 +213,8 @@ def number_density(value: float, unit: Optional[str] = ...) -> NumberDensity: ..
 def reciprocal_volume(value: float, unit: Optional[str] = ...) -> ReciprocalVolume: ...
 # MolarConcentration: MicromolePerLiter, MolePerCubicMeter, MolePerLiter
 def molar_concentration(value: float, unit: Optional[str] = ...) -> MolarConcentration: ...
+# MolarMass: KilogramPerMole
+def molar_mass(value: float, unit: Optional[str] = ...) -> MolarMass: ...
 # ReactionRate: MolePerCubicMeterSecond
 def reaction_rate(value: float, unit: Optional[str] = ...) -> ReactionRate: ...
 # MolarFlux: MolePerSquareMeterSecond

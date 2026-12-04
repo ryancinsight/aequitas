@@ -495,6 +495,20 @@ Second, one test caught my own hand-computed LEO period (5556 s) against
 the implementation (5544 s): the implementation was right and the
 reference was fixed, not the reverse.
 
+**`MolarMass` and `ElectricDipoleMoment` are not gaps being closed but
+capabilities added to boundaries that already had their axes:** chemistry
+had amount, mass and molar concentration but no molar mass, so
+`n = m/M` could not be stated over typed quantities; electromagnetism had
+charge, length and field strength but no dipole moment, so `p = q·d` and
+the perpendicular torque `|τ| = p·E` were unstatable. The additions are
+two dimension aliases, two quantity aliases, two units (`KilogramPerMole`,
+`CoulombMeter`), two law methods on each quantity, and two closed-form
+tests (water molar mass round-trip; dipole moment and torque at exact
+binary values). They group as new Python classes through the generator
+(regenerated artifacts in the working tree, `check` green). No marker was
+needed: neither dimension's exponents collide with an existing concept.
+No existing dimension changed meaning.
+
 **`DecayConstant` is not a gap being closed but a capability added to a
 boundary that already had `Activity` and the becquerel:** the decay
 constant (`1/s`, per-nucleus probability rate — neither cycle frequency

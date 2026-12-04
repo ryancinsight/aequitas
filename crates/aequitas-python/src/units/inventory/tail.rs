@@ -9,6 +9,9 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
+    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
+        GrayPerSecond: units::GrayPerSecond,
+    },
     specific_absorption_rate => SpecificAbsorptionRate, dimensions::SpecificAbsorptionRate {
         WattPerKilogram: units::WattPerKilogram,
     },
