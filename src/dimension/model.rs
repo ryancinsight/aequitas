@@ -168,6 +168,15 @@ pub struct TorqueSemantics;
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct MassFlowRateSemantics;
 
+/// Semantic marker for a radioactive decay constant.
+///
+/// A decay constant shares the `1/s` SI exponents with frequency and with
+/// activity, but a per-nucleus probability rate is neither a cycle rate
+/// nor a counted decay rate: the marker keeps a decay constant from being
+/// substituted for either at public boundaries.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct DecayConstantSemantics;
+
 /// Semantic marker for angular momentum.
 ///
 /// Angular momentum shares the `kg·m²/s` SI exponents with action (the

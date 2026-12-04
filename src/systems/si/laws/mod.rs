@@ -12,6 +12,7 @@ pub mod equilibrium;
 pub mod fluid;
 pub mod gravitation;
 pub mod mechanics;
+pub mod nuclear;
 pub mod optics;
 pub mod quantum;
 pub mod radiation;

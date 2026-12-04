@@ -457,6 +457,20 @@ One honesty fix is recorded: the first draft typed thermal voltage
 method moved to an associated function on `ElectricPotential`, where the
 dimensional analysis caught what a value test could not.
 
+**`DecayConstant` is not a gap being closed but a capability added to a
+boundary that already had the reciprocal-time axes:** radioactivity had
+`Activity` (Bq) and `Frequency` (Hz) sharing the `1/s` exponents, but no
+per-nucleus decay probability rate, so `λ = ln2/t½`, `A = λN`, the
+exponential law, and the two-step Bateman daughter population could not be
+stated over typed quantities. The addition is one marker
+(`DecayConstantSemantics` against frequency and activity), one dimension
+alias, one quantity alias, one law leaf (`laws/nuclear.rs`), and seven
+value tests (`quantity_laws/nuclear.rs`, including C-14/T-12.32 closed
+forms and secular equilibrium). It groups as a new Python class through
+the generator (regenerated artifacts in the working tree, `check`
+green) and registers in the binding's `SemanticTag` vocabulary (`ALL`
+30→31). No existing dimension changed meaning.
+
 **`AngularMomentum`, `MomentOfInertia` and `MassFlowRate` are not gaps
 being closed but capabilities added to a boundary that was already
 dimension-complete:** rotational mechanics had `Torque`, `AngularVelocity`

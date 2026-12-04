@@ -13,11 +13,12 @@ pub use exponent::{
 };
 pub use model::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
-    AngleSemantics, BaseSemantics, Dimension, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
-    FlexuralRigiditySemantics, MassDiffusivitySemantics, MassFlowRateSemantics,
-    MechanicalImpedanceSemantics, MolarConcentrationSemantics, OpticalPowerSemantics,
-    RadiationExposureSemantics, ReciprocalVolumeSemantics, SpringStiffnessSemantics,
-    StressSemantics, SurfaceTensionSemantics, TemperatureDifferenceSemantics,
+    AngleSemantics, BaseSemantics, DecayConstantSemantics, Dimension, DoseEquivalentRateSemantics,
+    DoseEquivalentSemantics, FlexuralRigiditySemantics, MassDiffusivitySemantics,
+    MassFlowRateSemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
+    OpticalPowerSemantics, RadiationExposureSemantics, ReciprocalVolumeSemantics,
+    SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
+    TemperatureDifferenceSemantics,
 };
 pub use model::{
     AngularAccelerationSemantics, AngularMomentumSemantics, AngularVelocitySemantics,

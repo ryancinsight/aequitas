@@ -4,11 +4,12 @@ use typenum::{N1, N2, N3, N4, N7, P1, P2, P3, P4, Z0};
 
 use crate::dimension::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
-    AngleSemantics, Dimension, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
-    FlexuralRigiditySemantics, MassDiffusivitySemantics, MassFlowRateSemantics,
-    MechanicalImpedanceSemantics, MolarConcentrationSemantics, OpticalPowerSemantics,
-    RadiationExposureSemantics, ReciprocalVolumeSemantics, SpringStiffnessSemantics,
-    StressSemantics, SurfaceTensionSemantics, TemperatureDifferenceSemantics,
+    AngleSemantics, DecayConstantSemantics, Dimension, DoseEquivalentRateSemantics,
+    DoseEquivalentSemantics, FlexuralRigiditySemantics, MassDiffusivitySemantics,
+    MassFlowRateSemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
+    OpticalPowerSemantics, RadiationExposureSemantics, ReciprocalVolumeSemantics,
+    SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
+    TemperatureDifferenceSemantics,
 };
 
 use crate::dimension::{
@@ -237,6 +238,9 @@ pub type MagneticPermeability = Dimension<P1, P1, N2, N2, Z0, Z0, Z0>;
 
 /// Activity of a radionuclide in decays per second.
 pub type Activity = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, ActivitySemantics>;
+/// Decay constant, the per-nucleus decay probability rate, sharing the
+/// reciprocal-time exponents with frequency under a distinct semantic marker.
+pub type DecayConstant = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, DecayConstantSemantics>;
 
 /// Activity per volume.
 pub type ActivityConcentration =
