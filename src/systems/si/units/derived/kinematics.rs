@@ -17,6 +17,20 @@ impl LinearUnit<dimensions::MolarConcentration> for MolePerCubicMeter {
     const SCALE: f64 = 1.0;
 }
 
+/// Kilogram per mole, the coherent SI unit of molar mass.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct KilogramPerMole;
+impl Sealed for KilogramPerMole {}
+impl crate::unit::private::Named for KilogramPerMole {}
+impl crate::unit::UnitDimension for KilogramPerMole {
+    type Dimension = dimensions::MolarMass;
+}
+
+impl LinearUnit<dimensions::MolarMass> for KilogramPerMole {
+    const SYMBOL: &'static str = "kg/mol";
+    const SCALE: f64 = 1.0;
+}
+
 /// Mole per cubic metre per second, the coherent SI unit of volumetric
 /// reaction rate.
 #[derive(Clone, Copy, Debug, Default)]

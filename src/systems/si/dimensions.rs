@@ -77,6 +77,10 @@ pub type NumberDensity = Dimension<N3, Z0, Z0, Z0, Z0, Z0, Z0>;
 pub type ReciprocalVolume = Dimension<N3, Z0, Z0, Z0, Z0, Z0, Z0, ReciprocalVolumeSemantics>;
 /// Amount of substance per volume, conventionally molar concentration.
 pub type MolarConcentration = Dimension<N3, Z0, Z0, Z0, Z0, P1, Z0, MolarConcentrationSemantics>;
+/// Molar mass, mass per amount of substance, with coherent unit `kg/mol`.
+pub type MolarMass = Dimension<Z0, P1, Z0, Z0, Z0, N1, Z0>;
+/// Electric dipole moment, charge times separation, with coherent unit `C·m`.
+pub type ElectricDipoleMoment = Dimension<P1, Z0, P1, P1, Z0, Z0, Z0>;
 /// Volumetric reaction rate: amount of substance per volume per time.
 ///
 /// `MolarConcentration / Time`, the net production term a species balance

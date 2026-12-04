@@ -17,6 +17,20 @@ impl LinearUnit<dimensions::ElectricCharge> for Coulomb {
     const SCALE: f64 = 1.0;
 }
 
+/// Coulomb meter, the coherent SI unit of electric dipole moment.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CoulombMeter;
+impl Sealed for CoulombMeter {}
+impl crate::unit::private::Named for CoulombMeter {}
+impl crate::unit::UnitDimension for CoulombMeter {
+    type Dimension = dimensions::ElectricDipoleMoment;
+}
+
+impl LinearUnit<dimensions::ElectricDipoleMoment> for CoulombMeter {
+    const SYMBOL: &'static str = "C·m";
+    const SCALE: f64 = 1.0;
+}
+
 /// Coulomb per cubic metre, the coherent SI unit of volume charge density.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CoulombPerCubicMeter;

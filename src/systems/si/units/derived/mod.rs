@@ -7,8 +7,8 @@ mod thermal;
 mod transport;
 
 pub use electrical::{
-    Coulomb, CoulombPerCubicMeter, CoulombPerSquareMeter, Farad, FaradSquareMeter, MeterPerVolt,
-    Ohm, PascalPerVolt, Siemens, SiemensPerMeter, Tesla, Volt, VoltPerPascal,
+    Coulomb, CoulombMeter, CoulombPerCubicMeter, CoulombPerSquareMeter, Farad, FaradSquareMeter,
+    MeterPerVolt, Ohm, PascalPerVolt, Siemens, SiemensPerMeter, Tesla, Volt, VoltPerPascal,
 };
 pub use geometry::{
     CubicCentimeter, CubicDecimeter, CubicMeter, CubicMillimeter, Dioptre, PerCubicMeter, PerMeter,
@@ -16,8 +16,8 @@ pub use geometry::{
     SquareMeter, SquareMeterPerKilogram, SquareMillimeter,
 };
 pub use kinematics::{
-    Hertz, MeterPerSecond, MeterPerSecondKelvin, MeterPerSecondSquared, MolePerCubicMeter,
-    MolePerCubicMeterSecond, MolePerSquareMeterSecond, PerSecond,
+    Hertz, KilogramPerMole, MeterPerSecond, MeterPerSecondKelvin, MeterPerSecondSquared,
+    MolePerCubicMeter, MolePerCubicMeterSecond, MolePerSquareMeterSecond, PerSecond,
 };
 pub use mechanics::{
     Joule, JoulePerSquareMeter, KilogramPerSecond, KilogramSquareMeter, Newton, NewtonPerMeter,

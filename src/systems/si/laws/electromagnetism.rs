@@ -8,8 +8,9 @@ use eunomia::FloatElement;
 
 use super::super::constants::{VACUUM_PERMEABILITY, VACUUM_PERMITTIVITY};
 use super::super::quantities::{
-    Capacitance, ElectricCharge, ElectricCurrent, ElectricPotential, Force, Length,
-    MagneticFluxDensity, MagneticPermeability, Permittivity, Velocity,
+    Capacitance, ElectricCharge, ElectricCurrent, ElectricDipoleMoment, ElectricFieldStrength,
+    ElectricPotential, Force, Length, MagneticFluxDensity, MagneticPermeability, Permittivity,
+    Torque, Velocity,
 };
 
 impl<T: FloatElement> ElectricPotential<T> {
@@ -31,7 +32,27 @@ impl<T: FloatElement> ElectricPotential<T> {
     }
 }
 
+impl<T: FloatElement> ElectricDipoleMoment<T> {
+    /// Torque magnitude `|tau| = p * E` on a dipole in a perpendicular field.
+    ///
+    /// The general magnitude is `p * E * sin(theta)`; this is the
+    /// perpendicular case, the same convention as the Lorentz-force
+    /// magnitude laws in this leaf.
+    #[inline]
+    #[must_use]
+    pub fn torque(self, field: ElectricFieldStrength<T>) -> Torque<T> {
+        Torque::from_base(self.into_base() * field.into_base())
+    }
+}
+
 impl<T: FloatElement> ElectricCharge<T> {
+    /// Electric dipole moment `p = q * d` for a charge separated by `separation`.
+    #[inline]
+    #[must_use]
+    pub fn dipole_moment(self, separation: Length<T>) -> ElectricDipoleMoment<T> {
+        self * separation
+    }
+
     /// Lorentz electric force `F = q · E`.
     #[inline]
     #[must_use]

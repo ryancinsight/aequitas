@@ -3,9 +3,10 @@
 
 use aequitas::systems::si::{
     quantities::{
-        Capacitance, ElectricCharge, ElectricCurrent, ElectricPotential, Force, Length, Velocity,
+        Capacitance, ElectricCharge, ElectricCurrent, ElectricDipoleMoment, ElectricFieldStrength,
+        ElectricPotential, Force, Length, Torque, Velocity,
     },
-    units::{Ampere, Coulomb, Farad, Meter, Newton, Volt},
+    units::{Ampere, Coulomb, CoulombMeter, Farad, Meter, Newton, NewtonMeter, Volt, VoltPerMeter},
 };
 
 #[test]
@@ -71,4 +72,23 @@ fn wavelength_is_speed_over_frequency() {
     let want = 343.0 / 440.0;
 
     assert!((wavelength.in_unit::<Meter>() - want).abs() <= 1e-12);
+}
+
+#[test]
+fn dipole_moment_and_perpendicular_torque_match_closed_form() {
+    let charge = ElectricCharge::from_unit::<Coulomb>(3.0_f64);
+    let separation = Length::from_unit::<Meter>(2.0_f64);
+
+    let dipole: ElectricDipoleMoment = charge.dipole_moment(separation);
+    assert_eq!(
+        dipole.in_unit::<CoulombMeter>().to_bits(),
+        6.0_f64.to_bits()
+    );
+
+    let field = ElectricFieldStrength::from_unit::<VoltPerMeter>(5.0_f64);
+    let torque: Torque = dipole.torque(field);
+    assert_eq!(
+        torque.in_unit::<NewtonMeter>().to_bits(),
+        30.0_f64.to_bits()
+    );
 }
