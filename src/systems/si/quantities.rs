@@ -213,6 +213,9 @@ pub type MagneticPermeability<T = f64> = Quantity<T, dimensions::MagneticPermeab
 /// ```
 pub type Activity<T = f64> = Quantity<T, dimensions::Activity>;
 
+/// Radioactive decay constant quantity, the per-nucleus decay rate.
+pub type DecayConstant<T = f64> = Quantity<T, dimensions::DecayConstant>;
+
 /// Activity per volume.
 pub type ActivityConcentration<T = f64> = Quantity<T, dimensions::ActivityConcentration>;
 

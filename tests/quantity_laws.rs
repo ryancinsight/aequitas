@@ -26,6 +26,9 @@ mod gravitation;
 #[path = "quantity_laws/mechanics.rs"]
 mod mechanics;
 
+#[path = "quantity_laws/nuclear.rs"]
+mod nuclear;
+
 #[path = "quantity_laws/optics.rs"]
 mod optics;
 
