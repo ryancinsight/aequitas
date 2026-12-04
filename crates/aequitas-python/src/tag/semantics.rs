@@ -2,13 +2,14 @@
 
 use aequitas::dimension::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
-    AngleSemantics, AngularAccelerationSemantics, AngularVelocitySemantics, BaseSemantics,
-    DoseEquivalentRateSemantics, DoseEquivalentSemantics, FlexuralRigiditySemantics,
-    InformationSemantics, LuminanceSemantics, LuminousFluxSemantics, MechanicalImpedanceSemantics,
-    MolarConcentrationSemantics, RadianceSemantics, RadiantIntensitySemantics,
-    RadiationExposureSemantics, ReactivePowerSemantics, ReciprocalVolumeSemantics,
-    SolidAngleSemantics, SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
-    TemperatureDifferenceSemantics, TorqueSemantics,
+    AngleSemantics, AngularAccelerationSemantics, AngularMomentumSemantics,
+    AngularVelocitySemantics, BaseSemantics, DoseEquivalentRateSemantics, DoseEquivalentSemantics,
+    FlexuralRigiditySemantics, InformationSemantics, LuminanceSemantics, LuminousFluxSemantics,
+    MassDiffusivitySemantics, MassFlowRateSemantics, MechanicalImpedanceSemantics,
+    MolarConcentrationSemantics, OpticalPowerSemantics, RadianceSemantics,
+    RadiantIntensitySemantics, RadiationExposureSemantics, ReactivePowerSemantics,
+    ReciprocalVolumeSemantics, SolidAngleSemantics, SpringStiffnessSemantics, StressSemantics,
+    SurfaceTensionSemantics, TemperatureDifferenceSemantics, TorqueSemantics,
 };
 
 /// Runtime image of a type-level semantic marker.
@@ -73,6 +74,14 @@ pub enum SemanticTag {
     SolidAngle,
     /// Moment of force.
     Torque,
+    /// Mass diffusivity.
+    MassDiffusivity,
+    /// Lens optical power.
+    OpticalPower,
+    /// Angular momentum.
+    AngularMomentum,
+    /// Mass flow rate.
+    MassFlowRate,
 }
 
 impl SemanticTag {
@@ -110,6 +119,10 @@ impl SemanticTag {
             Self::ReactivePower => "reactive_power",
             Self::SolidAngle => "solid_angle",
             Self::Torque => "torque",
+            Self::MassDiffusivity => "mass_diffusivity",
+            Self::OpticalPower => "optical_power",
+            Self::AngularMomentum => "angular_momentum",
+            Self::MassFlowRate => "mass_flow_rate",
         }
     }
 
@@ -151,6 +164,10 @@ impl SemanticTag {
             "reactive_power" => Some(Self::ReactivePower),
             "solid_angle" => Some(Self::SolidAngle),
             "torque" => Some(Self::Torque),
+            "mass_diffusivity" => Some(Self::MassDiffusivity),
+            "optical_power" => Some(Self::OpticalPower),
+            "angular_momentum" => Some(Self::AngularMomentum),
+            "mass_flow_rate" => Some(Self::MassFlowRate),
             _ => None,
         }
     }
@@ -168,7 +185,7 @@ impl SemanticTag {
     ///
     /// Exhaustive by construction: adding a variant without extending this
     /// array fails the round-trip test in this module's test module.
-    pub const ALL: [Self; 26] = [
+    pub const ALL: [Self; 30] = [
         Self::Base,
         Self::AbsoluteTemperature,
         Self::TemperatureDifference,
@@ -195,6 +212,10 @@ impl SemanticTag {
         Self::ReactivePower,
         Self::SolidAngle,
         Self::Torque,
+        Self::MassDiffusivity,
+        Self::OpticalPower,
+        Self::AngularMomentum,
+        Self::MassFlowRate,
     ];
 }
 
@@ -241,6 +262,10 @@ tagged_semantics! {
     InformationSemantics => Information,
     LuminanceSemantics => Luminance,
     LuminousFluxSemantics => LuminousFlux,
+    MassDiffusivitySemantics => MassDiffusivity,
+    OpticalPowerSemantics => OpticalPower,
+    AngularMomentumSemantics => AngularMomentum,
+    MassFlowRateSemantics => MassFlowRate,
     RadianceSemantics => Radiance,
     RadiantIntensitySemantics => RadiantIntensity,
     ReactivePowerSemantics => ReactivePower,
