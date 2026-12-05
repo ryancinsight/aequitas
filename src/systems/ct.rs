@@ -73,9 +73,8 @@ macro_rules! coordinate {
         #[cfg(feature = "serde")]
         impl<'de, T: RealField + serde::Deserialize<'de>> serde::Deserialize<'de> for $name<T> {
             fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-                Self::$ctor(T::deserialize(deserializer)?).ok_or_else(|| {
-                    serde::de::Error::custom("CT coordinate must be finite")
-                })
+                Self::$ctor(T::deserialize(deserializer)?)
+                    .ok_or_else(|| serde::de::Error::custom("CT coordinate must be finite"))
             }
         }
     };
@@ -218,9 +217,7 @@ mod tests {
         );
 
         for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-            assert!(
-                StandardHu::<f64>::deserialize(F64Deserializer::<Error>::new(value)).is_err()
-            );
+            assert!(StandardHu::<f64>::deserialize(F64Deserializer::<Error>::new(value)).is_err());
             assert!(
                 HuDifference::<f64>::deserialize(F64Deserializer::<Error>::new(value)).is_err()
             );
