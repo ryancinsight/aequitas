@@ -24,6 +24,20 @@ conversion factors, including expressions without catalog names. Compound
 formatting preserves the expression; it does not select a named-unit spelling.
 See [linear units](docs/book/linear_units.md) and [the composition decision](docs/adr/0018-unit-composition.md).
 
+## CT attenuation coordinates
+
+`systems::ct` provides transparent, checked non-SI imaging coordinates:
+`StandardHu<T>`, `HuDifference<T>`, and `ShiftedCtNumber<T>`. Absolute
+coordinates cannot be added; checked differences and translations distinguish
+points from intervals, and interval ratios return Aequitas `Dimensionless<T>`.
+The shifted convention is explicitly standard HU + 1000, not a DICOM rescale
+operation or a material calibration.
+
+Scanner ranges, DICOM padding/rescale semantics, and HU-to-material
+calibrations remain consumer policy. The Rust API supports Eunomia real
+scalars, with optional checked scalar serde round-trips. It does not register
+HU as an SI linear unit or as a generic dimensionless ratio.
+
 ## Runtime fractional dimensions
 
 Use the companion `aequitas-runtime` crate when the exponent is selected
