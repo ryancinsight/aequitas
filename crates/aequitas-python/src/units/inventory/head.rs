@@ -173,6 +173,14 @@ crate::quantity_inventory! {
     reaction_rate => ReactionRate, dimensions::ReactionRate {
         MolePerCubicMeterSecond: units::MolePerCubicMeterSecond,
     },
+    second_order_rate_coefficient => SecondOrderRateCoefficient, dimensions::SecondOrderRateCoefficient {
+        CubicMeterPerMoleSecond: units::CubicMeterPerMoleSecond,
+        LiterPerMoleSecond: units::LiterPerMoleSecond,
+    },
+    third_order_rate_coefficient => ThirdOrderRateCoefficient, dimensions::ThirdOrderRateCoefficient {
+        SexticMeterPerSquareMoleSecond: units::SexticMeterPerSquareMoleSecond,
+        SquareLiterPerSquareMoleSecond: units::SquareLiterPerSquareMoleSecond,
+    },
     molar_flux => MolarFlux, dimensions::MolarFlux {
         MolePerSquareMeterSecond: units::MolePerSquareMeterSecond,
     },
@@ -307,8 +315,5 @@ crate::quantity_inventory! {
         Milligray: units::Milligray,
         Rad: units::Rad,
         @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
-    },
-    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
-        JoulePerKilogram: units::JoulePerKilogram,
     },
 }
