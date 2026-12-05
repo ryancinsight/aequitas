@@ -24,6 +24,9 @@ use crate::{protocol, units};
 #[pymodule(gil_used = false)]
 fn _pyaequitas(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyQuantity>()?;
+    module.add_class::<crate::ct::PyStandardHu>()?;
+    module.add_class::<crate::ct::PyHuDifference>()?;
+    module.add_class::<crate::ct::PyShiftedCtNumber>()?;
     module.add_class::<crate::levels::PyAmplitudeLevel>()?;
     module.add_class::<crate::levels::PyPowerLevel>()?;
     crate::quantity::classes::register(module)?;
