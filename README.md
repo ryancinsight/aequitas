@@ -1,8 +1,6 @@
 # Aequitas
 
-Aequitas is the Atlas physical-quantity and dimensional-law foundation. It
-encodes SI dimensions in types, stores quantities in canonical base units, and
-monomorphizes arithmetic over `T: eunomia::FloatElement`.
+Aequitas is the Atlas physical-quantity, measurement-scale, unit and dimensional-law foundation. It supports SI and non-SI measurement systems, encodes dimensions and scale semantics in types, stores quantities in a documented canonical representation, and monomorphizes arithmetic over Eunomia scalars. SI is a supported system, not the boundary of the library.
 
 The name refers to Aequitas, the Roman personification of equity and fair
 measure.
@@ -61,9 +59,9 @@ and the [BIPM SI Brochure](https://doi.org/10.59161/AUEZ1291).
 
 Aequitas owns:
 
-- type-level SI dimensions;
+- type-level dimensional algebra and semantic measurement scales;
 - transparent physical quantities;
-- SI and non-SI conversions, affine temperature units, and logarithmic ratio levels;
+- SI and non-SI conversions, affine measurement coordinates, and logarithmic ratio levels;
 - compound unit expressions and unit-aware quantity display;
 - dimensional arithmetic over Eunomia scalar types.
 
