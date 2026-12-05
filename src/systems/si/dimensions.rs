@@ -1,6 +1,6 @@
 //! Canonical SI dimension aliases.
 
-use typenum::{N1, N2, N3, N4, N7, P1, P2, P3, P4, Z0};
+use typenum::{N1, N2, N3, N4, N7, P1, P2, P3, P4, P6, Z0};
 
 use crate::dimension::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
@@ -86,6 +86,10 @@ pub type ElectricDipoleMoment = Dimension<P1, Z0, P1, P1, Z0, Z0, Z0>;
 /// `MolarConcentration / Time`, the net production term a species balance
 /// consumes.
 pub type ReactionRate = Dimension<N3, Z0, N1, Z0, Z0, P1, Z0>;
+/// Second-order concentration-based mass-action coefficient (m³/(mol·s)).
+pub type SecondOrderRateCoefficient = Dimension<P3, Z0, N1, Z0, Z0, N1, Z0>;
+/// Third-order concentration-based mass-action coefficient (m⁶/(mol²·s)).
+pub type ThirdOrderRateCoefficient = Dimension<P6, Z0, N1, Z0, Z0, N2, Z0>;
 /// Molar flux: amount of substance per area per time.
 ///
 /// `ReactionRate * Length`, the surface transport term a species balance

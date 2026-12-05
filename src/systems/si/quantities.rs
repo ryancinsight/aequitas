@@ -65,6 +65,10 @@ pub type MolarConcentration<T = f64> = Quantity<T, dimensions::MolarConcentratio
 pub type MolarMass<T = f64> = Quantity<T, dimensions::MolarMass>;
 /// Volumetric reaction rate.
 pub type ReactionRate<T = f64> = Quantity<T, dimensions::ReactionRate>;
+/// Second-order concentration-based mass-action coefficient.
+pub type SecondOrderRateCoefficient<T = f64> = Quantity<T, dimensions::SecondOrderRateCoefficient>;
+/// Third-order concentration-based mass-action coefficient.
+pub type ThirdOrderRateCoefficient<T = f64> = Quantity<T, dimensions::ThirdOrderRateCoefficient>;
 /// Molar flux across a surface.
 pub type MolarFlux<T = f64> = Quantity<T, dimensions::MolarFlux>;
 /// Velocity quantity.

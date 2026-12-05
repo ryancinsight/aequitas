@@ -130,3 +130,55 @@ impl LinearUnit<dimensions::ReciprocalTime> for PerSecond {
     const SYMBOL: &'static str = "s⁻¹";
     const SCALE: f64 = 1.0;
 }
+
+/// m³/(mol·s), a concentration-based mass-action coefficient unit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CubicMeterPerMoleSecond;
+impl Sealed for CubicMeterPerMoleSecond {}
+impl crate::unit::private::Named for CubicMeterPerMoleSecond {}
+impl crate::unit::UnitDimension for CubicMeterPerMoleSecond {
+    type Dimension = dimensions::SecondOrderRateCoefficient;
+}
+impl LinearUnit<dimensions::SecondOrderRateCoefficient> for CubicMeterPerMoleSecond {
+    const SYMBOL: &'static str = "m³/(mol·s)";
+    const SCALE: f64 = 1.0;
+}
+
+/// L/(mol·s), a concentration-based mass-action coefficient unit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LiterPerMoleSecond;
+impl Sealed for LiterPerMoleSecond {}
+impl crate::unit::private::Named for LiterPerMoleSecond {}
+impl crate::unit::UnitDimension for LiterPerMoleSecond {
+    type Dimension = dimensions::SecondOrderRateCoefficient;
+}
+impl LinearUnit<dimensions::SecondOrderRateCoefficient> for LiterPerMoleSecond {
+    const SYMBOL: &'static str = "L/(mol·s)";
+    const SCALE: f64 = 1.0e-3;
+}
+
+/// m⁶/(mol²·s), a concentration-based mass-action coefficient unit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SexticMeterPerSquareMoleSecond;
+impl Sealed for SexticMeterPerSquareMoleSecond {}
+impl crate::unit::private::Named for SexticMeterPerSquareMoleSecond {}
+impl crate::unit::UnitDimension for SexticMeterPerSquareMoleSecond {
+    type Dimension = dimensions::ThirdOrderRateCoefficient;
+}
+impl LinearUnit<dimensions::ThirdOrderRateCoefficient> for SexticMeterPerSquareMoleSecond {
+    const SYMBOL: &'static str = "m⁶/(mol²·s)";
+    const SCALE: f64 = 1.0;
+}
+
+/// L²/(mol²·s), a concentration-based mass-action coefficient unit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SquareLiterPerSquareMoleSecond;
+impl Sealed for SquareLiterPerSquareMoleSecond {}
+impl crate::unit::private::Named for SquareLiterPerSquareMoleSecond {}
+impl crate::unit::UnitDimension for SquareLiterPerSquareMoleSecond {
+    type Dimension = dimensions::ThirdOrderRateCoefficient;
+}
+impl LinearUnit<dimensions::ThirdOrderRateCoefficient> for SquareLiterPerSquareMoleSecond {
+    const SYMBOL: &'static str = "L²/(mol²·s)";
+    const SCALE: f64 = 1.0e-6;
+}
