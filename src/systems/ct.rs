@@ -166,10 +166,7 @@ mod tests {
         for value in [-1024.0_f64, -1000.0, -950.0, -100.0, 0.0, 1500.0, 31_743.0] {
             let hu = StandardHu::try_from_hu(value).expect("finite");
             let shifted = hu.to_shifted().expect("finite shift");
-            assert_eq!(
-                shifted.into_number().to_bits(),
-                (value + 1000.0).to_bits()
-            );
+            assert_eq!(shifted.into_number().to_bits(), (value + 1000.0).to_bits());
             assert_eq!(shifted.to_standard(), Some(hu));
         }
     }
@@ -181,8 +178,14 @@ mod tests {
         let half = HuDifference::try_from_hu(500.0).expect("finite");
         let interval = water.checked_difference(air).expect("finite");
         assert_eq!(air.checked_translate(interval), Some(water));
-        assert_eq!(interval.checked_ratio(half), Some(Dimensionless::from_base(2.0)));
-        assert_eq!(interval.checked_scale(Dimensionless::from_base(0.5)), Some(half));
+        assert_eq!(
+            interval.checked_ratio(half),
+            Some(Dimensionless::from_base(2.0))
+        );
+        assert_eq!(
+            interval.checked_scale(Dimensionless::from_base(0.5)),
+            Some(half)
+        );
     }
 
     #[test]
@@ -200,6 +203,31 @@ mod tests {
         assert!(high.checked_translate(width).is_none());
         assert!(width.checked_ratio(zero).is_none());
         assert!(width.checked_scale(Dimensionless::from_base(2.0)).is_none());
+    }
+
+    #[cfg(feature = "serde")]
+    #[test]
+    fn serde_rejects_nonfinite_coordinates() {
+        use serde::Deserialize;
+        use serde::de::value::{Error, F64Deserializer};
+
+        let valid = F64Deserializer::<Error>::new(-1000.0);
+        assert_eq!(
+            StandardHu::<f64>::deserialize(valid).ok(),
+            StandardHu::try_from_hu(-1000.0)
+        );
+
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                StandardHu::<f64>::deserialize(F64Deserializer::<Error>::new(value)).is_err()
+            );
+            assert!(
+                HuDifference::<f64>::deserialize(F64Deserializer::<Error>::new(value)).is_err()
+            );
+            assert!(
+                ShiftedCtNumber::<f64>::deserialize(F64Deserializer::<Error>::new(value)).is_err()
+            );
+        }
     }
 
     #[test]
