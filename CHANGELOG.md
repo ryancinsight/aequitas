@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [minor] Add checked, transparent non-SI CT coordinates (`StandardHu`,
+  `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
+  shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
+
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 
 - [patch] Automate reviewable correction patches for workspace lock and generated binding drift.
