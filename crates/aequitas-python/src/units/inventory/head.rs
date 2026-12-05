@@ -296,6 +296,7 @@ crate::quantity_inventory! {
     },
     energy_per_area => EnergyPerArea, dimensions::EnergyPerArea {
         JoulePerSquareMeter: units::JoulePerSquareMeter,
+        MillijoulePerSquareCentimeter: units::MillijoulePerSquareCentimeter,
     },
     surface_tension => SurfaceTension, dimensions::SurfaceTension {
         NewtonPerMeter: units::NewtonPerMeter,
