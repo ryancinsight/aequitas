@@ -4,12 +4,18 @@
 Atlas multiphysics stack.  It sits directly above `eunomia` (numeric scalars)
 and below every domain crate that handles real physical values.
 
+Aequitas supports measurement systems beyond SI, including non-SI units, affine
+coordinates and logarithmic scales. Each system documents its own canonical
+representation and permissible arithmetic; SI dimensional quantities use
+coherent SI storage. Domain-specific material and calibration laws remain
+consumer-owned.
+
 ## Design goals
 
 - **Zero overhead** — `Quantity<T, D>` is `#[repr(transparent)]`; the
   dimension `D` is a `PhantomData` ZST that occupies no storage and
   disappears after monomorphization.
-- **Canonical SI storage** — values are always stored in the coherent SI base
+- **Canonical storage** — SI quantities are stored in the coherent SI base
   unit for their dimension; conversion happens at input and output, not inside
   formulas.
 - **Type-level dimension safety** — multiplying a `Velocity` by a `MassDensity`
