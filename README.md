@@ -36,6 +36,16 @@ calibrations remain consumer policy. The Rust API supports Eunomia real
 scalars, with optional checked scalar serde round-trips. It does not register
 HU as an SI linear unit or as a generic dimensionless ratio.
 
+Python exposes the same coordinate classes through the compiled binding:
+
+```python
+import pyaequitas as aq
+water = aq.StandardHu(0.0)
+air = aq.StandardHu(-1000.0)
+assert water.difference(air).hu == 1000.0
+assert air.to_shifted().number == 0.0
+```
+
 ## Runtime fractional dimensions
 
 Use the companion `aequitas-runtime` crate when the exponent is selected
