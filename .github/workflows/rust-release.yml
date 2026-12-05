@@ -98,7 +98,7 @@ jobs:
     name: Publish pending versions
     needs: workspace
     if: github.event_name == 'push' || github.event_name == 'schedule'
-    uses: ryancinsight/atlas/.github/workflows/crates-publish-pending.yml@50802ef4c975bdb1e668b94a700d8310f0348e9c
+    uses: ryancinsight/atlas/.github/workflows/crates-publish-pending.yml@32ce587bd0f8805bd2745289695def884083b418
     permissions:
       contents: write # creates the release tags
       id-token: write # OIDC trusted publishing; no stored registry token.

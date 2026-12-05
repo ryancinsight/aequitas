@@ -58,7 +58,7 @@ macro_rules! coordinate {
             #[doc = $read_doc]
             #[inline]
             #[must_use]
-            pub fn $getter(self) -> T {
+            pub const fn $getter(self) -> T {
                 self.0
             }
         }
