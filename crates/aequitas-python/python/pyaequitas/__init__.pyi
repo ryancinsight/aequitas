@@ -6,6 +6,9 @@ from typing import Dict, List, Optional
 from ._pyaequitas import (
     AmplitudeLevel as AmplitudeLevel,
     PowerLevel as PowerLevel,
+    StandardHu as StandardHu,
+    HuDifference as HuDifference,
+    ShiftedCtNumber as ShiftedCtNumber,
     BASE_ATTR as BASE_ATTR,
     CLASSES as CLASSES,
     DIMENSION_ATTR as DIMENSION_ATTR,

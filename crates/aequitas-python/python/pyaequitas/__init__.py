@@ -1,4 +1,4 @@
-"""SI physical quantities and dimensional arithmetic, backed by Rust.
+"""Physical quantities, measurement scales and dimensional arithmetic, backed by Rust.
 
 Aequitas encodes SI dimensions in Rust types and discharges dimensional
 correctness during monomorphization, which erases it before the binary exists.
@@ -32,6 +32,9 @@ from typing import Callable, Optional
 from ._pyaequitas import (
     AmplitudeLevel,
     PowerLevel,
+    StandardHu,
+    HuDifference,
+    ShiftedCtNumber,
     BASE_ATTR,
     CLASSES,
     DIMENSION_ATTR,
@@ -47,6 +50,9 @@ from ._pyaequitas import (
 __all__ = [
     "AmplitudeLevel",
     "PowerLevel",
+    "StandardHu",
+    "HuDifference",
+    "ShiftedCtNumber",
     "BASE_ATTR",
     "CLASSES",
     "DIMENSION_ATTR",

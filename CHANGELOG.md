@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [patch] Add checked, transparent non-SI CT coordinates (`StandardHu`,
+  `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
+  shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
+  Rust 0.5.1 retains the 0.5 provider identity; Python 0.1.1 exposes the
+  same checked coordinates, and runtime 0.1.1 aligns the dependency floor.
+
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 
 - [patch] Automate reviewable correction patches for workspace lock and generated binding drift.

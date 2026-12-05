@@ -1,8 +1,6 @@
 # Aequitas
 
-Aequitas is the Atlas physical-quantity and dimensional-law foundation. It
-encodes SI dimensions in types, stores quantities in canonical base units, and
-monomorphizes arithmetic over `T: eunomia::FloatElement`.
+Aequitas is the Atlas physical-quantity, measurement-scale, unit and dimensional-law foundation. It supports SI and non-SI measurement systems, encodes dimensions and scale semantics in types, stores quantities in a documented canonical representation, and monomorphizes arithmetic over Eunomia scalars. SI is a supported system, not the boundary of the library.
 
 The name refers to Aequitas, the Roman personification of equity and fair
 measure.
@@ -23,6 +21,30 @@ assert_eq!(intensity, Intensity::from_unit::<WattPerSquareMeter>(12.0));
 conversion factors, including expressions without catalog names. Compound
 formatting preserves the expression; it does not select a named-unit spelling.
 See [linear units](docs/book/linear_units.md) and [the composition decision](docs/adr/0018-unit-composition.md).
+
+## CT attenuation coordinates
+
+`systems::ct` provides transparent, checked non-SI imaging coordinates:
+`StandardHu<T>`, `HuDifference<T>`, and `ShiftedCtNumber<T>`. Absolute
+coordinates cannot be added; checked differences and translations distinguish
+points from intervals, and interval ratios return Aequitas `Dimensionless<T>`.
+The shifted convention is explicitly standard HU + 1000, not a DICOM rescale
+operation or a material calibration.
+
+Scanner ranges, DICOM padding/rescale semantics, and HU-to-material
+calibrations remain consumer policy. The Rust API supports Eunomia real
+scalars, with optional checked scalar serde round-trips. It does not register
+HU as an SI linear unit or as a generic dimensionless ratio.
+
+Python exposes the same coordinate classes through the compiled binding:
+
+```python
+import pyaequitas as aq
+water = aq.StandardHu(0.0)
+air = aq.StandardHu(-1000.0)
+assert water.difference(air).hu == 1000.0
+assert air.to_shifted().number == 0.0
+```
 
 ## Runtime fractional dimensions
 
@@ -47,9 +69,9 @@ and the [BIPM SI Brochure](https://doi.org/10.59161/AUEZ1291).
 
 Aequitas owns:
 
-- type-level SI dimensions;
+- type-level dimensional algebra and semantic measurement scales;
 - transparent physical quantities;
-- SI and non-SI conversions, affine temperature units, and logarithmic ratio levels;
+- SI and non-SI conversions, affine measurement coordinates, and logarithmic ratio levels;
 - compound unit expressions and unit-aware quantity display;
 - dimensional arithmetic over Eunomia scalar types.
 

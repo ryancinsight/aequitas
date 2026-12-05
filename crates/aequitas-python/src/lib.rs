@@ -25,6 +25,7 @@
 #![deny(missing_docs)]
 
 pub mod consumer;
+mod ct;
 mod levels;
 mod module;
 pub mod protocol;
