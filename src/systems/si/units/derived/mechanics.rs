@@ -106,6 +106,31 @@ impl LinearUnit<dimensions::EnergyPerArea> for JoulePerSquareMeter {
     const SCALE: f64 = 1.0;
 }
 
+/// Millijoule per square centimetre, a common optical pulse fluence unit.
+///
+/// One mJ/cm² equals 10 J/m².
+///
+/// ```compile_fail
+/// use aequitas::systems::si::{quantities::Intensity, units::MillijoulePerSquareCentimeter};
+/// let _ = Intensity::from_unit::<MillijoulePerSquareCentimeter>(1.0_f64);
+/// ```
+/// ```compile_fail
+/// use aequitas::systems::si::{quantities::SurfaceTension, units::MillijoulePerSquareCentimeter};
+/// let _ = SurfaceTension::from_unit::<MillijoulePerSquareCentimeter>(1.0_f64);
+/// ```
+#[derive(Clone, Copy, Debug, Default)]
+pub struct MillijoulePerSquareCentimeter;
+impl Sealed for MillijoulePerSquareCentimeter {}
+impl crate::unit::private::Named for MillijoulePerSquareCentimeter {}
+impl crate::unit::UnitDimension for MillijoulePerSquareCentimeter {
+    type Dimension = dimensions::EnergyPerArea;
+}
+
+impl LinearUnit<dimensions::EnergyPerArea> for MillijoulePerSquareCentimeter {
+    const SYMBOL: &'static str = "mJ/cm²";
+    const SCALE: f64 = 10.0;
+}
+
 /// Newton per metre, the coherent SI unit of surface tension.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NewtonPerMeter;

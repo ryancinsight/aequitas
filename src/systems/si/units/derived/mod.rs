@@ -20,8 +20,8 @@ pub use kinematics::{
     MolePerCubicMeter, MolePerCubicMeterSecond, MolePerSquareMeterSecond, PerSecond,
 };
 pub use mechanics::{
-    Joule, JoulePerSquareMeter, KilogramPerSecond, KilogramSquareMeter, Newton, NewtonPerMeter,
-    NewtonSecond, Pascal, PascalPerSecond,
+    Joule, JoulePerSquareMeter, KilogramPerSecond, KilogramSquareMeter,
+    MillijoulePerSquareCentimeter, Newton, NewtonPerMeter, NewtonSecond, Pascal, PascalPerSecond,
 };
 pub use radiation::{
     Becquerel, BecquerelPerCubicMeter, BecquerelPerMilliliter, Centigray, CoulombPerKilogram,

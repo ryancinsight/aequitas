@@ -29,6 +29,17 @@ def test_construction_scales_into_base_units() -> None:
     assert aq.magnetic_flux_density(3.0, "T").base == 3.0
 
 
+def test_optical_pulse_fluence_named_unit() -> None:
+    for value, expected in [(1.0, 10.0), (20.0, 200.0), (0.62, 6.2)]:
+        fluence = aq.energy_per_area(value, "mJ/cm²")
+        assert fluence.base == pytest.approx(expected)
+        assert fluence.in_unit("J/m²") == pytest.approx(expected)
+        assert fluence.in_unit("mJ/cm²") == pytest.approx(value)
+    assert "mJ/cm²" in aq.unit_symbols("energy_per_area")
+    assert "mJ/cm²" not in aq.unit_symbols("surface_tension")
+    assert "mJ/cm²" not in aq.unit_symbols("intensity")
+
+
 def test_construction_without_a_unit_takes_base_units() -> None:
     assert aq.length(3.0).base == 3.0
 
