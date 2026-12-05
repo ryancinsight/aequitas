@@ -21,6 +21,7 @@ use aequitas::dimension::{
 /// carried exponents alone would merge quantities Aequitas deliberately keeps
 /// apart. This enum is that marker's value-level counterpart.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[non_exhaustive]
 pub enum SemanticTag {
     /// No semantic distinction beyond the exponent vector.
     #[default]
@@ -186,11 +187,11 @@ impl SemanticTag {
         self as u8
     }
 
-    /// Every marker in declaration order.
+    /// Every currently supported marker in declaration order.
     ///
     /// Exhaustive by construction: adding a variant without extending this
     /// array fails the round-trip test in this module's test module.
-    pub const ALL: [Self; 31] = [
+    pub const ALL: &'static [Self] = &[
         Self::Base,
         Self::AbsoluteTemperature,
         Self::TemperatureDifference,

@@ -41,3 +41,15 @@ fn negative_exponents_survive_derivation() {
         [-2, -1, 4, 2, 0, 0, 0]
     );
 }
+
+#[test]
+fn signed_byte_endpoint_exponents_are_preserved_on_all_axes() {
+    use aequitas::dimension::Dimension;
+    use typenum::{N128, P127};
+
+    type Low = Dimension<N128, N128, N128, N128, N128, N128, N128>;
+    type High = Dimension<P127, P127, P127, P127, P127, P127, P127>;
+
+    assert_eq!(<Low as TaggedDimension>::TAG.exponents(), [-128; 7]);
+    assert_eq!(<High as TaggedDimension>::TAG.exponents(), [127; 7]);
+}
