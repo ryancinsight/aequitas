@@ -1,0 +1,123 @@
+//! Python boundary for non-SI CT measurement coordinates.
+
+use aequitas::systems::ct::{HuDifference, ShiftedCtNumber, StandardHu};
+use pyo3::{exceptions::PyValueError, prelude::*};
+
+use crate::quantity::{PyQuantity, classes::Classed};
+
+fn invalid_coordinate() -> PyErr {
+    PyValueError::new_err("CT coordinate or arithmetic result must be finite")
+}
+
+#[pyclass(
+    name = "StandardHu",
+    module = "pyaequitas._pyaequitas",
+    frozen,
+    from_py_object
+)]
+#[derive(Clone, Copy)]
+pub(crate) struct PyStandardHu(StandardHu);
+
+#[pymethods]
+impl PyStandardHu {
+    #[new]
+    fn new(value: f64) -> PyResult<Self> {
+        StandardHu::try_from_hu(value)
+            .map(Self)
+            .ok_or_else(invalid_coordinate)
+    }
+
+    #[getter]
+    fn hu(slf: &Bound<'_, Self>) -> f64 {
+        slf.get().0.into_hu()
+    }
+
+    fn difference(slf: &Bound<'_, Self>, other: Self) -> PyResult<PyHuDifference> {
+        slf.get()
+            .0
+            .checked_difference(other.0)
+            .map(PyHuDifference)
+            .ok_or_else(invalid_coordinate)
+    }
+
+    fn translate(slf: &Bound<'_, Self>, interval: PyHuDifference) -> PyResult<Self> {
+        slf.get()
+            .0
+            .checked_translate(interval.0)
+            .map(Self)
+            .ok_or_else(invalid_coordinate)
+    }
+
+    fn to_shifted(slf: &Bound<'_, Self>) -> PyResult<PyShiftedCtNumber> {
+        slf.get()
+            .0
+            .to_shifted()
+            .map(PyShiftedCtNumber)
+            .ok_or_else(invalid_coordinate)
+    }
+}
+
+#[pyclass(
+    name = "HuDifference",
+    module = "pyaequitas._pyaequitas",
+    frozen,
+    from_py_object
+)]
+#[derive(Clone, Copy)]
+pub(crate) struct PyHuDifference(HuDifference);
+
+#[pymethods]
+impl PyHuDifference {
+    #[new]
+    fn new(value: f64) -> PyResult<Self> {
+        HuDifference::try_from_hu(value)
+            .map(Self)
+            .ok_or_else(invalid_coordinate)
+    }
+
+    #[getter]
+    fn hu(slf: &Bound<'_, Self>) -> f64 {
+        slf.get().0.into_hu()
+    }
+
+    fn ratio(slf: &Bound<'_, Self>, denominator: Self) -> PyResult<Classed> {
+        let ratio = slf
+            .get()
+            .0
+            .checked_ratio(denominator.0)
+            .ok_or_else(|| PyValueError::new_err("invalid HU interval ratio"))?;
+        PyQuantity::from_base_of(ratio.into_base(), "dimensionless")
+    }
+}
+
+#[pyclass(
+    name = "ShiftedCtNumber",
+    module = "pyaequitas._pyaequitas",
+    frozen,
+    from_py_object
+)]
+#[derive(Clone, Copy)]
+pub(crate) struct PyShiftedCtNumber(ShiftedCtNumber);
+
+#[pymethods]
+impl PyShiftedCtNumber {
+    #[new]
+    fn new(value: f64) -> PyResult<Self> {
+        ShiftedCtNumber::try_from_number(value)
+            .map(Self)
+            .ok_or_else(invalid_coordinate)
+    }
+
+    #[getter]
+    fn number(slf: &Bound<'_, Self>) -> f64 {
+        slf.get().0.into_number()
+    }
+
+    fn to_standard(slf: &Bound<'_, Self>) -> PyResult<PyStandardHu> {
+        slf.get()
+            .0
+            .to_standard()
+            .map(PyStandardHu)
+            .ok_or_else(invalid_coordinate)
+    }
+}
