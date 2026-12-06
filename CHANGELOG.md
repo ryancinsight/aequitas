@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- [minor] Add per-area electrical dimensions, quantities and units
+  (`ConductancePerArea`, `CapacitancePerArea`; `SiemensPerSquareMeter`,
+  `SiemensPerSquareCentimeter`, `FaradPerSquareMeter`,
+  `FaradPerSquareCentimeter`, `MillisiemensPerSquareCentimeter`,
+  `MicrofaradPerSquareCentimeter`) and scaled electrical units
+  (`Millivolt`, `Millisiemens`, `Microfarad`) for membrane and
+  Hodgkin–Huxley consumers in Kwavers.
+
 - [patch] Add checked, transparent non-SI CT coordinates (`StandardHu`,
   `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
   shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.

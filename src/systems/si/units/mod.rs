@@ -21,9 +21,10 @@ pub use temperature::{Celsius, DegreeCelsius, DegreeFahrenheit, Fahrenheit, Rank
 pub use scaled::{
     Bar, Centimeter, Degree, ElectronVolt, FootPerSecond, Gram, GramPerCubicCentimeter,
     JoulePerMilliliter, Kilohertz, Kilometer, KilometerPerHour, Kilopascal, Knot, MegaElectronVolt,
-    Megahertz, Megapascal, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
-    MillimeterOfMercury, MillipascalSecond, Millisecond, MolePerLiter, Nanometer, PerCentimeter,
-    PoundPerSquareInch, SquareCentimeterPerGram, StandardAtmosphere,
+    Megahertz, Megapascal, Microfarad, MicrofaradPerSquareCentimeter, MicromolePerLiter,
+    Microsecond, MilePerHour, Millimeter, MillimeterOfMercury, MillipascalSecond, Millisecond,
+    Millisiemens, MillisiemensPerSquareCentimeter, Millivolt, MolePerLiter, Nanometer,
+    PerCentimeter, PoundPerSquareInch, SquareCentimeterPerGram, StandardAtmosphere,
 };
 
 mod physical_constants;
