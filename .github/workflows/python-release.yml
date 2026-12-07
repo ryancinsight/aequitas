@@ -3,8 +3,8 @@ name: Python Release
 # Builds, smoke-tests and publishes the `aequitas-python` distribution.
 #
 # The distribution is versioned apart from the workspace, so its releases
-# carry their own tag, `aequitas-python-v<version>`; any other release event
-# does nothing here. A pull request that edits this workflow or the package
+# use a distinct tag, `pypi-aequitas-python-v<version>`. The automatic crate
+# release uses its own tag and cannot trigger this workflow with GITHUB_TOKEN. A pull request that edits this workflow or the package
 # metadata runs everything except the publish, so the pipeline is proven where
 # it changes rather than first on a release. The wheel matrix itself narrows
 # to one platform on that PR proof run (below): the full 5-platform x 2-abi
@@ -35,7 +35,7 @@ jobs:
     name: Release version
     if: >-
       github.event_name != 'release' ||
-      startsWith(github.event.release.tag_name, 'aequitas-python-v')
+      startsWith(github.event.release.tag_name, 'pypi-aequitas-python-v')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -58,7 +58,7 @@ jobs:
           with open("crates/aequitas-python/Cargo.toml", "rb") as manifest:
               version = tomllib.load(manifest)["package"]["version"]
           tag = os.environ.get("TAG", "")
-          if os.environ["EVENT"] == "release" and tag != f"aequitas-python-v{version}":
+          if os.environ["EVENT"] == "release" and tag != f"pypi-aequitas-python-v{version}":
               raise SystemExit(f"release tag {tag!r} does not name aequitas-python {version}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"version={version}\n")
