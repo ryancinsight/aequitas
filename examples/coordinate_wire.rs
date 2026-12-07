@@ -6,8 +6,10 @@ use aequitas::{
 };
 
 fn main() {
-    let point = CoordinateDescriptor::affine::<dimensions::ThermodynamicTemperature, units::Celsius>();
-    let interval = CoordinateDescriptor::linear::<dimensions::TemperatureDifference, units::Celsius>();
+    let point =
+        CoordinateDescriptor::affine::<dimensions::ThermodynamicTemperature, units::Celsius>();
+    let interval =
+        CoordinateDescriptor::linear::<dimensions::TemperatureDifference, units::Celsius>();
     let mut storage = [0; 64];
     let record = &mut storage[..point.wire_len()];
     point.encode(record).expect("write coordinate");
