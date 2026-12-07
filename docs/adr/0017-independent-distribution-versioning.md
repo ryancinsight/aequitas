@@ -38,6 +38,11 @@ is the form the ecosystem's release tooling already understands.
   `aequitas-python-v`. `aequitas-python-v...` does not start with
   `aequitas-v`, so a wheel release never starts the crate workflow.
 - Both workflows fail a release whose tag version differs from the manifest.
+- **PyPI amendment (0.4.0):** publish a GitHub release at
+  `pypi-aequitas-python-v<version>` on tested main after wheel validation.
+  The automatic crates.io release keeps `aequitas-python-v<version>`, and
+  events it creates with `GITHUB_TOKEN` do not start the wheel workflow.
+  Manual workflow dispatch validates wheels without uploading them.
 - The published tags `v0.1.0` and `crate-aequitas-v0.2.0` stay as history;
   the next law-crate release is `aequitas-v<version>`.
 

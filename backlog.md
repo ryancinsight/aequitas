@@ -51,5 +51,5 @@
 - blocker: the PyPI trusted publisher is not registered (project `aequitas-python`, owner `ryancinsight`,
   repo `aequitas`, workflow `python-release.yml`, environment `pypi`); `pypi.org/pypi/aequitas-python/json` was 404 on 2026-11-13.
 - re-open trigger: the publisher is registered.
-- next step: under release authority, verify trusted publishing and tag the tested binding version as `aequitas-python-v<version>`.
+- next step: verify trusted publishing and publish a GitHub release at `pypi-aequitas-python-v<version>` on the tested main revision; the automatic crate tag does not trigger PyPI.
 - milestone: M-ecosystem (owner-gated; does not gate 1.0 per ADR 0020).

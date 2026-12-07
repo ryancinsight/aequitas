@@ -22,7 +22,13 @@
   both dependencies together; consumers pinned to Aequitas 0.5 should keep
   runtime 0.1.0.
 
-- [patch] Match Python temperature arithmetic and typing to the Rust affine laws (#219).
+- [minor, breaking] Python adapter 0.4.0 matches the Rust affine temperature
+  laws (#219). Two absolute temperatures now subtract to a temperature
+  interval, and adding two absolutes raises an error. For statically checked
+  addition and subtraction, use concrete constructors (such as `length`)
+  or narrow a plain `Quantity` to its concrete class first. The Rust core
+  dependency remains 0.6.0. The separate PyPI wheel release uses
+  `pypi-aequitas-python-v<version>`.
 
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 
