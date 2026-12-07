@@ -15,8 +15,9 @@
 - [patch] Add checked, transparent non-SI CT coordinates (`StandardHu`,
   `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
   shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
-  Rust 0.5.1 retains the 0.5 provider identity; Python 0.2.0 exposes the
-  same checked coordinates, and runtime 0.1.1 aligns the dependency floor.
+  Rust 0.6.0 carries the current provider identity; Python 0.2.0 exposes the
+  same checked coordinates against ^0.6.0, and runtime 0.2.0 aligns the
+  dependency floor.
 - [minor, breaking] Runtime 0.2.0 bridges Aequitas 0.6 quantities. Upgrade
   both dependencies together; consumers pinned to Aequitas 0.5 should keep
   runtime 0.1.0.
