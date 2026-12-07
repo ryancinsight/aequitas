@@ -14,7 +14,11 @@
   `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
   shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
   Rust 0.5.1 retains the 0.5 provider identity; Python 0.1.1 exposes the
-  same checked coordinates, and runtime 0.1.1 aligns the dependency floor.
+  same checked coordinates.
+
+- [minor, breaking] Runtime 0.2.0 bridges Aequitas 0.6 quantities. Upgrade
+  both dependencies together; consumers pinned to Aequitas 0.5 should keep
+  runtime 0.1.0.
 
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 
