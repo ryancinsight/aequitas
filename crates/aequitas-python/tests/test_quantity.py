@@ -253,6 +253,22 @@ class ForeignQuantity:
         self.__aequitas_dimension__ = dimension
 
 
+def test_affine_temperatures_accept_foreign_protocol_operands() -> None:
+    point = aq.thermodynamic_temperature(37.0, "degC")
+    reference = aq.thermodynamic_temperature(27.0, "degC")
+    interval = aq.temperature_difference(2.0, "degC")
+    foreign_point = ForeignQuantity(reference.base, reference.dimension)
+    foreign_interval = ForeignQuantity(interval.base, interval.dimension)
+
+    difference = point - foreign_point
+    assert isinstance(difference, aq.TemperatureDifference)
+    assert difference.in_unit("degC") == pytest.approx(10.0)
+    assert (point + foreign_interval).in_unit("degC") == pytest.approx(39.0)
+    assert (interval + foreign_point).in_unit("degC") == pytest.approx(29.0)
+    with pytest.raises(ValueError, match="absolute temperatures"):
+        point + foreign_point
+
+
 class ForeignTimeWithFloat:
     """A protocol time that, like a pint quantity, also defines ``__float__``."""
 
