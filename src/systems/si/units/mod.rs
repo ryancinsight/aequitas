@@ -12,6 +12,7 @@ mod derived;
 mod non_si;
 mod prefix_bases;
 mod scaled;
+mod scaled_electrical;
 mod temperature;
 
 pub use base::{Ampere, Candela, Kelvin, Kilogram, Meter, Mole, Radian, Second};
@@ -24,6 +25,11 @@ pub use scaled::{
     Megahertz, Megapascal, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
     MillimeterOfMercury, MillipascalSecond, Millisecond, MolePerLiter, Nanometer, PerCentimeter,
     PoundPerSquareInch, SquareCentimeterPerGram, StandardAtmosphere,
+};
+
+pub use scaled_electrical::{
+    Microfarad, MicrofaradPerSquareCentimeter, Millisiemens, MillisiemensPerSquareCentimeter,
+    Millivolt,
 };
 
 mod physical_constants;
