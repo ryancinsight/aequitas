@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [minor] Candidate provider-owned bounded wire coordinate identity: share the existing stable semantic vocabulary and checked signed-byte dimension reflection with the Python adapter. Add allocation-free typed coordinate encoding and exact verification for named/composed linear and affine units. Coordinate records identify physical maps (not spelling), carry the existing semantic wire name, and do not apply affine offsets to uncertainties. This is a typed verification contract, not a dynamic unit registry or the separate CT-coordinate family. Native and downstream qualification pending; do not fold this feature into the 0.5.1 release cohort.
+
 - [minor] Python adapter 0.3.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the published 0.6.0 provider; 0.2.0 already shipped from main without these changes.
 
 - [minor] Add per-area electrical dimensions, quantities and units
