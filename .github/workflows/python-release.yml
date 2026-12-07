@@ -87,7 +87,7 @@ jobs:
           platforms = [
               ("linux-x86_64", "ubuntu-latest", "x86_64"),
               ("linux-aarch64", "ubuntu-24.04-arm", "aarch64"),
-              ("macos-arm64", "macos-14", "aarch64"),
+              ("macos-arm64", "macos-15", "aarch64"),
               ("macos-x86_64", "macos-15-intel", "x86_64"),
               ("windows-x86_64", "windows-latest", "x64"),
           ]
