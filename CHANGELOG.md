@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- [minor] Python adapter 0.2.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the 0.5.1 provider to unblock the pending registry cohort; the 0.6 provider migration remains a separate release task.
+- [minor] Python adapter 0.3.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the published 0.6.0 provider; 0.2.0 already shipped from main without these changes.
 
 - [minor] Add per-area electrical dimensions, quantities and units
   (`ConductancePerArea`, `CapacitancePerArea`; `SiemensPerSquareMeter`,
