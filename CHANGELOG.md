@@ -4,11 +4,22 @@
 
 - [minor] Python adapter 0.2.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the 0.5.1 provider to unblock the pending registry cohort; the 0.6 provider migration remains a separate release task.
 
+- [minor] Add per-area electrical dimensions, quantities and units
+  (`ConductancePerArea`, `CapacitancePerArea`; `SiemensPerSquareMeter`,
+  `SiemensPerSquareCentimeter`, `FaradPerSquareMeter`,
+  `FaradPerSquareCentimeter`, `MillisiemensPerSquareCentimeter`,
+  `MicrofaradPerSquareCentimeter`) and scaled electrical units
+  (`Millivolt`, `Millisiemens`, `Microfarad`) for membrane and
+  Hodgkin–Huxley consumers in Kwavers.
+
 - [patch] Add checked, transparent non-SI CT coordinates (`StandardHu`,
   `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
   shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
   Rust 0.5.1 retains the 0.5 provider identity; Python 0.2.0 exposes the
   same checked coordinates, and runtime 0.1.1 aligns the dependency floor.
+- [minor, breaking] Runtime 0.2.0 bridges Aequitas 0.6 quantities. Upgrade
+  both dependencies together; consumers pinned to Aequitas 0.5 should keep
+  runtime 0.1.0.
 
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 

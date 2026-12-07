@@ -34,8 +34,10 @@ from ._pyaequitas import (
     ElectricPotential as ElectricPotential,
     ElectricConductance as ElectricConductance,
     ElectricalConductivity as ElectricalConductivity,
+    ConductancePerArea as ConductancePerArea,
     ElectricalImpedance as ElectricalImpedance,
     Capacitance as Capacitance,
+    CapacitancePerArea as CapacitancePerArea,
     Polarizability as Polarizability,
     MagneticFluxDensity as MagneticFluxDensity,
     ThermodynamicTemperature as ThermodynamicTemperature,
@@ -178,16 +180,20 @@ def electric_current(value: float, unit: Optional[str] = ...) -> ElectricCurrent
 def electric_charge(value: float, unit: Optional[str] = ...) -> ElectricCharge: ...
 # ElectricDipoleMoment: CoulombMeter
 def electric_dipole_moment(value: float, unit: Optional[str] = ...) -> ElectricDipoleMoment: ...
-# ElectricPotential: Volt
+# ElectricPotential: Millivolt, Volt
 def electric_potential(value: float, unit: Optional[str] = ...) -> ElectricPotential: ...
-# ElectricConductance: Siemens
+# ElectricConductance: Millisiemens, Siemens
 def electric_conductance(value: float, unit: Optional[str] = ...) -> ElectricConductance: ...
 # ElectricalConductivity: SiemensPerMeter
 def electrical_conductivity(value: float, unit: Optional[str] = ...) -> ElectricalConductivity: ...
+# ConductancePerArea: MillisiemensPerSquareCentimeter, SiemensPerSquareCentimeter, SiemensPerSquareMeter
+def conductance_per_area(value: float, unit: Optional[str] = ...) -> ConductancePerArea: ...
 # ElectricalImpedance: Ohm
 def electrical_impedance(value: float, unit: Optional[str] = ...) -> ElectricalImpedance: ...
-# Capacitance: Farad
+# Capacitance: Farad, Microfarad
 def capacitance(value: float, unit: Optional[str] = ...) -> Capacitance: ...
+# CapacitancePerArea: FaradPerSquareCentimeter, FaradPerSquareMeter, MicrofaradPerSquareCentimeter
+def capacitance_per_area(value: float, unit: Optional[str] = ...) -> CapacitancePerArea: ...
 # Polarizability: FaradSquareMeter
 def polarizability(value: float, unit: Optional[str] = ...) -> Polarizability: ...
 # MagneticFluxDensity: Tesla

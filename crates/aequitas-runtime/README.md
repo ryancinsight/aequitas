@@ -5,6 +5,10 @@ dimension at runtime. A dimension stores seven exact rational powers in
 length, mass, time, electric current, temperature, amount of substance and
 luminous intensity order. The crate supports `no_std` with an allocator.
 
+Runtime 0.2.x converts quantities from Aequitas 0.6. Set both versions when
+upgrading a consumer that uses typed conversions. For Aequitas 0.5, keep
+runtime 0.1.x; the two core versions define distinct Rust types.
+
 ```rust
 use aequitas::systems::si::{dimensions, quantities::Pressure};
 use aequitas_runtime::{Exponent, RuntimeDimension, RuntimeQuantity};

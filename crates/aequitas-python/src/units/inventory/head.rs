@@ -71,15 +71,22 @@ crate::quantity_inventory! {
         CoulombMeter: units::CoulombMeter,
     },
     electric_potential => ElectricPotential, dimensions::ElectricPotential {
+        Millivolt: units::Millivolt,
         Volt: units::Volt,
-        @prefixed Volt: units::Volt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Volt: units::Volt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     electric_conductance => ElectricConductance, dimensions::ElectricConductance {
+        Millisiemens: units::Millisiemens,
         Siemens: units::Siemens,
-        @prefixed Siemens: units::Siemens => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Siemens: units::Siemens => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     electrical_conductivity => ElectricalConductivity, dimensions::ElectricalConductivity {
         SiemensPerMeter: units::SiemensPerMeter,
+    },
+    conductance_per_area => ConductancePerArea, dimensions::ConductancePerArea {
+        MillisiemensPerSquareCentimeter: units::MillisiemensPerSquareCentimeter,
+        SiemensPerSquareCentimeter: units::SiemensPerSquareCentimeter,
+        SiemensPerSquareMeter: units::SiemensPerSquareMeter,
     },
     electrical_impedance => ElectricalImpedance, dimensions::ElectricalImpedance {
         Ohm: units::Ohm,
@@ -87,7 +94,13 @@ crate::quantity_inventory! {
     },
     capacitance => Capacitance, dimensions::Capacitance {
         Farad: units::Farad,
-        @prefixed Farad: units::Farad => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        Microfarad: units::Microfarad,
+        @prefixed Farad: units::Farad => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    capacitance_per_area => CapacitancePerArea, dimensions::CapacitancePerArea {
+        FaradPerSquareCentimeter: units::FaradPerSquareCentimeter,
+        FaradPerSquareMeter: units::FaradPerSquareMeter,
+        MicrofaradPerSquareCentimeter: units::MicrofaradPerSquareCentimeter,
     },
     polarizability => Polarizability, dimensions::Polarizability {
         FaradSquareMeter: units::FaradSquareMeter,
@@ -308,8 +321,5 @@ crate::quantity_inventory! {
         Milligray: units::Milligray,
         Rad: units::Rad,
         @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
-    },
-    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
-        JoulePerKilogram: units::JoulePerKilogram,
     },
 }
