@@ -120,34 +120,21 @@ fn a_stress_and_a_pressure_do_not_add() {
 }
 
 #[test]
-fn temperature_arithmetic_delegates_to_the_provider_result_types() {
-    use aequitas::systems::si::quantities::{TemperatureDifference, ThermodynamicTemperature};
-
+fn an_interval_translates_an_absolute_temperature() {
     Python::attach(|py| {
-        let absolute_tag = dimensions::ThermodynamicTemperature::TAG;
-        let difference_tag = dimensions::TemperatureDifference::TAG;
-        let point = PyQuantity::from_base(310.0, absolute_tag);
-        let another_point = PyQuantity::from_base(300.0, absolute_tag)
-            .into_pyobject(py)
-            .expect("bind temperature point");
-        let delta = PyQuantity::from_base(2.0, difference_tag)
-            .into_pyobject(py)
-            .expect("bind temperature interval");
-        let difference = point.__sub__(&another_point).expect("point minus point");
-        assert_eq!(difference.tag(), difference_tag);
-        assert_exact(
-            difference.base_value(),
-            (ThermodynamicTemperature::from_base(310.0)
-                - ThermodynamicTemperature::from_base(300.0))
-            .into_base(),
+        let absolute = PyQuantity::from_base(
+            310.0,
+            <dimensions::ThermodynamicTemperature as TaggedDimension>::TAG,
         );
-        let shifted = point.__add__(&delta).expect("point plus interval");
-        assert_eq!(shifted.tag(), absolute_tag);
-        assert_exact(
-            shifted.base_value(),
-            (ThermodynamicTemperature::from_base(310.0) + TemperatureDifference::from_base(2.0))
-                .into_base(),
+        let difference = PyQuantity::from_base(
+            2.0,
+            <dimensions::TemperatureDifference as TaggedDimension>::TAG,
         );
+        let sum = absolute
+            .__add__(&difference.into_pyobject(py).expect("bind"))
+            .expect("point plus interval");
+        assert_exact(sum.base_value(), 312.0);
+        assert_eq!(sum.tag(), absolute.tag());
     });
 }
 

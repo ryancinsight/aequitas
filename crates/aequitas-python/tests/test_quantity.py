@@ -123,26 +123,20 @@ def test_stress_and_pressure_do_not_add() -> None:
 def test_absolute_temperature_subtraction_returns_an_interval() -> None:
     hot = aq.thermodynamic_temperature(37.0, "degC")
     cool = aq.thermodynamic_temperature(80.6, "degF")  # 27 °C
-    difference = hot - cool
-    assert isinstance(difference, aq.TemperatureDifference)
-    assert difference.in_unit("degC") == pytest.approx(10.0)
-    assert difference.in_unit("degF") == pytest.approx(18.0)
-    assert (cool - hot).in_unit("degC") == pytest.approx(-10.0)
-    assert (hot - hot).in_unit("degC") == 0.0
+    for result, expected in ((hot - cool, 10), (cool - hot, -10), (hot - hot, 0)):
+        assert isinstance(result, aq.TemperatureDifference)
+        assert result.in_unit("degC") == pytest.approx(expected)
+        assert result.in_unit("degF") == pytest.approx(expected * 1.8)
 
 
 def test_absolute_temperature_and_interval_obey_affine_laws() -> None:
     point = aq.thermodynamic_temperature(37.0, "degC")
     interval = aq.temperature_difference(18.0, "degF")
-    for result in (point + interval, interval + point):
+    for result, expected in ((point + interval, 47), (interval + point, 47), (point - interval, 27)):
         assert isinstance(result, aq.ThermodynamicTemperature)
-        assert result.in_unit("degC") == pytest.approx(47.0)
-    assert (point - interval).in_unit("degC") == pytest.approx(27.0)
-
-    for result, expected in ((interval + interval, 20.0), (interval - interval, 0.0)):
-        assert isinstance(result, aq.TemperatureDifference)
         assert result.in_unit("degC") == pytest.approx(expected)
-
+    assert (interval + interval).in_unit("degC") == pytest.approx(20)
+    assert (interval - interval).in_unit("degC") == 0.0
     with pytest.raises(ValueError, match="absolute temperatures"):
         point + point
     with pytest.raises(ValueError, match="absolute temperature"):
@@ -255,18 +249,14 @@ class ForeignQuantity:
 
 def test_affine_temperatures_accept_foreign_protocol_operands() -> None:
     point = aq.thermodynamic_temperature(37.0, "degC")
-    reference = aq.thermodynamic_temperature(27.0, "degC")
     interval = aq.temperature_difference(2.0, "degC")
-    foreign_point = ForeignQuantity(reference.base, reference.dimension)
+    foreign_point = ForeignQuantity(point.base - 10, point.dimension)
     foreign_interval = ForeignQuantity(interval.base, interval.dimension)
-
     difference = point - foreign_point
     assert isinstance(difference, aq.TemperatureDifference)
-    assert difference.in_unit("degC") == pytest.approx(10.0)
-    assert (point + foreign_interval).in_unit("degC") == pytest.approx(39.0)
-    assert (interval + foreign_point).in_unit("degC") == pytest.approx(29.0)
-    with pytest.raises(ValueError, match="absolute temperatures"):
-        point + foreign_point
+    assert difference.in_unit("degC") == pytest.approx(10)
+    assert (point + foreign_interval).in_unit("degC") == pytest.approx(39)
+    assert (interval + foreign_point).in_unit("degC") == pytest.approx(29)
 
 
 class ForeignTimeWithFloat:

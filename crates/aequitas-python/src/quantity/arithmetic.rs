@@ -91,19 +91,17 @@ impl PyQuantity {
     pub(crate) fn __add__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
         let (left, right) = (self.base_value(), rhs.base_value());
+        let point = ThermodynamicTemperature::from_base;
+        let interval = TemperatureDifference::from_base;
         match (self.tag(), rhs.tag()) {
             (TEMPERATURE_POINT, TEMPERATURE_POINT) => Err(PyValueError::new_err(
                 "cannot add two absolute temperatures",
             )),
-            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(
-                ThermodynamicTemperature::from_base(left) + TemperatureDifference::from_base(right),
-            )),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Ok(classed(
-                TemperatureDifference::from_base(left) + ThermodynamicTemperature::from_base(right),
-            )),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => Ok(classed(
-                TemperatureDifference::from_base(left) + TemperatureDifference::from_base(right),
-            )),
+            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(point(left) + interval(right))),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Ok(classed(interval(left) + point(right))),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => {
+                Ok(classed(interval(left) + interval(right)))
+            }
             (lhs, rhs) if lhs == rhs => Ok(Self::from_base(left + right, lhs).into()),
             (lhs, rhs) => Err(mismatch("add", lhs, rhs)),
         }
@@ -112,20 +110,17 @@ impl PyQuantity {
     pub(crate) fn __sub__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
         let (left, right) = (self.base_value(), rhs.base_value());
+        let point = ThermodynamicTemperature::from_base;
+        let interval = TemperatureDifference::from_base;
         match (self.tag(), rhs.tag()) {
-            (TEMPERATURE_POINT, TEMPERATURE_POINT) => Ok(classed(
-                ThermodynamicTemperature::from_base(left)
-                    - ThermodynamicTemperature::from_base(right),
-            )),
-            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(
-                ThermodynamicTemperature::from_base(left) - TemperatureDifference::from_base(right),
-            )),
+            (TEMPERATURE_POINT, TEMPERATURE_POINT) => Ok(classed(point(left) - point(right))),
+            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(point(left) - interval(right))),
             (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Err(PyValueError::new_err(
                 "cannot subtract an absolute temperature from a temperature interval",
             )),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => Ok(classed(
-                TemperatureDifference::from_base(left) - TemperatureDifference::from_base(right),
-            )),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => {
+                Ok(classed(interval(left) - interval(right)))
+            }
             (lhs, rhs) if lhs == rhs => Ok(Self::from_base(left - right, lhs).into()),
             (lhs, rhs) => Err(mismatch("subtract", lhs, rhs)),
         }
