@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [minor] Python adapter 0.3.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the published 0.6.0 provider; 0.2.0 already shipped from main without these changes.
+
 - [minor] Add per-area electrical dimensions, quantities and units
   (`ConductancePerArea`, `CapacitancePerArea`; `SiemensPerSquareMeter`,
   `SiemensPerSquareCentimeter`, `FaradPerSquareMeter`,
@@ -13,9 +15,9 @@
 - [patch] Add checked, transparent non-SI CT coordinates (`StandardHu`,
   `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
   shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
-  Rust 0.5.1 retains the 0.5 provider identity; Python 0.1.1 exposes the
-  same checked coordinates.
-
+  Rust 0.6.0 carries the current provider identity; Python 0.2.0 exposes the
+  same checked coordinates against ^0.6.0, and runtime 0.2.0 aligns the
+  dependency floor.
 - [minor, breaking] Runtime 0.2.0 bridges Aequitas 0.6 quantities. Upgrade
   both dependencies together; consumers pinned to Aequitas 0.5 should keep
   runtime 0.1.0.

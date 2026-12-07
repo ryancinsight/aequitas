@@ -20,10 +20,12 @@ fn semantic_names_are_unique_and_round_trip() {
     // The two directions of the vocabulary are proven against each other:
     // `ALL` enumerates, `name` maps out, `from_name` maps back, and the
     // mapping is a bijection only if every enumeration round-trips.
-    for tag in SemanticTag::ALL {
+    for &tag in SemanticTag::ALL {
         assert_eq!(SemanticTag::from_name(tag.name()), Some(tag), "{tag:?}");
     }
 
+    assert_eq!(SemanticTag::MassFlowRate.name(), "mass_flow_rate");
+    assert_eq!(SemanticTag::DecayConstant.name(), "decay_constant");
     assert_eq!(SemanticTag::from_name("vibes"), None);
     assert_eq!(SemanticTag::from_name(""), None);
 }
