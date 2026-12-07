@@ -347,13 +347,7 @@ def render_extension_stub(
     """
     tags = {name: parse_tag(dimension_types[dimension]) for name, dimension, _ in classes}
     named = {tag: name for name, tag in tags.items()}
-    lines = [read(Path(__file__).parent / "surface" / "extension.pyi").rstrip("\n"), ""]
-    # Absolute temperature is a point, not a same-class additive quantity.
-    # A bound of bare Quantity would silently match points through the fallback.
-    additive = [name for name, dimension, _ in classes if dimension != "ThermodynamicTemperature"]
-    lines.extend(['_AdditiveQ = TypeVar("_AdditiveQ", bound=Union['])
-    lines.extend(f"    {name}," for name in additive)
-    lines.extend(["])", "", "CLASSES: Dict[str, Type[Quantity]]", ""])
+    lines = [read(Path(__file__).parent / "surface" / "extension.pyi").rstrip("\n"), "", "CLASSES: Dict[str, Type[Quantity]]", ""]
     for name, _dimension, aliases in classes:
         tag = tags[name]
         products = [(other, named[t]) for other in tags if (t := combine(tag, tags[other], 1)) in named]

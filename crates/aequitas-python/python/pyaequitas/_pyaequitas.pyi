@@ -56,8 +56,8 @@ class Quantity:
     dimension, or `Quantity` itself when no class names it. The subclasses'
     overloads carry that algebra to a type checker: `Length * Length` is an
     `Area`, and `Length + Time` is a type error as well as a `ValueError`.
-    Statically checked addition and subtraction require known operand classes;
-    narrow a plain `Quantity` with `isinstance` first.
+    `Length + q` is rejected when `q` is typed as plain `Quantity`; narrow it
+    with `isinstance` first.
     """
 
     @staticmethod
@@ -82,18 +82,8 @@ class Quantity:
     def sqrt(self) -> "Quantity": ...
     def cbrt(self) -> "Quantity": ...
     def reciprocal(self) -> "Quantity": ...
-    @overload
-    def __add__(self: ThermodynamicTemperature, other: TemperatureDifference) -> ThermodynamicTemperature: ...
-    @overload
-    def __add__(self: TemperatureDifference, other: ThermodynamicTemperature) -> ThermodynamicTemperature: ...
-    @overload
-    def __add__(self: _AdditiveQ, other: _AdditiveQ) -> _AdditiveQ: ...
-    @overload
-    def __sub__(self: ThermodynamicTemperature, other: ThermodynamicTemperature) -> TemperatureDifference: ...
-    @overload
-    def __sub__(self: ThermodynamicTemperature, other: TemperatureDifference) -> ThermodynamicTemperature: ...
-    @overload
-    def __sub__(self: _AdditiveQ, other: _AdditiveQ) -> _AdditiveQ: ...
+    def __add__(self: _Q, other: _Q) -> _Q: ...
+    def __sub__(self: _Q, other: _Q) -> _Q: ...
     def __mul__(self, other: Union["Quantity", float]) -> "Quantity": ...
     def __rmul__(self, other: Union["Quantity", float]) -> "Quantity": ...
     def __truediv__(self, other: Union["Quantity", float]) -> "Quantity": ...
@@ -112,126 +102,6 @@ def quantity_names() -> List[str]: ...
 def unit_symbols(quantity: str) -> List[str]: ...
 def dimension_of(quantity: str) -> Dimension: ...
 def base_value_of(value: object, expected: str) -> float: ...
-
-_AdditiveQ = TypeVar("_AdditiveQ", bound=Union[
-    Dimensionless,
-    Angle,
-    Length,
-    ReciprocalLength,
-    Mass,
-    Time,
-    ElectricCurrent,
-    ElectricCharge,
-    ElectricDipoleMoment,
-    ElectricPotential,
-    ElectricConductance,
-    ElectricalConductivity,
-    ConductancePerArea,
-    ElectricalImpedance,
-    Capacitance,
-    CapacitancePerArea,
-    Polarizability,
-    MagneticFluxDensity,
-    TemperatureDifference,
-    ReciprocalTemperature,
-    ReciprocalTemperatureSquared,
-    AmountOfSubstance,
-    LuminousIntensity,
-    Area,
-    AreaPerMass,
-    Volume,
-    NumberDensity,
-    ReciprocalVolume,
-    MolarConcentration,
-    MolarMass,
-    ReactionRate,
-    MolarFlux,
-    Velocity,
-    ReciprocalVelocity,
-    VelocityPerTemperature,
-    Acceleration,
-    Frequency,
-    ReciprocalTimeSquared,
-    Pressure,
-    Stress,
-    PressureRate,
-    Force,
-    Momentum,
-    MassFlowRate,
-    MomentOfInertia,
-    AngularMomentum,
-    PressurePerElectricCurrent,
-    PressurePerElectricPotential,
-    ElectricPotentialPerPressure,
-    LengthPerElectricPotential,
-    SurfaceChargeDensity,
-    SpringStiffness,
-    DampingCoefficient,
-    MechanicalImpedance,
-    FlexuralRigidity,
-    PressureGradient,
-    HydraulicResistance,
-    HydraulicInertance,
-    Compliance,
-    QuadraticHydraulicResistance,
-    HydraulicConductance,
-    Energy,
-    EnergyPerArea,
-    SurfaceTension,
-    AbsorbedDose,
-    AbsorbedDoseRate,
-    MolarEnergy,
-    MolarHeatCapacity,
-    Power,
-    HeatCapacity,
-    SpecificHeatCapacity,
-    ThermalConductivity,
-    AreaPerTime,
-    MassDensity,
-    MassDensityPerTemperature,
-    MassDensityRate,
-    DynamicViscosity,
-    MassDiffusivity,
-    OpticalPower,
-    VolumetricFlowRate,
-    AcousticImpedance,
-    Intensity,
-    VolumetricPowerDensityGradient,
-    ReciprocalLengthPerTemperature,
-    Action,
-    GravitationalConstant,
-    StandardGravitationalParameter,
-    ReciprocalAmountOfSubstance,
-    Permittivity,
-    MagneticPermeability,
-    Activity,
-    DecayConstant,
-    ActivityConcentration,
-    DoseEquivalent,
-    DoseEquivalentRate,
-    RadiationExposure,
-    SolidAngle,
-    MagneticFlux,
-    Inductance,
-    LuminousFlux,
-    Illuminance,
-    CatalyticActivity,
-    SurfaceDensity,
-    SpecificVolume,
-    CurrentDensity,
-    MagneticFieldStrength,
-    Luminance,
-    Torque,
-    AngularVelocity,
-    AngularAcceleration,
-    ElectricFieldStrength,
-    RadiantIntensity,
-    Radiance,
-    ReactivePower,
-    LuminousEfficacy,
-    Information,
-    StefanBoltzmannCoefficient,
-])
 
 CLASSES: Dict[str, Type[Quantity]]
 

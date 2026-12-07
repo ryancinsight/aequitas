@@ -37,18 +37,6 @@ frequency: aq.Frequency = 1.0 / aq.time(2.0)
 summed: aq.Length = aq.length(1.0) + aq.length(2.0)
 fifth: aq.Quantity = aq.length(1.0) ** 5
 
-absolute = aq.thermodynamic_temperature(37.0, "degC")
-interval = aq.temperature_difference(10.0, "K")
-elapsed: aq.TemperatureDifference = absolute - absolute
-warmer: aq.ThermodynamicTemperature = absolute + interval
-other_order: aq.ThermodynamicTemperature = interval + absolute
-cooler: aq.ThermodynamicTemperature = absolute - interval
-sum_of_intervals: aq.TemperatureDifference = interval + interval
-difference_of_intervals: aq.TemperatureDifference = interval - interval
-dynamic: aq.Quantity = aq.Quantity.from_base_of(300.0, "thermodynamic_temperature")
-if isinstance(dynamic, aq.ThermodynamicTemperature):
-    narrowed_interval: aq.TemperatureDifference = dynamic - absolute
-
 # --- MUST FAIL BELOW ---
 
 aq.length("two", "mm")  # arg-type
@@ -61,8 +49,3 @@ aq.length(1.0) + aq.time(1.0)  # operator
 aq.length(1.0) < aq.time(1.0)  # operator
 aq.stress(1.0) + aq.pressure(1.0)  # operator
 wrong_product: aq.Length = aq.length(1.0) * aq.length(1.0)  # assignment
-absolute + absolute  # operator
-interval - absolute  # operator
-wrong_interval: aq.ThermodynamicTemperature = absolute - absolute  # assignment
-interval + radius  # operator
-dynamic + dynamic  # misc
