@@ -1,10 +1,8 @@
 //! Derivation of a runtime tag from a type-level Aequitas dimension.
 
-use aequitas::dimension::Dimension;
-use typenum::{B1, Integer, IsGreaterOrEqual, IsLessOrEqual, N128, P127};
+use aequitas::dimension::WireDimension;
 
 use super::model::DimensionTag;
-use super::semantics::TaggedSemantics;
 
 /// A type-level dimension with a runtime image.
 ///
@@ -32,35 +30,6 @@ pub trait TaggedDimension {
     const TAG: DimensionTag;
 }
 
-// Compare full type-level integers before reading their signed-byte image.
-trait WireExponent: Integer {}
-impl<T> WireExponent for T where
-    T: Integer + IsGreaterOrEqual<N128, Output = B1> + IsLessOrEqual<P127, Output = B1>
-{
-}
-
-impl<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics> TaggedDimension
-    for Dimension<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics>
-where
-    Length: WireExponent,
-    Mass: WireExponent,
-    Time: WireExponent,
-    Current: WireExponent,
-    Temperature: WireExponent,
-    Amount: WireExponent,
-    Luminosity: WireExponent,
-    Semantics: TaggedSemantics,
-{
-    const TAG: DimensionTag = DimensionTag::new(
-        [
-            Length::I8,
-            Mass::I8,
-            Time::I8,
-            Current::I8,
-            Temperature::I8,
-            Amount::I8,
-            Luminosity::I8,
-        ],
-        Semantics::TAG,
-    );
+impl<D: WireDimension> TaggedDimension for D {
+    const TAG: DimensionTag = DimensionTag::new(D::EXPONENTS, D::SEMANTICS);
 }
