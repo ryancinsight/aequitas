@@ -22,6 +22,8 @@
   both dependencies together; consumers pinned to Aequitas 0.5 should keep
   runtime 0.1.0.
 
+- [patch] Match Python temperature arithmetic and typing to the Rust affine laws (#219).
+
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 
 - [patch] Automate reviewable correction patches for workspace lock and generated binding drift.

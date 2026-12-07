@@ -133,6 +133,9 @@ are affine for `thermodynamic_temperature`, so
 is the law crate's `AffineUnit::OFFSET`, read at build time, never a copy
 maintained here.
 
+Subtracting absolutes returns an interval (37 °C − 27 °C gives 10 K).
+Narrow a plain `Quantity` before type-checked addition or subtraction.
+
 Metric powers of the metre are accepted for the dimension they measure:
 `mm²`, `cm²`, `dm²`, `dam²`, `hm²` and `km²` for `area`, and `mm³`, `cm³`
 and `dm³` for `volume`. `dam²` and `hm²` are the are (`a`) and the hectare

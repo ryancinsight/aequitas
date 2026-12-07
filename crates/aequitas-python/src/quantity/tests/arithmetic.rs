@@ -120,7 +120,7 @@ fn a_stress_and_a_pressure_do_not_add() {
 }
 
 #[test]
-fn an_absolute_temperature_and_a_difference_do_not_add() {
+fn an_interval_translates_an_absolute_temperature() {
     Python::attach(|py| {
         let absolute = PyQuantity::from_base(
             310.0,
@@ -130,12 +130,11 @@ fn an_absolute_temperature_and_a_difference_do_not_add() {
             2.0,
             <dimensions::TemperatureDifference as TaggedDimension>::TAG,
         );
-        assert!(
-            absolute
-                .__add__(&difference.into_pyobject(py).expect("bind"))
-                .is_err(),
-            "an offset scale and an interval scale are not the same dimension"
-        );
+        let sum = absolute
+            .__add__(&difference.into_pyobject(py).expect("bind"))
+            .expect("point plus interval");
+        assert_exact(sum.base_value(), 312.0);
+        assert_eq!(sum.tag(), absolute.tag());
     });
 }
 

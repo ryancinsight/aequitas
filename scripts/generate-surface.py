@@ -375,7 +375,18 @@ def render_extension_stub(
         if reciprocal:
             body.append(f"    def reciprocal(self) -> {reciprocal}: ...")
 
-        lines.append(f"class {name}(Quantity):")
+        point, interval = "ThermodynamicTemperature", "TemperatureDifference"
+        affine = {
+            point: {"__add__": [(interval, point)], "__sub__": [(point, interval), (interval, point)]},
+            interval: {"__add__": [(point, point), (interval, interval)], "__sub__": [(interval, interval)]},
+        }
+        for method, cases in affine.get(name, {}).items():
+            for operand, result in cases:
+                if len(cases) > 1:
+                    body.append("    @overload")
+                body.append(f"    def {method}(self, other: {operand}) -> {result}: ...")
+        base = "Quantity" if name in affine else "_AdditiveQuantity"
+        lines.append(f"class {name}({base}):")
         lines.extend(body)
         lines.extend(f"{alias} = {name}" for alias, _alias_dimension in aliases)
     return "\n".join(lines) + "\n"
