@@ -120,9 +120,33 @@ def test_stress_and_pressure_do_not_add() -> None:
         aq.stress(1.0, "Pa") + aq.pressure(1.0, "Pa")
 
 
-def test_absolute_temperature_and_difference_do_not_add() -> None:
-    with pytest.raises(ValueError):
-        aq.thermodynamic_temperature(310.0) + aq.temperature_difference(2.0)
+def test_absolute_temperature_subtraction_returns_an_interval() -> None:
+    hot = aq.thermodynamic_temperature(37.0, "degC")
+    cool = aq.thermodynamic_temperature(80.6, "degF")  # 27 °C
+    difference = hot - cool
+    assert isinstance(difference, aq.TemperatureDifference)
+    assert difference.in_unit("degC") == pytest.approx(10.0)
+    assert difference.in_unit("degF") == pytest.approx(18.0)
+    assert (cool - hot).in_unit("degC") == pytest.approx(-10.0)
+    assert (hot - hot).in_unit("degC") == 0.0
+
+
+def test_absolute_temperature_and_interval_obey_affine_laws() -> None:
+    point = aq.thermodynamic_temperature(37.0, "degC")
+    interval = aq.temperature_difference(18.0, "degF")
+    for result in (point + interval, interval + point):
+        assert isinstance(result, aq.ThermodynamicTemperature)
+        assert result.in_unit("degC") == pytest.approx(47.0)
+    assert (point - interval).in_unit("degC") == pytest.approx(27.0)
+
+    for result, expected in ((interval + interval, 20.0), (interval - interval, 0.0)):
+        assert isinstance(result, aq.TemperatureDifference)
+        assert result.in_unit("degC") == pytest.approx(expected)
+
+    with pytest.raises(ValueError, match="absolute temperatures"):
+        point + point
+    with pytest.raises(ValueError, match="absolute temperature"):
+        interval - point
 
 
 def test_an_angle_is_dimensionless_without_being_a_bare_scalar() -> None:

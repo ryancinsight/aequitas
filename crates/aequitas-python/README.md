@@ -133,6 +133,12 @@ are affine for `thermodynamic_temperature`, so
 is the law crate's `AffineUnit::OFFSET`, read at build time, never a copy
 maintained here.
 
+Subtracting two absolute temperatures returns a `TemperatureDifference`.
+For example, `aq.thermodynamic_temperature(37, "degC") -
+aq.thermodynamic_temperature(27, "degC")` is a 10 K interval (also 10 °C
+or 18 °F as an interval). Adding an interval to an absolute temperature
+returns an absolute temperature; adding two absolute temperatures is invalid.
+
 Metric powers of the metre are accepted for the dimension they measure:
 `mm²`, `cm²`, `dm²`, `dam²`, `hm²` and `km²` for `area`, and `mm³`, `cm³`
 and `dm³` for `volume`. `dam²` and `hm²` are the are (`a`) and the hectare

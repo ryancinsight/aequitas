@@ -1,7 +1,8 @@
 //! Dimensional arithmetic on the Python side.
 //!
 //! Every operation here has a type-level counterpart in Aequitas. Addition
-//! requires identical dimensions, which `Add` expresses by taking `Self`.
+//! normally requires identical dimensions. Temperature points and intervals
+//! instead delegate to the provider’s affine operators.
 //! Multiplying or dividing by a quantity combines exponents and normalizes the
 //! semantic marker, matching `MultiplyDimension` and `DivideDimension`, whose
 //! outputs are always `Dimension<..., BaseSemantics>`. Scaling by a bare number
@@ -9,6 +10,11 @@
 //! `Quantity<T, D>` return `Self`. What `rustc` rejects at compile time this
 //! module raises at call time.
 
+use aequitas::Quantity;
+use aequitas::systems::si::{
+    dimensions,
+    quantities::{TemperatureDifference, ThermodynamicTemperature},
+};
 use pyo3::exceptions::{PyValueError, PyZeroDivisionError};
 use pyo3::prelude::*;
 use pyo3::types::{PyAny, PyFloat, PyInt};
@@ -17,7 +23,15 @@ use super::classes::Classed;
 use super::model::PyQuantity;
 use super::wire::extract_quantity;
 use crate::consumer::carries_protocol;
-use crate::tag::DimensionTag;
+use crate::tag::{DimensionTag, TaggedDimension};
+
+const TEMPERATURE_POINT: DimensionTag = dimensions::ThermodynamicTemperature::TAG;
+const TEMPERATURE_INTERVAL: DimensionTag = dimensions::TemperatureDifference::TAG;
+
+/// Erase the dimension only after the provider has selected the result type.
+fn classed<D: TaggedDimension>(value: Quantity<f64, D>) -> Classed {
+    PyQuantity::from_base(value.into_base(), D::TAG).into()
+}
 
 /// A binary operation was given operands of incompatible dimension.
 fn mismatch(op: &str, left: DimensionTag, right: DimensionTag) -> PyErr {
@@ -76,18 +90,45 @@ impl Operand {
 impl PyQuantity {
     pub(crate) fn __add__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
-        if self.tag() != rhs.tag() {
-            return Err(mismatch("add", self.tag(), rhs.tag()));
+        let (left, right) = (self.base_value(), rhs.base_value());
+        match (self.tag(), rhs.tag()) {
+            (TEMPERATURE_POINT, TEMPERATURE_POINT) => Err(PyValueError::new_err(
+                "cannot add two absolute temperatures",
+            )),
+            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(
+                ThermodynamicTemperature::from_base(left) + TemperatureDifference::from_base(right),
+            )),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Ok(classed(
+                TemperatureDifference::from_base(left) + ThermodynamicTemperature::from_base(right),
+            )),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => Ok(classed(
+                TemperatureDifference::from_base(left) + TemperatureDifference::from_base(right),
+            )),
+            (lhs, rhs) if lhs == rhs => Ok(Self::from_base(left + right, lhs).into()),
+            (lhs, rhs) => Err(mismatch("add", lhs, rhs)),
         }
-        Ok(Self::from_base(self.base_value() + rhs.base_value(), self.tag()).into())
     }
 
     pub(crate) fn __sub__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
-        if self.tag() != rhs.tag() {
-            return Err(mismatch("subtract", self.tag(), rhs.tag()));
+        let (left, right) = (self.base_value(), rhs.base_value());
+        match (self.tag(), rhs.tag()) {
+            (TEMPERATURE_POINT, TEMPERATURE_POINT) => Ok(classed(
+                ThermodynamicTemperature::from_base(left)
+                    - ThermodynamicTemperature::from_base(right),
+            )),
+            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(
+                ThermodynamicTemperature::from_base(left) - TemperatureDifference::from_base(right),
+            )),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Err(PyValueError::new_err(
+                "cannot subtract an absolute temperature from a temperature interval",
+            )),
+            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => Ok(classed(
+                TemperatureDifference::from_base(left) - TemperatureDifference::from_base(right),
+            )),
+            (lhs, rhs) if lhs == rhs => Ok(Self::from_base(left - right, lhs).into()),
+            (lhs, rhs) => Err(mismatch("subtract", lhs, rhs)),
         }
-        Ok(Self::from_base(self.base_value() - rhs.base_value(), self.tag()).into())
     }
 
     /// Scaling by a bare number keeps the dimension, marker included:

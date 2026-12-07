@@ -22,6 +22,10 @@
   both dependencies together; consumers pinned to Aequitas 0.5 should keep
   runtime 0.1.0.
 
+- [patch] Fix Python temperature addition and subtraction to follow the Rust
+  affine laws: absolute minus absolute yields an interval, shifting an absolute
+  by an interval is supported, and adding two absolutes is rejected (#219).
+
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 
 - [patch] Automate reviewable correction patches for workspace lock and generated binding drift.
