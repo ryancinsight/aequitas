@@ -54,6 +54,8 @@ from ._pyaequitas import (
     MolarConcentration as MolarConcentration,
     MolarMass as MolarMass,
     ReactionRate as ReactionRate,
+    SecondOrderRateCoefficient as SecondOrderRateCoefficient,
+    ThirdOrderRateCoefficient as ThirdOrderRateCoefficient,
     MolarFlux as MolarFlux,
     Velocity as Velocity,
     ReciprocalVelocity as ReciprocalVelocity,
@@ -226,6 +228,10 @@ def molar_concentration(value: float, unit: Optional[str] = ...) -> MolarConcent
 def molar_mass(value: float, unit: Optional[str] = ...) -> MolarMass: ...
 # ReactionRate: MolePerCubicMeterSecond
 def reaction_rate(value: float, unit: Optional[str] = ...) -> ReactionRate: ...
+# SecondOrderRateCoefficient: CubicMeterPerMoleSecond, LiterPerMoleSecond
+def second_order_rate_coefficient(value: float, unit: Optional[str] = ...) -> SecondOrderRateCoefficient: ...
+# ThirdOrderRateCoefficient: SexticMeterPerSquareMoleSecond, SquareLiterPerSquareMoleSecond
+def third_order_rate_coefficient(value: float, unit: Optional[str] = ...) -> ThirdOrderRateCoefficient: ...
 # MolarFlux: MolePerSquareMeterSecond
 def molar_flux(value: float, unit: Optional[str] = ...) -> MolarFlux: ...
 # Velocity: FootPerSecond, KilometerPerHour, Knot, MeterPerSecond, MilePerHour

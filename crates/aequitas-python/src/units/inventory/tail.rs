@@ -9,6 +9,14 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
+    absorbed_dose => AbsorbedDose, dimensions::AbsorbedDose {
+        Centigray: units::Centigray,
+        Gray: units::Gray,
+        Microgray: units::Microgray,
+        Milligray: units::Milligray,
+        Rad: units::Rad,
+        @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
     specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
         JoulePerKilogram: units::JoulePerKilogram,
     },

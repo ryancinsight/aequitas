@@ -46,6 +46,8 @@ crate::quantity_classes! {
     ReactionRate: dimensions::ReactionRate {
         CatalyticActivityConcentration: dimensions::CatalyticActivityConcentration,
     },
+    SecondOrderRateCoefficient: dimensions::SecondOrderRateCoefficient,
+    ThirdOrderRateCoefficient: dimensions::ThirdOrderRateCoefficient,
     MolarFlux: dimensions::MolarFlux,
     Velocity: dimensions::Velocity,
     ReciprocalVelocity: dimensions::ReciprocalVelocity,
