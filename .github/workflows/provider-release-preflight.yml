@@ -1,0 +1,151 @@
+name: Provider release preflight
+
+# Version-changing PRs need the same registry comparison as publication,
+# before the owner accepts a provider dependency migration. No publish step.
+on:
+  pull_request:
+    paths:
+      - Cargo.toml
+      - crates/aequitas-runtime/Cargo.toml
+      - crates/aequitas-python/Cargo.toml
+      - .github/workflows/provider-release-preflight.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provider-release-preflight-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.versions.outputs.packages }}
+      core_version: ${{ steps.versions.outputs.core_version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select actual version changes
+        id: versions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+          import tomllib
+
+          paths = (
+              "Cargo.toml",
+              "crates/aequitas-runtime/Cargo.toml",
+              "crates/aequitas-python/Cargo.toml",
+          )
+          changed = []
+          core_version = ""
+          for path in paths:
+              old = tomllib.loads(subprocess.check_output(
+                  ["git", "show", f"{os.environ['BASE_SHA']}:{path}"],
+                  text=True,
+              ))["package"]
+              new = tomllib.loads(pathlib.Path(path).read_text())["package"]
+              assert old["name"] == new["name"], path
+              if old["version"] != new["version"]:
+                  changed.append(new["name"])
+                  if path == "Cargo.toml":
+                      core_version = new["version"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"packages={','.join(changed)}", file=output)
+              print(f"core_version={core_version}", file=output)
+          print("Changed package versions:", changed)
+          PY
+
+  registry-semver:
+    needs: scope
+    if: needs.scope.outputs.packages != ''
+    uses: ryancinsight/atlas/.github/workflows/semver-gate.yml@50802ef4c975bdb1e668b94a700d8310f0348e9c
+    with:
+      package: ${{ needs.scope.outputs.packages }}
+      release-gate: true
+    permissions:
+      contents: read
+
+  core-archive:
+    needs: scope
+    if: needs.scope.outputs.core_version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VERSION: ${{ needs.scope.outputs.core_version }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install declared Rust floor
+        run: rustup toolchain install 1.95.0 --profile minimal
+      - name: Verify locked package and isolated archive consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test -z "$(git status --porcelain)"
+          rustc +1.95.0 --version --verbose
+          root="$(mktemp -d)"
+          trap 'rm -rf "$root"' EXIT
+          export CARGO_TARGET_DIR="$root/package-target"
+          cargo +1.95.0 package --locked -p aequitas
+          archive="$CARGO_TARGET_DIR/package/aequitas-$VERSION.crate"
+          sha256sum "$archive"
+          mkdir "$root/extracted" "$root/consumer"
+          tar -xzf "$archive" -C "$root/extracted"
+          python3 - "$root" "$VERSION" "$HEAD_SHA" <<'PY'
+          import json
+          import pathlib
+          import shutil
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          version, head = sys.argv[2:]
+          package = root / "extracted" / f"aequitas-{version}"
+          vcs = json.loads((package / ".cargo_vcs_info.json").read_text())
+          assert vcs["git"]["sha1"] == head, vcs
+          assert not vcs["git"].get("dirty", False), vcs
+          consumer = root / "consumer"
+          (consumer / "src").mkdir()
+          shutil.copyfile(package / "examples/coordinate_wire.rs", consumer / "src/main.rs")
+          (consumer / "Cargo.toml").write_text(
+              '[package]\nname = "coordinate-consumer"\nversion = "0.0.0"\n'
+              'edition = "2024"\n[dependencies]\n'
+              f'aequitas = {{ path = "../extracted/aequitas-{version}", '
+              f'version = "={version}", default-features = false }}\n'
+          )
+          PY
+          export CARGO_HOME="$root/consumer-home"
+          export CARGO_TARGET_DIR="$root/consumer-target"
+          cd "$root/consumer"
+          cargo +1.95.0 generate-lockfile
+          cargo +1.95.0 run --locked
+          python3 - "$VERSION" <<'PY'
+          import pathlib
+          import sys
+          import tomllib
+
+          packages = tomllib.loads(pathlib.Path("Cargo.lock").read_text())["package"]
+          provider = [p for p in packages if p["name"] == "aequitas"]
+          assert len(provider) == 1, provider
+          assert provider[0]["version"] == sys.argv[1], provider
+          assert "source" not in provider[0], provider
+          for p in packages:
+              if p["name"] not in {"aequitas", "coordinate-consumer"}:
+                  assert p.get("source") == "registry+https://github.com/rust-lang/crates.io-index", p
+                  assert p.get("checksum"), p
+          print("Archive consumer: exact provider version, registry-only dependencies")
+          PY
+          sha256sum Cargo.lock
+          cargo +1.95.0 tree --locked
