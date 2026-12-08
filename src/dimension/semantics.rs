@@ -45,19 +45,6 @@ macro_rules! semantic_tags {
 
             /// Every currently supported semantic marker in declaration order.
             pub const ALL: &'static [Self] = &[$(Self::$variant,)+];
-
-            pub(crate) const MAX_NAME_LEN: usize = {
-                let mut max = 0;
-                let mut index = 0;
-                while index < Self::ALL.len() {
-                    let len = Self::ALL[index].name().len();
-                    if len > max {
-                        max = len;
-                    }
-                    index += 1;
-                }
-                max
-            };
         }
     };
 }
