@@ -11,7 +11,7 @@ mod product;
 mod quotient;
 
 pub use affine::AffineUnit;
-pub use coordinate::{CoordinateDescriptor, CoordinateWireError};
+pub use coordinate::{CoordinateDescriptor, CoordinateKind, CoordinateWireError};
 pub use expression::{Unit, UnitDimension};
 pub use linear::LinearUnit;
 pub use power::Power;
