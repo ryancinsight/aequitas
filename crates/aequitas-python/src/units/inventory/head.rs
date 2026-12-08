@@ -28,6 +28,7 @@ crate::quantity_inventory! {
         Angstrom: units::Angstrom,
         AstronomicalUnit: units::AstronomicalUnit,
         Centimeter: units::Centimeter,
+        Inch: units::Inch,
         Kilometer: units::Kilometer,
         Meter: units::Meter,
         Millimeter: units::Millimeter,

@@ -3,6 +3,8 @@ use crate::{
     unit::{LinearUnit, private::Sealed},
 };
 
+use super::Inch;
+
 /// Degree of arc, expressed with the ASCII symbol `deg`.
 ///
 /// `SCALE` is the binary64 rounding of the defining ratio `pi / 180`: one degree is that many
@@ -307,12 +309,12 @@ impl crate::unit::UnitDimension for PoundPerSquareInch {
 
 impl LinearUnit<dimensions::Pressure> for PoundPerSquareInch {
     const SYMBOL: &'static str = "psi";
-    const SCALE: f64 = (0.453_592_37 * 9.806_65) / (0.025_4 * 0.025_4);
+    const SCALE: f64 = (0.453_592_37 * 9.806_65) / (Inch::SCALE * Inch::SCALE);
 }
 
 impl LinearUnit<dimensions::Stress> for PoundPerSquareInch {
     const SYMBOL: &'static str = "psi";
-    const SCALE: f64 = (0.453_592_37 * 9.806_65) / (0.025_4 * 0.025_4);
+    const SCALE: f64 = <Self as LinearUnit<dimensions::Pressure>>::SCALE;
 }
 
 /// Conventional millimetre of mercury: the pressure of a 1 mm column of
