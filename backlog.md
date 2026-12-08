@@ -53,3 +53,7 @@
 - re-open trigger: the publisher is registered.
 - next step: verify trusted publishing and publish a GitHub release at `pypi-aequitas-python-v<version>` on the tested main revision; the automatic crate tag does not trigger PyPI.
 - milestone: M-ecosystem (owner-gated; does not gate 1.0 per ADR 0020).
+
+### Tyche physical coordinate provider release cohort (#225 / #226)
+
+- 2026-12-07: Reconciled `380aa9af86004d45cda2784f10cfc6c2fa7be912` passed 453 native tests, including six coordinate wire regressions. [Informational SemVer log](https://github.com/ryancinsight/aequitas/actions/runs/47949002722/job/147082325776) reports `enum_missing` and `trait_missing` for the adapter's `tag::SemanticTag` and `tag::TaggedSemantics` after relocation; the workflow continued despite cargo-semver-checks exit 100. Do not treat the green workflow as a release verdict. The provider and both adapters already have published 0.6.0/0.2.0/0.4.0 release tags. Candidate cohort 0.7.0/0.3.0/0.5.0 reflects new public coordinate functionality, the relocated adapter API and shared provider type identity. An external Rust test checks the adapter/provider type and trait identity and all 34 literal protocol names, preserving the 31 historical names in order. Full exact-head native, SemVer, package and external consumer qualification and provider-first publication remain required. No gate waived and no registry release claimed. Coordinate Tyche #208 repin and consumer migration only after the new provider is qualified.
