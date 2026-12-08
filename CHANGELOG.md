@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- [minor, breaking] Candidate provider cohort: Aequitas 0.7.0,
+  runtime 0.3.0, Python 0.5.0. The coordinate API is additive in the
+  law crate, but relocating the public adapter enum and trait changes
+  their defining crate; the Python adapter SemVer comparison against
+  0.4.0 reports two missing-item findings. Preserve the public import
+  paths and protocol-v1 names through reexports, with one provider-owned
+  type and trait, rather than copying the catalog or suppressing lints.
+  Runtime and Python follow the new provider dependency identity;
+  rebuild consumers against the same provider version. No publication
+  or gate closure is implied by these candidate manifest versions.
+
+- [minor] Share versioned coordinate descriptors for typed Rust archives.
+  Preserve the Python wire names, bound signed-byte static reflection, and
+  retain point, interval, SI and CT identities with their provider coefficients.
+  Add the international inch to the unit catalog.
+
 - [minor] Candidate provider-owned bounded wire coordinate identity: share the existing stable semantic vocabulary and checked signed-byte dimension reflection with the Python adapter. Add allocation-free typed coordinate encoding and exact verification for named/composed linear and affine units. Coordinate records identify physical maps (not spelling), carry the existing semantic wire name, and do not apply affine offsets to uncertainties. This is a typed verification contract, not a dynamic unit registry or the separate CT-coordinate family. Native and downstream qualification pending; do not fold this feature into the 0.5.1 release cohort.
 
 - [minor] Python adapter 0.3.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the published 0.6.0 provider; 0.2.0 already shipped from main without these changes.

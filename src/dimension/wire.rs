@@ -8,6 +8,20 @@ use super::{Dimension, SemanticTag, TaggedSemantics};
 ///
 /// This is an identity contract, not the exact runtime dimension algebra.
 /// Dimensions outside the signed-byte range deliberately do not implement it.
+///
+/// ```compile_fail
+/// use aequitas::dimension::{Dimension, WireDimension};
+/// use typenum::{P256, Z0};
+/// type OutsideWireRange = Dimension<P256, Z0, Z0, Z0, Z0, Z0, Z0>;
+/// let _ = <OutsideWireRange as WireDimension>::EXPONENTS;
+/// ```
+///
+/// ```compile_fail
+/// use aequitas::dimension::{Dimension, WireDimension};
+/// use typenum::{N129, Z0};
+/// type OutsideWireRange = Dimension<Z0, Z0, Z0, Z0, Z0, N129, Z0>;
+/// let _ = <OutsideWireRange as WireDimension>::EXPONENTS;
+/// ```
 pub trait WireDimension {
     /// SI exponents in length, mass, time, current, temperature, amount and luminosity order.
     const EXPONENTS: [i8; 7];
