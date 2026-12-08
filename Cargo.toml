@@ -1,6 +1,6 @@
 [package]
 name = "aequitas"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 rust-version = "1.95"
 authors = ["Ryan Clanton <ryanclanton@outlook.com>"]
@@ -37,7 +37,7 @@ resolver = "3"
 # must cover it pass `--workspace`.
 
 [workspace.dependencies]
-aequitas = { path = ".", version = "0.7.0", default-features = false }
+aequitas = { path = ".", version = "0.8.0", default-features = false }
 eunomia = { version = "0.12.0", default-features = false }
 proptest = "1.11.0"
 tracing = "0.1"

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- [minor, breaking] Candidate Core 0.8.0 completes the coordinate provider
+  after the intermediate 0.7.0 registry publication at `d97d2e42`.
+  The published error enum had four exhaustive variants; adding Semantic,
+  Kind and Coefficients and making it non-exhaustive requires a new
+  pre-1.0 minor. Add a wildcard arm to downstream exhaustive matches.
+  The protocol version and existing typed wire verification are preserved.
+  The clean archive example now requires checked decode, SI/non-SI point
+  and interval identities, and the exact longest-name framing boundary.
+  Runtime and Python manifests retain their published versions in this
+  Core-only release slice; qualify and version those separately after an
+  independently installed registry Core. No release or compatibility
+  verdict is implied by the candidate manifest.
+
 - [patch, unreleased correction] Restore the provider-derived maximum semantic
   name length lost during the #225 re-slice, preserving coordinate decode
   framing and its typed errors. No version or wire change.
