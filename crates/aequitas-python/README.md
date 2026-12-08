@@ -68,7 +68,7 @@ and `Dimensioned<D>` argument types:
 
 ```toml
 [dependencies]
-aequitas_python = { package = "aequitas-python", version = "0.1.0" }
+aequitas_python = { package = "aequitas-python", version = "0.5.0" }
 ```
 
 Two independently built extension modules do not share Rust types, so this
