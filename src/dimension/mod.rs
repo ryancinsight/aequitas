@@ -5,6 +5,8 @@ mod exponent;
 mod model;
 mod pow;
 mod root;
+mod semantics;
+mod wire;
 
 pub use algebra::{DivideDimension, MultiplyDimension};
 pub use exponent::{
@@ -27,3 +29,6 @@ pub use model::{
 };
 pub use pow::PowDimension;
 pub use root::{CbrtDimension, SqrtDimension};
+pub use semantics::{SemanticTag, TaggedSemantics};
+
+pub use wire::WireDimension;

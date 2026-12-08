@@ -22,7 +22,7 @@ import pytest
 import pyaequitas as aq
 
 STUB = Path(aq.__file__).with_name("_pyaequitas.pyi")
-CLASS_RE = re.compile(r"^class (\w+)\(Quantity\):$")
+CLASS_RE = re.compile(r"^class (\w+)\((?:Quantity|_AdditiveQuantity)\):$")
 BINARY_RE = re.compile(
     r"^    def (__mul__|__rmul__|__truediv__|__rtruediv__)\(self, other: (\w+)\) -> (\w+): \.\.\.$"
 )

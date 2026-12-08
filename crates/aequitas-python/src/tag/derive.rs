@@ -1,45 +1,35 @@
 //! Derivation of a runtime tag from a type-level Aequitas dimension.
 
-use aequitas::dimension::Dimension;
-use typenum::Integer;
+use aequitas::dimension::WireDimension;
 
 use super::model::DimensionTag;
-use super::semantics::TaggedSemantics;
 
 /// A type-level dimension with a runtime image.
 ///
-/// The blanket impl below covers every `Dimension` Aequitas can express, so
-/// the tag is read off the type parameters rather than transcribed. A
-/// dimension added upstream needs no change here: its exponents arrive through
-/// `typenum`'s associated constants and its marker through
-/// [`TaggedSemantics`].
+/// Protocol v1 carries signed-byte exponents. Only dimensions whose seven
+/// axes fit that range implement this trait; narrowing an arbitrary integer
+/// through `I8` would silently identify distinct dimensions.
+///
+/// ```compile_fail
+/// use _pyaequitas::tag::TaggedDimension;
+/// use aequitas::dimension::Dimension;
+/// use typenum::{P256, Z0};
+/// type OutsideWireRange = Dimension<P256, Z0, Z0, Z0, Z0, Z0, Z0>;
+/// let _ = <OutsideWireRange as TaggedDimension>::TAG;
+/// ```
+///
+/// ```compile_fail
+/// use _pyaequitas::tag::TaggedDimension;
+/// use aequitas::dimension::Dimension;
+/// use typenum::{N129, Z0};
+/// type OutsideWireRange = Dimension<Z0, N129, Z0, Z0, Z0, Z0, Z0>;
+/// let _ = <OutsideWireRange as TaggedDimension>::TAG;
+/// ```
 pub trait TaggedDimension {
     /// Runtime image of this dimension.
     const TAG: DimensionTag;
 }
 
-impl<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics> TaggedDimension
-    for Dimension<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics>
-where
-    Length: Integer,
-    Mass: Integer,
-    Time: Integer,
-    Current: Integer,
-    Temperature: Integer,
-    Amount: Integer,
-    Luminosity: Integer,
-    Semantics: TaggedSemantics,
-{
-    const TAG: DimensionTag = DimensionTag::new(
-        [
-            Length::I8,
-            Mass::I8,
-            Time::I8,
-            Current::I8,
-            Temperature::I8,
-            Amount::I8,
-            Luminosity::I8,
-        ],
-        Semantics::TAG,
-    );
+impl<D: WireDimension> TaggedDimension for D {
+    const TAG: DimensionTag = DimensionTag::new(D::EXPONENTS, D::SEMANTICS);
 }

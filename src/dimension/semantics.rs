@@ -1,0 +1,235 @@
+//! Runtime discriminant for the Aequitas semantic markers.
+
+use super::{
+    AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
+    AngleSemantics, AngularAccelerationSemantics, AngularMomentumSemantics,
+    AngularVelocitySemantics, BaseSemantics, DecayConstantSemantics, DoseEquivalentRateSemantics,
+    DoseEquivalentSemantics, FlexuralRigiditySemantics, InformationSemantics, LuminanceSemantics,
+    LuminousFluxSemantics, MassDiffusivitySemantics, MassFlowRateSemantics,
+    MechanicalImpedanceSemantics, MolarConcentrationSemantics, OpticalPowerSemantics,
+    RadianceSemantics, RadiantIntensitySemantics, RadiationExposureSemantics,
+    ReactivePowerSemantics, ReciprocalVolumeSemantics, SolidAngleSemantics,
+    SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
+    TemperatureDifferenceSemantics, TorqueSemantics,
+};
+
+macro_rules! semantic_tags {
+    ($( $(#[$attribute:meta])* $variant:ident => $name:literal),+ $(,)?) => {
+        /// Runtime image of a provider semantic marker.
+        ///
+        /// SI exponents alone cannot separate stress from pressure or absolute
+        /// temperature from a temperature difference.
+        #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[non_exhaustive]
+        pub enum SemanticTag {
+            $( $(#[$attribute])* $variant, )+
+        }
+
+        impl SemanticTag {
+            /// Stable semantic name shared by the Rust and Python wire contracts.
+            #[must_use]
+            pub const fn name(self) -> &'static str {
+                match self {
+                    $(Self::$variant => $name,)+
+                }
+            }
+
+            /// Resolve a stable semantic name.
+            #[must_use]
+            pub fn from_name(name: &str) -> Option<Self> {
+                match name {
+                    $($name => Some(Self::$variant),)+
+                    _ => None,
+                }
+            }
+
+            /// Every currently supported semantic marker in declaration order.
+            pub const ALL: &'static [Self] = &[$(Self::$variant,)+];
+
+            // Derive the decode bound from the single provider vocabulary.
+            pub(crate) const MAX_NAME_LEN: usize = {
+                let mut max = 0;
+                let mut index = 0;
+                while index < Self::ALL.len() {
+                    let len = Self::ALL[index].name().len();
+                    if len > max {
+                        max = len;
+                    }
+                    index += 1;
+                }
+                max
+            };
+        }
+    };
+}
+
+semantic_tags! {
+    /// No semantic distinction beyond the exponent vector.
+    #[default]
+    Base => "base",
+    /// Absolute thermodynamic temperature.
+    AbsoluteTemperature => "absolute_temperature",
+    /// Thermodynamic temperature difference.
+    TemperatureDifference => "temperature_difference",
+    /// Interfacial or surface tension.
+    SurfaceTension => "surface_tension",
+    /// Mechanical spring stiffness.
+    SpringStiffness => "spring_stiffness",
+    /// Force-per-velocity mechanical impedance.
+    MechanicalImpedance => "mechanical_impedance",
+    /// Flexural rigidity.
+    FlexuralRigidity => "flexural_rigidity",
+    /// Plane or rotational angle.
+    Angle => "angle",
+    /// Geometric reciprocal-volume coefficient.
+    ReciprocalVolume => "reciprocal_volume",
+    /// Mechanical stress.
+    Stress => "stress",
+    /// Amount-of-substance concentration per volume.
+    MolarConcentration => "molar_concentration",
+    /// Radionuclide activity.
+    Activity => "activity",
+    /// Radionuclide activity per volume.
+    ActivityConcentration => "activity_concentration",
+    /// Radiation-weighted dose.
+    DoseEquivalent => "dose_equivalent",
+    /// Radiation-weighted dose per time.
+    DoseEquivalentRate => "dose_equivalent_rate",
+    /// Ionizing charge liberated per mass of air.
+    RadiationExposure => "radiation_exposure",
+    /// Angular acceleration in radians per second squared.
+    AngularAcceleration => "angular_acceleration",
+    /// Angular velocity or angular frequency in radians per second.
+    AngularVelocity => "angular_velocity",
+    /// An amount of information.
+    Information => "information",
+    /// Luminous intensity per projected area.
+    Luminance => "luminance",
+    /// Luminous flux in lumens.
+    LuminousFlux => "luminous_flux",
+    /// Radiant flux per projected area per solid angle.
+    Radiance => "radiance",
+    /// Radiant flux per solid angle.
+    RadiantIntensity => "radiant_intensity",
+    /// Reactive power in var.
+    ReactivePower => "reactive_power",
+    /// Solid angle in steradians.
+    SolidAngle => "solid_angle",
+    /// Moment of force.
+    Torque => "torque",
+    /// Mass diffusivity.
+    MassDiffusivity => "mass_diffusivity",
+    /// Lens optical power.
+    OpticalPower => "optical_power",
+    /// Angular momentum.
+    AngularMomentum => "angular_momentum",
+    /// Mass flow rate.
+    MassFlowRate => "mass_flow_rate",
+    /// Radioactive decay constant.
+    DecayConstant => "decay_constant",
+    /// Standard Hounsfield point.
+    StandardHu => "standard_hu",
+    /// Hounsfield interval.
+    HuDifference => "hu_difference",
+    /// Legacy shifted CT point.
+    ShiftedCtNumber => "shifted_ct_number",
+}
+
+/// Type-level marker with a runtime discriminant.
+///
+/// Implemented for every built-in semantic marker Aequitas exports. A marker
+/// without an implementation cannot be reflected into the shared vocabulary.
+pub trait TaggedSemantics {
+    /// Runtime image of this marker.
+    const TAG: SemanticTag;
+}
+
+macro_rules! tagged_semantics {
+    ($($marker:ty => $tag:ident),+ $(,)?) => {
+        $(
+            impl TaggedSemantics for $marker {
+                const TAG: SemanticTag = SemanticTag::$tag;
+            }
+        )+
+    };
+}
+
+tagged_semantics! {
+    BaseSemantics => Base,
+    AbsoluteTemperatureSemantics => AbsoluteTemperature,
+    TemperatureDifferenceSemantics => TemperatureDifference,
+    SurfaceTensionSemantics => SurfaceTension,
+    SpringStiffnessSemantics => SpringStiffness,
+    MechanicalImpedanceSemantics => MechanicalImpedance,
+    FlexuralRigiditySemantics => FlexuralRigidity,
+    AngleSemantics => Angle,
+    ReciprocalVolumeSemantics => ReciprocalVolume,
+    StressSemantics => Stress,
+    MolarConcentrationSemantics => MolarConcentration,
+    ActivitySemantics => Activity,
+    ActivityConcentrationSemantics => ActivityConcentration,
+    DoseEquivalentSemantics => DoseEquivalent,
+    DoseEquivalentRateSemantics => DoseEquivalentRate,
+    RadiationExposureSemantics => RadiationExposure,
+    AngularAccelerationSemantics => AngularAcceleration,
+    AngularVelocitySemantics => AngularVelocity,
+    InformationSemantics => Information,
+    LuminanceSemantics => Luminance,
+    LuminousFluxSemantics => LuminousFlux,
+    MassDiffusivitySemantics => MassDiffusivity,
+    OpticalPowerSemantics => OpticalPower,
+    AngularMomentumSemantics => AngularMomentum,
+    MassFlowRateSemantics => MassFlowRate,
+    DecayConstantSemantics => DecayConstant,
+    RadianceSemantics => Radiance,
+    RadiantIntensitySemantics => RadiantIntensity,
+    ReactivePowerSemantics => ReactivePower,
+    SolidAngleSemantics => SolidAngle,
+    TorqueSemantics => Torque,
+}
+
+impl SemanticTag {
+    /// Small integer image used for hashing. Wire records use [`Self::name`].
+    ///
+    /// The mapping is exhaustive, so adding a marker fails compilation here
+    /// until it is numbered.
+    #[must_use]
+    pub const fn discriminant(self) -> u8 {
+        match self {
+            Self::Base => 0,
+            Self::AbsoluteTemperature => 1,
+            Self::TemperatureDifference => 2,
+            Self::SurfaceTension => 3,
+            Self::SpringStiffness => 4,
+            Self::MechanicalImpedance => 5,
+            Self::FlexuralRigidity => 6,
+            Self::Angle => 7,
+            Self::ReciprocalVolume => 8,
+            Self::Stress => 9,
+            Self::MolarConcentration => 10,
+            Self::Activity => 11,
+            Self::ActivityConcentration => 12,
+            Self::DoseEquivalent => 13,
+            Self::DoseEquivalentRate => 14,
+            Self::RadiationExposure => 15,
+            Self::AngularAcceleration => 16,
+            Self::AngularVelocity => 17,
+            Self::Information => 18,
+            Self::Luminance => 19,
+            Self::LuminousFlux => 20,
+            Self::Radiance => 21,
+            Self::RadiantIntensity => 22,
+            Self::ReactivePower => 23,
+            Self::SolidAngle => 24,
+            Self::Torque => 25,
+            Self::MassDiffusivity => 26,
+            Self::OpticalPower => 27,
+            Self::AngularMomentum => 28,
+            Self::MassFlowRate => 29,
+            Self::DecayConstant => 30,
+            Self::StandardHu => 31,
+            Self::HuDifference => 32,
+            Self::ShiftedCtNumber => 33,
+        }
+    }
+}

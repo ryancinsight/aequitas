@@ -68,7 +68,7 @@ and `Dimensioned<D>` argument types:
 
 ```toml
 [dependencies]
-aequitas_python = { package = "aequitas-python", version = "0.1.0" }
+aequitas_python = { package = "aequitas-python", version = "0.5.0" }
 ```
 
 Two independently built extension modules do not share Rust types, so this
@@ -132,6 +132,9 @@ are affine for `thermodynamic_temperature`, so
 `temperature_difference`, where ten degrees Celsius is ten kelvin. The offset
 is the law crate's `AffineUnit::OFFSET`, read at build time, never a copy
 maintained here.
+
+Subtracting absolutes returns an interval (37 °C − 27 °C gives 10 K).
+Narrow a plain `Quantity` before type-checked addition or subtraction.
 
 Metric powers of the metre are accepted for the dimension they measure:
 `mm²`, `cm²`, `dm²`, `dam²`, `hm²` and `km²` for `area`, and `mm³`, `cm³`

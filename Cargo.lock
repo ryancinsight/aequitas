@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "aequitas"
-version = "0.5.1"
+version = "0.8.0"
 dependencies = [
  "eunomia",
  "proptest",
@@ -17,7 +17,7 @@ dependencies = [
 
 [[package]]
 name = "aequitas-python"
-version = "0.1.1"
+version = "0.5.0"
 dependencies = [
  "aequitas",
  "pyo3",
@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "aequitas-runtime"
-version = "0.1.1"
+version = "0.3.0"
 dependencies = [
  "aequitas",
  "eunomia",

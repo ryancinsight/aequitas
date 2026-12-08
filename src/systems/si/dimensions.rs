@@ -40,10 +40,14 @@ pub type ElectricPotential = Dimension<P2, P1, N3, N1, Z0, Z0, Z0>;
 pub type ElectricConductance = Dimension<N2, N1, P3, P2, Z0, Z0, Z0>;
 /// Electrical conductivity, electric conductance per length.
 pub type ElectricalConductivity = Dimension<N3, N1, P3, P2, Z0, Z0, Z0>;
+/// Electric conductance per unit area, electric conductance per area.
+pub type ConductancePerArea = Dimension<N4, N1, P3, P2, Z0, Z0, Z0>;
 /// Electrical impedance, electric potential per electric current.
 pub type ElectricalImpedance = Dimension<P2, P1, N3, N2, Z0, Z0, Z0>;
 /// Capacitance, electric charge per electric potential.
 pub type Capacitance = Dimension<N2, N1, P4, P2, Z0, Z0, Z0>;
+/// Capacitance per unit area, capacitance per area.
+pub type CapacitancePerArea = Dimension<N4, N1, P4, P2, Z0, Z0, Z0>;
 /// Electric polarizability, dipole moment per electric field.
 pub type Polarizability = Dimension<Z0, N1, P4, P2, Z0, Z0, Z0>;
 /// Magnetic flux density, force per electric current per length.

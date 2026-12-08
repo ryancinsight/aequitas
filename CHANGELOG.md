@@ -2,11 +2,72 @@
 
 ## Unreleased
 
+- [minor, breaking] Candidate Core 0.8.0 completes the coordinate provider
+  after the intermediate 0.7.0 registry publication at `d97d2e42`.
+  The published error enum had four exhaustive variants; adding Semantic,
+  Kind and Coefficients and making it non-exhaustive requires a new
+  pre-1.0 minor. Add a wildcard arm to downstream exhaustive matches.
+  The protocol version and existing typed wire verification are preserved.
+  The clean archive example now requires checked decode, SI/non-SI point
+  and interval identities, and the exact longest-name framing boundary.
+  Runtime and Python manifests retain their published versions in this
+  Core-only release slice; qualify and version those separately after an
+  independently installed registry Core. No release or compatibility
+  verdict is implied by the candidate manifest.
+
+- [patch, unreleased correction] Restore the provider-derived maximum semantic
+  name length lost during the #225 re-slice, preserving coordinate decode
+  framing and its typed errors. No version or wire change.
+
+- [patch, verification] Rehearse version-changing provider PRs against the
+  existing blocking registry SemVer gate and an isolated, locked Core archive
+  consumer at the declared Rust floor before publication. No publishing step.
+
+- [minor, breaking] Candidate provider cohort: Aequitas 0.7.0,
+  runtime 0.3.0, Python 0.5.0. The coordinate API is additive in the
+  law crate, but relocating the public adapter enum and trait changes
+  their defining crate; the Python adapter SemVer comparison against
+  0.4.0 reports two missing-item findings. Preserve the public import
+  paths and protocol-v1 names through reexports, with one provider-owned
+  type and trait, rather than copying the catalog or suppressing lints.
+  Runtime and Python follow the new provider dependency identity;
+  rebuild consumers against the same provider version. No publication
+  or gate closure is implied by these candidate manifest versions.
+
+- [minor] Share versioned coordinate descriptors for typed Rust archives.
+  Preserve the Python wire names, bound signed-byte static reflection, and
+  retain point, interval, SI and CT identities with their provider coefficients.
+  Add the international inch to the unit catalog.
+
+- [minor] Candidate provider-owned bounded wire coordinate identity: share the existing stable semantic vocabulary and checked signed-byte dimension reflection with the Python adapter. Add allocation-free typed coordinate encoding and exact verification for named/composed linear and affine units. Coordinate records identify physical maps (not spelling), carry the existing semantic wire name, and do not apply affine offsets to uncertainties. This is a typed verification contract, not a dynamic unit registry or the separate CT-coordinate family. Native and downstream qualification pending; do not fold this feature into the 0.5.1 release cohort.
+
+- [minor] Python adapter 0.3.0: reject dimensions outside the protocol-v1 signed-byte exponent range at compile time; make the semantic tag vocabulary non-exhaustive with an extensible inventory slice. Retain existing wire names and protocol version. This adapter release is independently versioned and targets the published 0.6.0 provider; 0.2.0 already shipped from main without these changes.
+
+- [minor] Add per-area electrical dimensions, quantities and units
+  (`ConductancePerArea`, `CapacitancePerArea`; `SiemensPerSquareMeter`,
+  `SiemensPerSquareCentimeter`, `FaradPerSquareMeter`,
+  `FaradPerSquareCentimeter`, `MillisiemensPerSquareCentimeter`,
+  `MicrofaradPerSquareCentimeter`) and scaled electrical units
+  (`Millivolt`, `Millisiemens`, `Microfarad`) for membrane and
+  Hodgkin–Huxley consumers in Kwavers.
+
 - [patch] Add checked, transparent non-SI CT coordinates (`StandardHu`,
   `HuDifference`, `ShiftedCtNumber`) and dimensionless interval ratios for
   shared Kwavers, Helios and Ritk consumers. Keep scanner policy downstream.
-  Rust 0.5.1 retains the 0.5 provider identity; Python 0.1.1 exposes the
-  same checked coordinates, and runtime 0.1.1 aligns the dependency floor.
+  Rust 0.6.0 carries the current provider identity; Python 0.2.0 exposes the
+  same checked coordinates against ^0.6.0, and runtime 0.2.0 aligns the
+  dependency floor.
+- [minor, breaking] Runtime 0.2.0 bridges Aequitas 0.6 quantities. Upgrade
+  both dependencies together; consumers pinned to Aequitas 0.5 should keep
+  runtime 0.1.0.
+
+- [minor, breaking] Python adapter 0.4.0 matches the Rust affine temperature
+  laws (#219). Two absolute temperatures now subtract to a temperature
+  interval, and adding two absolutes raises an error. For statically checked
+  addition and subtraction, use concrete constructors (such as `length`)
+  or narrow a plain `Quantity` to its concrete class first. The Rust core
+  dependency remains 0.6.0. The separate PyPI wheel release uses
+  `pypi-aequitas-python-v<version>`.
 
 - [patch] Refresh the locked tracing dependency `pin-project-lite` to 0.2.19 after crates.io yanked 0.2.17.
 

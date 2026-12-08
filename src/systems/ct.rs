@@ -38,7 +38,11 @@
 
 use eunomia::RealField;
 
+use crate::{dimension::SemanticTag, unit::CoordinateDescriptor};
+
 use super::si::quantities::Dimensionless;
+
+const STANDARD_TO_SHIFTED: f64 = 1000.0;
 
 macro_rules! coordinate {
     ($name:ident, $doc:literal, $ctor:ident, $getter:ident, $read_doc:literal) => {
@@ -58,7 +62,7 @@ macro_rules! coordinate {
             #[doc = $read_doc]
             #[inline]
             #[must_use]
-            pub fn $getter(self) -> T {
+            pub const fn $getter(self) -> T {
                 self.0
             }
         }
@@ -102,6 +106,24 @@ coordinate!(
     "Return the shifted numeric reading for a compatibility boundary."
 );
 
+impl StandardHu {
+    /// Stable descriptor for a standard HU point in the canonical HU frame.
+    pub const DESCRIPTOR: CoordinateDescriptor =
+        CoordinateDescriptor::ct(SemanticTag::StandardHu, Some(0.0));
+}
+
+impl HuDifference {
+    /// Stable descriptor for an interval expressed in HU.
+    pub const DESCRIPTOR: CoordinateDescriptor =
+        CoordinateDescriptor::ct(SemanticTag::HuDifference, None);
+}
+
+impl ShiftedCtNumber {
+    /// Stable descriptor for a shifted CT point, mapped back to standard HU.
+    pub const DESCRIPTOR: CoordinateDescriptor =
+        CoordinateDescriptor::ct(SemanticTag::ShiftedCtNumber, Some(-STANDARD_TO_SHIFTED));
+}
+
 impl<T: RealField> StandardHu<T> {
     /// Subtract two coordinates, rejecting an unrepresentable interval.
     #[inline]
@@ -121,7 +143,7 @@ impl<T: RealField> StandardHu<T> {
     #[inline]
     #[must_use]
     pub fn to_shifted(self) -> Option<ShiftedCtNumber<T>> {
-        ShiftedCtNumber::try_from_number(self.0 + T::from_f64(1000.0))
+        ShiftedCtNumber::try_from_number(self.0 + T::from_f64(STANDARD_TO_SHIFTED))
     }
 }
 
@@ -130,7 +152,7 @@ impl<T: RealField> ShiftedCtNumber<T> {
     #[inline]
     #[must_use]
     pub fn to_standard(self) -> Option<StandardHu<T>> {
-        StandardHu::try_from_hu(self.0 - T::from_f64(1000.0))
+        StandardHu::try_from_hu(self.0 - T::from_f64(STANDARD_TO_SHIFTED))
     }
 }
 

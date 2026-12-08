@@ -28,10 +28,14 @@ pub type ElectricPotential<T = f64> = Quantity<T, dimensions::ElectricPotential>
 pub type ElectricConductance<T = f64> = Quantity<T, dimensions::ElectricConductance>;
 /// Electrical-conductivity quantity.
 pub type ElectricalConductivity<T = f64> = Quantity<T, dimensions::ElectricalConductivity>;
+/// Electric-conductance-per-area quantity.
+pub type ConductancePerArea<T = f64> = Quantity<T, dimensions::ConductancePerArea>;
 /// Electrical-impedance quantity, including complex impedance phasors.
 pub type ElectricalImpedance<T = f64> = Quantity<T, dimensions::ElectricalImpedance>;
 /// Capacitance quantity.
 pub type Capacitance<T = f64> = Quantity<T, dimensions::Capacitance>;
+/// Capacitance-per-area quantity.
+pub type CapacitancePerArea<T = f64> = Quantity<T, dimensions::CapacitancePerArea>;
 /// Electric polarizability quantity, including complex phasors.
 pub type Polarizability<T = f64> = Quantity<T, dimensions::Polarizability>;
 /// Magnetic flux density quantity, the `B` field of the Lorentz force law.

@@ -1,4 +1,4 @@
-//! Linear non-SI units from SI Brochure Table 8 and sections 3 and 5.4.7.
+//! Linear non-SI units including those from the SI Brochure.
 //!
 //! Decimal coefficients are exact definitions apart from the CODATA dalton
 //! estimate. The definitions and any irrational ratios are stored as
@@ -42,6 +42,8 @@ linear_units! {
     Tonne, Mass, "t", 1.0e3;
     /// Angstrom, one tenth of a nanometre.
     Angstrom, Length, "Å", 1.0e-10;
+    /// International inch, exactly 0.0254 metres.
+    Inch, Length, "in", 0.0254;
     /// Gal, one centimetre per second squared.
     Gal, Acceleration, "Gal", 1.0e-2;
     /// Dalton, one twelfth of a free neutral carbon-12 atom's mass at rest in its ground state.

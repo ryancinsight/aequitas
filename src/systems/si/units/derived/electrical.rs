@@ -87,6 +87,34 @@ impl LinearUnit<dimensions::ElectricalConductivity> for SiemensPerMeter {
     const SCALE: f64 = 1.0;
 }
 
+/// Siemens per square metre, the coherent SI unit of electric conductance per unit area.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SiemensPerSquareMeter;
+impl Sealed for SiemensPerSquareMeter {}
+impl crate::unit::private::Named for SiemensPerSquareMeter {}
+impl crate::unit::UnitDimension for SiemensPerSquareMeter {
+    type Dimension = dimensions::ConductancePerArea;
+}
+
+impl LinearUnit<dimensions::ConductancePerArea> for SiemensPerSquareMeter {
+    const SYMBOL: &'static str = "S/m²";
+    const SCALE: f64 = 1.0;
+}
+
+/// Siemens per square centimetre.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SiemensPerSquareCentimeter;
+impl Sealed for SiemensPerSquareCentimeter {}
+impl crate::unit::private::Named for SiemensPerSquareCentimeter {}
+impl crate::unit::UnitDimension for SiemensPerSquareCentimeter {
+    type Dimension = dimensions::ConductancePerArea;
+}
+
+impl LinearUnit<dimensions::ConductancePerArea> for SiemensPerSquareCentimeter {
+    const SYMBOL: &'static str = "S/cm²";
+    const SCALE: f64 = 1.0e4;
+}
+
 /// Ohm, the coherent SI unit of electrical impedance.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Ohm;
@@ -113,6 +141,34 @@ impl crate::unit::UnitDimension for Farad {
 impl LinearUnit<dimensions::Capacitance> for Farad {
     const SYMBOL: &'static str = "F";
     const SCALE: f64 = 1.0;
+}
+
+/// Farad per square metre, the coherent SI unit of capacitance per unit area.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FaradPerSquareMeter;
+impl Sealed for FaradPerSquareMeter {}
+impl crate::unit::private::Named for FaradPerSquareMeter {}
+impl crate::unit::UnitDimension for FaradPerSquareMeter {
+    type Dimension = dimensions::CapacitancePerArea;
+}
+
+impl LinearUnit<dimensions::CapacitancePerArea> for FaradPerSquareMeter {
+    const SYMBOL: &'static str = "F/m²";
+    const SCALE: f64 = 1.0;
+}
+
+/// Farad per square centimetre.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FaradPerSquareCentimeter;
+impl Sealed for FaradPerSquareCentimeter {}
+impl crate::unit::private::Named for FaradPerSquareCentimeter {}
+impl crate::unit::UnitDimension for FaradPerSquareCentimeter {
+    type Dimension = dimensions::CapacitancePerArea;
+}
+
+impl LinearUnit<dimensions::CapacitancePerArea> for FaradPerSquareCentimeter {
+    const SYMBOL: &'static str = "F/cm²";
+    const SCALE: f64 = 1.0e4;
 }
 
 /// Farad square metre, the coherent SI unit of electric polarizability.
