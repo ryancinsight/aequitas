@@ -43,7 +43,9 @@ fn main() {
     // Independent framing oracle: 33-byte fixed prefix + 22 ASCII bytes.
     let mut boundary = [0_u8; 56];
     assert_eq!(interval.wire_len(), 55);
-    interval.encode(&mut boundary[..55]).expect("write interval");
+    interval
+        .encode(&mut boundary[..55])
+        .expect("write interval");
     assert_eq!(&boundary[33..55], b"temperature_difference");
     assert_eq!(CoordinateDescriptor::decode(&boundary[..55]), Ok(interval));
     assert_eq!(
