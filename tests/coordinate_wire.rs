@@ -2,8 +2,11 @@
 
 use aequitas::{
     dimension::{SemanticTag, WireDimension},
-    systems::si::{dimensions, units},
-    unit::{CoordinateDescriptor, CoordinateWireError, Quotient},
+    systems::{
+        ct::{HuDifference, ShiftedCtNumber, StandardHu},
+        si::{dimensions, units},
+    },
+    unit::{CoordinateDescriptor, CoordinateKind, CoordinateWireError, Quotient},
 };
 
 #[test]
@@ -22,7 +25,11 @@ fn provider_coordinates_preserve_point_interval_and_semantic_identity() {
         Some(273.15_f64.to_bits())
     );
     assert_eq!(delta.offset(), None);
-    assert_eq!(kelvin.offset(), None);
+    assert_eq!(celsius.kind(), CoordinateKind::Point);
+    assert_eq!(kelvin.kind(), CoordinateKind::Point);
+    assert_eq!(delta.kind(), CoordinateKind::Linear);
+    assert_eq!(kelvin.offset().map(f64::to_bits), Some(0));
+    assert_ne!(kelvin, delta);
     assert_eq!(kelvin.semantics(), SemanticTag::AbsoluteTemperature);
     assert_eq!(delta.scale().to_bits(), 1.0_f64.to_bits());
 
@@ -54,6 +61,7 @@ fn coordinate_wire_rejects_corruption_and_wrong_units() {
     let mut record = vec![0; celsius.wire_len()];
     celsius.encode(&mut record).expect("encode");
     assert_eq!(record, expected);
+    assert_eq!(CoordinateDescriptor::decode(&expected), Ok(celsius));
     assert_eq!(celsius.verify_wire(&record), Ok(()));
     for index in 0..record.len() {
         let mut changed = record.clone();
@@ -65,7 +73,7 @@ fn coordinate_wire_rejects_corruption_and_wrong_units() {
     trailing.push(0);
     assert_eq!(
         celsius.verify_wire(&trailing),
-        Err(CoordinateWireError::Length)
+        Err(CoordinateWireError::Semantic)
     );
     let mut version = record.clone();
     version[8] = 2;
@@ -80,6 +88,13 @@ fn coordinate_wire_rejects_corruption_and_wrong_units() {
 
 #[test]
 fn non_si_and_composed_scales_come_from_provider_laws() {
+    let inch = CoordinateDescriptor::linear::<dimensions::Length, units::Inch>();
+    let meter = CoordinateDescriptor::linear::<dimensions::Length, units::Meter>();
+    assert_eq!(inch.exponents(), meter.exponents());
+    assert_eq!(inch.semantics(), meter.semantics());
+    assert_eq!(inch.scale().to_bits(), 0.0254_f64.to_bits());
+    assert_ne!(inch, meter);
+
     let psi = CoordinateDescriptor::linear::<dimensions::Pressure, units::PoundPerSquareInch>();
     let expected = 0.453_592_37 * 9.80665 / (0.0254 * 0.0254);
     assert!((psi.scale() - expected).abs() < 1e-9);
@@ -93,4 +108,82 @@ fn non_si_and_composed_scales_come_from_provider_laws() {
     let mut record = vec![0; composed.wire_len()];
     composed.encode(&mut record).expect("encode composed");
     assert_eq!(named.verify_wire(&record), Ok(()));
+}
+
+#[test]
+fn hu_points_and_intervals_use_the_provider_frame() {
+    let standard = StandardHu::DESCRIPTOR;
+    let shifted = ShiftedCtNumber::DESCRIPTOR;
+    let interval = HuDifference::DESCRIPTOR;
+    assert_eq!(standard.kind(), CoordinateKind::Point);
+    assert_eq!(shifted.kind(), CoordinateKind::Point);
+    assert_eq!(interval.kind(), CoordinateKind::Linear);
+    assert_eq!(standard.offset().map(f64::to_bits), Some(0));
+    assert_eq!(
+        shifted.offset().map(f64::to_bits),
+        Some((-1000.0_f64).to_bits())
+    );
+    assert_eq!(interval.offset(), None);
+    for descriptor in [standard, shifted, interval] {
+        assert_eq!(descriptor.scale().to_bits(), 1.0_f64.to_bits());
+        let mut wire = vec![0; descriptor.wire_len()];
+        descriptor.encode(&mut wire).expect("write CT descriptor");
+        assert_eq!(CoordinateDescriptor::decode(&wire), Ok(descriptor));
+        wire[9] = 1;
+        assert_eq!(
+            CoordinateDescriptor::decode(&wire),
+            Err(CoordinateWireError::Mismatch)
+        );
+    }
+}
+
+#[test]
+fn checked_decode_rejects_invalid_kind_names_and_coefficients() {
+    let delta = CoordinateDescriptor::linear::<dimensions::TemperatureDifference, units::Celsius>();
+    let mut wire = vec![0; delta.wire_len()];
+    delta.encode(&mut wire).expect("write interval descriptor");
+
+    let mut altered = wire.clone();
+    altered[16] = 2;
+    assert_eq!(
+        CoordinateDescriptor::decode(&altered),
+        Err(CoordinateWireError::Kind)
+    );
+    altered[16] = 1;
+    assert_eq!(
+        CoordinateDescriptor::decode(&altered),
+        Err(CoordinateWireError::Kind)
+    );
+    altered[16] = 0;
+    altered[32] = 0x80;
+    assert_eq!(
+        CoordinateDescriptor::decode(&altered),
+        Err(CoordinateWireError::Coefficients)
+    );
+
+    for invalid in [0.0_f64, -1.0, f64::INFINITY, f64::NAN] {
+        let mut altered = wire.clone();
+        altered[17..25].copy_from_slice(&invalid.to_le_bytes());
+        assert_eq!(
+            CoordinateDescriptor::decode(&altered),
+            Err(CoordinateWireError::Coefficients)
+        );
+    }
+    wire[33] = 0xff;
+    assert_eq!(
+        CoordinateDescriptor::decode(&wire),
+        Err(CoordinateWireError::Semantic)
+    );
+}
+
+#[test]
+fn wire_dimension_does_not_narrow_signed_range_endpoints() {
+    use aequitas::dimension::Dimension;
+    use typenum::{N128, P127};
+
+    type Endpoints = Dimension<N128, P127, N128, P127, N128, P127, N128>;
+    assert_eq!(
+        <Endpoints as WireDimension>::EXPONENTS,
+        [-128, 127, -128, 127, -128, 127, -128]
+    );
 }
