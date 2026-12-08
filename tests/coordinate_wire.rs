@@ -187,3 +187,28 @@ fn wire_dimension_does_not_narrow_signed_range_endpoints() {
         [-128, 127, -128, 127, -128, 127, -128]
     );
 }
+
+#[test]
+fn coordinate_wire_preserves_semantic_name_length_boundary() {
+    let delta = CoordinateDescriptor::linear::<dimensions::TemperatureDifference, units::Celsius>();
+    // The current longest semantic names have 22 ASCII bytes.
+    assert_eq!("temperature_difference".len(), 22);
+    assert_eq!("activity_concentration".len(), 22);
+    let mut wire = [0_u8; 56];
+    assert_eq!(delta.wire_len(), 55);
+    delta.encode(&mut wire[..55]).expect("encode longest name");
+    assert_eq!(&wire[33..55], b"temperature_difference");
+    assert_eq!(CoordinateDescriptor::decode(&wire[..55]), Ok(delta));
+    assert_eq!(
+        CoordinateDescriptor::decode(&wire[..33]),
+        Err(CoordinateWireError::Length)
+    );
+    assert_eq!(
+        CoordinateDescriptor::decode(&wire[..54]),
+        Err(CoordinateWireError::Semantic)
+    );
+    assert_eq!(
+        CoordinateDescriptor::decode(&wire),
+        Err(CoordinateWireError::Length)
+    );
+}

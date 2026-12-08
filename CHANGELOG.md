@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [patch, unreleased correction] Restore the provider-derived maximum semantic
+  name length lost during the #225 re-slice, preserving coordinate decode
+  framing and its typed errors. No version or wire change.
+
 - [patch, verification] Rehearse version-changing provider PRs against the
   existing blocking registry SemVer gate and an isolated, locked Core archive
   consumer at the declared Rust floor before publication. No publishing step.
