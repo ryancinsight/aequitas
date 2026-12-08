@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [patch, verification] Rehearse version-changing provider PRs against the
+  existing blocking registry SemVer gate and an isolated, locked Core archive
+  consumer at the declared Rust floor before publication. No publishing step.
+
 - [minor, breaking] Candidate provider cohort: Aequitas 0.7.0,
   runtime 0.3.0, Python 0.5.0. The coordinate API is additive in the
   law crate, but relocating the public adapter enum and trait changes
