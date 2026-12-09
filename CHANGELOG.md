@@ -4,7 +4,8 @@
 
 - [minor] Add scaled power and intensity units (`Milliwatt`,
   `MilliwattPerSquareCentimeter`) for the Kwavers IEC thermal-index
-  conversion (aequitas#244, kwavers#1674).
+  conversion (aequitas#244, kwavers#1674). Add power-per-length and
+  power-frequency dimensions and units for dimensionally correct divisors.
 
 - [minor, breaking] Candidate Core 0.8.0 completes the coordinate provider
   after the intermediate 0.7.0 registry publication at `d97d2e42`.

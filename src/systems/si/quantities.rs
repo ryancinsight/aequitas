@@ -157,6 +157,15 @@ pub type MolarEnergy<T = f64> = Quantity<T, dimensions::MolarEnergy>;
 pub type MolarHeatCapacity<T = f64> = Quantity<T, dimensions::MolarHeatCapacity>;
 /// Power quantity.
 pub type Power<T = f64> = Quantity<T, dimensions::Power>;
+/// Power per unit length.
+///
+/// ```compile_fail
+/// use aequitas::systems::si::{quantities::PowerPerLength, units::MilliwattPerSquareCentimeter};
+/// let _ = PowerPerLength::<f64>::from_unit::<MilliwattPerSquareCentimeter>(50.0);
+/// ```
+pub type PowerPerLength<T = f64> = Quantity<T, dimensions::PowerPerLength>;
+/// Power-frequency product.
+pub type PowerFrequency<T = f64> = Quantity<T, dimensions::PowerFrequency>;
 /// Heat-capacity quantity.
 pub type HeatCapacity<T = f64> = Quantity<T, dimensions::HeatCapacity>;
 /// Specific-heat-capacity quantity.

@@ -187,6 +187,10 @@ pub type MolarEnergy = Dimension<P2, P1, N2, Z0, Z0, N1, Z0>;
 pub type MolarHeatCapacity = Dimension<P2, P1, N2, Z0, N1, N1, Z0>;
 /// Power.
 pub type Power = Dimension<P2, P1, N3, Z0, Z0, Z0, Z0>;
+/// Power per unit length (W/m).
+pub type PowerPerLength = Dimension<P1, P1, N3, Z0, Z0, Z0, Z0>;
+/// Product of power and frequency (W·Hz).
+pub type PowerFrequency = Dimension<P2, P1, N4, Z0, Z0, Z0, Z0>;
 /// Heat capacity.
 pub type HeatCapacity = Dimension<P2, P1, N2, Z0, N1, Z0, Z0>;
 /// Specific heat capacity.

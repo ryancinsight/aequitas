@@ -49,3 +49,6 @@ pub use non_si::{
     Dalton, Day, DegreeOfArc, Gal, Hectare, Hour, Inch, Liter, LiterLowercase, Minute,
     NauticalMile, PartsPerMillion, Percent, Tonne, Var, VoltAmpere,
 };
+
+mod power_products;
+pub use power_products::{MilliwattMegahertz, MilliwattPerCentimeter, WattHertz, WattPerMeter};
