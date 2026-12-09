@@ -55,26 +55,27 @@ fn milliwatt_per_square_centimeter_matches_coherent_f64() {
 fn power_product_scales_and_dimensions() {
     use aequitas::systems::si::{
         quantities::{Frequency, Length, PowerFrequency, PowerPerLength},
-        units::{Centimeter, Hertz, Megahertz, Meter, MilliwattMegahertz,
-            MilliwattPerCentimeter, WattHertz, WattPerMeter},
+        units::{
+            Centimeter, Hertz, Megahertz, Meter, MilliwattMegahertz, MilliwattPerCentimeter,
+            WattHertz, WattPerMeter,
+        },
     };
     let tib = PowerPerLength::from_unit::<MilliwattPerCentimeter>(50.0);
     let tic = PowerPerLength::from_unit::<MilliwattPerCentimeter>(40.0);
     let tis = PowerFrequency::from_unit::<MilliwattMegahertz>(210.0);
-    let composed_length: PowerPerLength = Power::from_unit::<Milliwatt>(50.0)
-        / Length::from_unit::<Centimeter>(1.0);
-    let composed_frequency: PowerFrequency = Power::from_unit::<Milliwatt>(210.0)
-        * Frequency::from_unit::<Megahertz>(1.0);
+    let composed_length: PowerPerLength =
+        Power::from_unit::<Milliwatt>(50.0) / Length::from_unit::<Centimeter>(1.0);
+    let composed_frequency: PowerFrequency =
+        Power::from_unit::<Milliwatt>(210.0) * Frequency::from_unit::<Megahertz>(1.0);
     assert!((tib.in_unit::<WattPerMeter>() - 5.0).abs() < 1e-14);
     assert!((tic.in_unit::<WattPerMeter>() - 4.0).abs() < 1e-14);
     assert!((tis.in_unit::<WattHertz>() - 210_000.0).abs() < 1e-9);
     assert!((tib.into_base() - composed_length.into_base()).abs() < 1e-14);
     assert!((tis.into_base() - composed_frequency.into_base()).abs() < 1e-9);
     assert!((tib.in_unit::<MilliwattPerCentimeter>() - 50.0).abs() < 1e-13);
-    let coherent: PowerPerLength = Power::from_unit::<Watt>(5.0)
-        / Length::from_unit::<Meter>(1.0);
-    let coherent_tis: PowerFrequency = Power::from_unit::<Watt>(0.21)
-        * Frequency::from_unit::<Hertz>(1_000_000.0);
+    let coherent: PowerPerLength = Power::from_unit::<Watt>(5.0) / Length::from_unit::<Meter>(1.0);
+    let coherent_tis: PowerFrequency =
+        Power::from_unit::<Watt>(0.21) * Frequency::from_unit::<Hertz>(1_000_000.0);
     assert!((tib.into_base() - coherent.into_base()).abs() < 1e-14);
     assert!((tis.into_base() - coherent_tis.into_base()).abs() < 1e-9);
 }
