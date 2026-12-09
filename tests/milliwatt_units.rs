@@ -60,9 +60,9 @@ fn power_product_scales_and_dimensions() {
             WattHertz, WattPerMeter,
         },
     };
-    let tib = PowerPerLength::from_unit::<MilliwattPerCentimeter>(50.0);
-    let tic = PowerPerLength::from_unit::<MilliwattPerCentimeter>(40.0);
-    let tis = PowerFrequency::from_unit::<MilliwattMegahertz>(210.0);
+    let tib: PowerPerLength = PowerPerLength::from_unit::<MilliwattPerCentimeter>(50.0);
+    let tic: PowerPerLength = PowerPerLength::from_unit::<MilliwattPerCentimeter>(40.0);
+    let tis: PowerFrequency = PowerFrequency::from_unit::<MilliwattMegahertz>(210.0);
     let composed_length: PowerPerLength =
         Power::from_unit::<Milliwatt>(50.0) / Length::from_unit::<Centimeter>(1.0);
     let composed_frequency: PowerFrequency =
