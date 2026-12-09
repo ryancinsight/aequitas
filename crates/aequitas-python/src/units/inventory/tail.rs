@@ -25,8 +25,9 @@ crate::quantity_inventory! {
         JoulePerMoleKelvin: units::JoulePerMoleKelvin,
     },
     power => Power, dimensions::Power {
+        Milliwatt: units::Milliwatt,
         Watt: units::Watt,
-        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     heat_capacity => HeatCapacity, dimensions::HeatCapacity {
         JoulePerKelvin: units::JoulePerKelvin,
@@ -71,6 +72,7 @@ crate::quantity_inventory! {
         Rayl: units::Rayl,
     },
     intensity => Intensity, dimensions::Intensity {
+        MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     volumetric_power_density => VolumetricPowerDensity, dimensions::VolumetricPowerDensity {
@@ -218,9 +220,11 @@ crate::quantity_inventory! {
         RadianPerSecond: units::RadianPerSecond,
     },
     heat_flux_density => HeatFluxDensity, dimensions::Intensity {
+        MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     irradiance => Irradiance, dimensions::Intensity {
+        MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     entropy => Entropy, dimensions::HeatCapacity {
