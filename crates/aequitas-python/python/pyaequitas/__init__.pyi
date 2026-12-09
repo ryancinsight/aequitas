@@ -96,6 +96,8 @@ from ._pyaequitas import (
     MolarEnergy as MolarEnergy,
     MolarHeatCapacity as MolarHeatCapacity,
     Power as Power,
+    PowerPerLength as PowerPerLength,
+    PowerFrequency as PowerFrequency,
     HeatCapacity as HeatCapacity,
     SpecificHeatCapacity as SpecificHeatCapacity,
     ThermalConductivity as ThermalConductivity,
@@ -310,6 +312,10 @@ def molar_energy(value: float, unit: Optional[str] = ...) -> MolarEnergy: ...
 def molar_heat_capacity(value: float, unit: Optional[str] = ...) -> MolarHeatCapacity: ...
 # Power: Milliwatt, Watt
 def power(value: float, unit: Optional[str] = ...) -> Power: ...
+# PowerPerLength: MilliwattPerCentimeter, WattPerMeter
+def power_per_length(value: float, unit: Optional[str] = ...) -> PowerPerLength: ...
+# PowerFrequency: MilliwattMegahertz, WattHertz
+def power_frequency(value: float, unit: Optional[str] = ...) -> PowerFrequency: ...
 # HeatCapacity: JoulePerKelvin
 def heat_capacity(value: float, unit: Optional[str] = ...) -> HeatCapacity: ...
 # SpecificHeatCapacity: JoulePerKilogramKelvin

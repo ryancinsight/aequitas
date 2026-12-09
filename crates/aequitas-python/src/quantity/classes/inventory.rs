@@ -100,6 +100,8 @@ crate::quantity_classes! {
         MolarEntropy: dimensions::MolarHeatCapacity,
     },
     Power: dimensions::Power,
+    PowerPerLength: dimensions::PowerPerLength,
+    PowerFrequency: dimensions::PowerFrequency,
     HeatCapacity: dimensions::HeatCapacity {
         Entropy: dimensions::HeatCapacity,
     },
