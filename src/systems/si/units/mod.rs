@@ -23,8 +23,9 @@ pub use scaled::{
     Bar, Centimeter, Degree, ElectronVolt, FootPerSecond, Gram, GramPerCubicCentimeter,
     JoulePerMilliliter, Kilohertz, Kilometer, KilometerPerHour, Kilopascal, Knot, MegaElectronVolt,
     Megahertz, Megapascal, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
-    MillimeterOfMercury, MillipascalSecond, Millisecond, MolePerLiter, Nanometer, PerCentimeter,
-    PoundPerSquareInch, SquareCentimeterPerGram, StandardAtmosphere,
+    MillimeterOfMercury, MillipascalSecond, Millisecond, Milliwatt, MilliwattPerSquareCentimeter,
+    MolePerLiter, Nanometer, PerCentimeter, PoundPerSquareInch, SquareCentimeterPerGram,
+    StandardAtmosphere,
 };
 
 pub use scaled_electrical::{

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [minor] Add scaled power and intensity units (`Milliwatt`,
+  `MilliwattPerSquareCentimeter`) for the Kwavers IEC thermal-index
+  conversion (aequitas#244, kwavers#1674).
+
 - [minor, breaking] Candidate Core 0.8.0 completes the coordinate provider
   after the intermediate 0.7.0 registry publication at `d97d2e42`.
   The published error enum had four exhaustive variants; adding Semantic,
