@@ -323,4 +323,7 @@ crate::quantity_inventory! {
         Rad: units::Rad,
         @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
+        JoulePerKilogram: units::JoulePerKilogram,
+    },
 }

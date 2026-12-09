@@ -258,6 +258,34 @@ impl LinearUnit<dimensions::Stress> for Megapascal {
     const SCALE: f64 = 1.0e6;
 }
 
+/// Milliwatt.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Milliwatt;
+impl Sealed for Milliwatt {}
+impl crate::unit::private::Named for Milliwatt {}
+impl crate::unit::UnitDimension for Milliwatt {
+    type Dimension = dimensions::Power;
+}
+
+impl LinearUnit<dimensions::Power> for Milliwatt {
+    const SYMBOL: &'static str = "mW";
+    const SCALE: f64 = 1.0e-3;
+}
+
+/// Milliwatt per square centimetre.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct MilliwattPerSquareCentimeter;
+impl Sealed for MilliwattPerSquareCentimeter {}
+impl crate::unit::private::Named for MilliwattPerSquareCentimeter {}
+impl crate::unit::UnitDimension for MilliwattPerSquareCentimeter {
+    type Dimension = dimensions::Intensity;
+}
+
+impl LinearUnit<dimensions::Intensity> for MilliwattPerSquareCentimeter {
+    const SYMBOL: &'static str = "mW/cm²";
+    const SCALE: f64 = 10.0;
+}
+
 /// Bar: exactly 100 000 Pa by definition.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Bar;
