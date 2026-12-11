@@ -40,6 +40,7 @@ from ._pyaequitas import (
     CapacitancePerArea as CapacitancePerArea,
     Polarizability as Polarizability,
     MagneticFluxDensity as MagneticFluxDensity,
+    MagneticFluxDensityRate as MagneticFluxDensityRate,
     ThermodynamicTemperature as ThermodynamicTemperature,
     TemperatureDifference as TemperatureDifference,
     ReciprocalTemperature as ReciprocalTemperature,
@@ -200,6 +201,8 @@ def capacitance_per_area(value: float, unit: Optional[str] = ...) -> Capacitance
 def polarizability(value: float, unit: Optional[str] = ...) -> Polarizability: ...
 # MagneticFluxDensity: Tesla
 def magnetic_flux_density(value: float, unit: Optional[str] = ...) -> MagneticFluxDensity: ...
+# MagneticFluxDensityRate: base units only
+def magnetic_flux_density_rate(value: float, unit: Optional[str] = ...) -> MagneticFluxDensityRate: ...
 # ThermodynamicTemperature: Kelvin, Rankine; affine: Celsius, DegreeCelsius, DegreeFahrenheit, Fahrenheit
 def thermodynamic_temperature(value: float, unit: Optional[str] = ...) -> ThermodynamicTemperature: ...
 # TemperatureDifference: Celsius, DegreeCelsius, DegreeFahrenheit, Fahrenheit, Kelvin
