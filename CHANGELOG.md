@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [patch, Core 0.8.1 candidate] Add `MagneticFluxDensityRate` for
+  Faraday’s law (Atlas #959). In coherent SI, electric field divided by
+  length and magnetic flux density divided by time both yield T/s. This
+  Core-only release candidate also includes the typed thermal-index
+  unit additions below; Python and runtime package versions are unchanged.
+
 - [minor] Add scaled power and intensity units (`Milliwatt`,
   `MilliwattPerSquareCentimeter`) for the Kwavers IEC thermal-index
   conversion (aequitas#244, kwavers#1674). Add power-per-length and
