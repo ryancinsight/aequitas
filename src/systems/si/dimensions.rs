@@ -55,6 +55,8 @@ pub type Polarizability = Dimension<Z0, N1, P4, P2, Z0, Z0, Z0>;
 /// `B` in the Lorentz force law `F = B·I·L`; coherent unit Tesla,
 /// `kg·s⁻²·A⁻¹`.
 pub type MagneticFluxDensity = Dimension<Z0, P1, N2, N1, Z0, Z0, Z0>;
+/// Magnetic flux density per time (tesla per second).
+pub type MagneticFluxDensityRate = Dimension<Z0, P1, N3, N1, Z0, Z0, Z0>;
 /// Absolute thermodynamic temperature.
 pub type ThermodynamicTemperature =
     Dimension<Z0, Z0, Z0, Z0, P1, Z0, Z0, AbsoluteTemperatureSemantics>;
