@@ -40,6 +40,8 @@ pub type CapacitancePerArea<T = f64> = Quantity<T, dimensions::CapacitancePerAre
 pub type Polarizability<T = f64> = Quantity<T, dimensions::Polarizability>;
 /// Magnetic flux density quantity, the `B` field of the Lorentz force law.
 pub type MagneticFluxDensity<T = f64> = Quantity<T, dimensions::MagneticFluxDensity>;
+/// Magnetic flux density rate, also the dimension of curl E.
+pub type MagneticFluxDensityRate<T = f64> = Quantity<T, dimensions::MagneticFluxDensityRate>;
 /// Thermodynamic-temperature quantity.
 pub type ThermodynamicTemperature<T = f64> = Quantity<T, dimensions::ThermodynamicTemperature>;
 /// Temperature-difference quantity.

@@ -110,6 +110,8 @@ crate::quantity_inventory! {
         Tesla: units::Tesla,
         @prefixed Tesla: units::Tesla => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    magnetic_flux_density_rate => MagneticFluxDensityRate, dimensions::MagneticFluxDensityRate {
+    },
     thermodynamic_temperature => ThermodynamicTemperature, dimensions::ThermodynamicTemperature {
         Kelvin: units::Kelvin,
         Rankine: units::Rankine,
@@ -322,8 +324,5 @@ crate::quantity_inventory! {
         Milligray: units::Milligray,
         Rad: units::Rad,
         @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
-    },
-    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
-        JoulePerKilogram: units::JoulePerKilogram,
     },
 }

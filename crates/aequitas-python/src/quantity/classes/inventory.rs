@@ -30,6 +30,7 @@ crate::quantity_classes! {
     CapacitancePerArea: dimensions::CapacitancePerArea,
     Polarizability: dimensions::Polarizability,
     MagneticFluxDensity: dimensions::MagneticFluxDensity,
+    MagneticFluxDensityRate: dimensions::MagneticFluxDensityRate,
     ThermodynamicTemperature: dimensions::ThermodynamicTemperature,
     TemperatureDifference: dimensions::TemperatureDifference,
     ReciprocalTemperature: dimensions::ReciprocalTemperature,
