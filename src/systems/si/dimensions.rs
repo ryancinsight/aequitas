@@ -9,7 +9,7 @@ use crate::dimension::{
     MassFlowRateSemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
     OpticalPowerSemantics, RadiationExposureSemantics, ReciprocalVolumeSemantics,
     SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
-    TemperatureDifferenceSemantics,
+    TemperatureDifferenceSemantics, TurnoverRateSemantics,
 };
 
 use crate::dimension::{
@@ -255,6 +255,9 @@ pub type Activity = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, ActivitySemantics>;
 /// Decay constant, the per-nucleus decay probability rate, sharing the
 /// reciprocal-time exponents with frequency under a distinct semantic marker.
 pub type DecayConstant = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, DecayConstantSemantics>;
+
+/// Inverse time tagged for catalytic turnover per active site.
+pub type TurnoverRate = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, TurnoverRateSemantics>;
 
 /// Activity per volume.
 pub type ActivityConcentration =

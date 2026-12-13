@@ -9,9 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
-        JoulePerKilogram: units::JoulePerKilogram,
-    },
     absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
         GrayPerSecond: units::GrayPerSecond,
     },
@@ -123,6 +120,10 @@ crate::quantity_inventory! {
         @prefixed Becquerel: units::Becquerel => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     decay_constant => DecayConstant, dimensions::DecayConstant {
+    },
+    turnover_rate => TurnoverRate, dimensions::TurnoverRate {
+        TurnoversPerMinute: units::TurnoversPerMinute,
+        TurnoversPerSecond: units::TurnoversPerSecond,
     },
     activity_concentration => ActivityConcentration, dimensions::ActivityConcentration {
         BecquerelPerCubicMeter: units::BecquerelPerCubicMeter,

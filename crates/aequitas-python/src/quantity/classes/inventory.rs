@@ -138,6 +138,7 @@ crate::quantity_classes! {
     MagneticPermeability: dimensions::MagneticPermeability,
     Activity: dimensions::Activity,
     DecayConstant: dimensions::DecayConstant,
+    TurnoverRate: dimensions::TurnoverRate,
     ActivityConcentration: dimensions::ActivityConcentration,
     DoseEquivalent: dimensions::DoseEquivalent,
     DoseEquivalentRate: dimensions::DoseEquivalentRate,

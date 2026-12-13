@@ -14,6 +14,10 @@ pub(super) const NAUTICAL_MILE_IN_METERS: f64 = 1852.0;
 pub(super) const LITER_IN_CUBIC_METERS: f64 = 1.0e-3;
 
 linear_units! {
+    /// Catalytic events per active site per second.
+    TurnoversPerSecond, TurnoverRate, "turnover/s", 1.0;
+    /// One event per minute per site is 1/60 event per second per site.
+    TurnoversPerMinute, TurnoverRate, "turnover/min", 1.0 / MINUTE_IN_SECONDS;
     /// Minute, 60 seconds.
     Minute, Time, "min", MINUTE_IN_SECONDS;
     /// Hour, 60 minutes.

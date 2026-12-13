@@ -177,6 +177,10 @@ pub struct MassFlowRateSemantics;
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct DecayConstantSemantics;
 
+/// Catalytic events per active site per unit time.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct TurnoverRateSemantics;
+
 /// Semantic marker for angular momentum.
 ///
 /// Angular momentum shares the `kg·m²/s` SI exponents with action (the

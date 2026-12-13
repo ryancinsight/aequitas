@@ -1,5 +1,12 @@
 # Aequitas backlog
 
+## Core 0.9.0 · catalytic turnover
+
+- [x] [minor] Separate enzyme turnover from sampling frequency for
+  [Panacea #55](https://github.com/ryancinsight/panacea/issues/55).
+- [ ] [patch] Confirm registry receipt and exercise the released quantity in
+  Panacea. Runtime and Python retain independent release schedules.
+
 [Atlas v1 dependency backlog and release checklist](docs/atlas-v1-handoffs.md)
 
 <a id="aequitas-stable-qualification"></a>

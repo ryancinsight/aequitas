@@ -1,5 +1,10 @@
 # Aequitas
 
+Use `TurnoverRate` for catalytic events per active site, with
+`TurnoversPerSecond` or `TurnoversPerMinute`. The canonical scalar is
+events per site per second. Its semantic marker prevents passing a
+sampling frequency or decay constant as catalytic turnover.
+
 Aequitas is the Atlas physical-quantity, measurement-scale, unit and dimensional-law foundation. It supports SI and non-SI measurement systems, encodes dimensions and scale semantics in types, stores quantities in a documented canonical representation, and monomorphizes arithmetic over Eunomia scalars. SI is a supported system, not the boundary of the library.
 
 The name refers to Aequitas, the Roman personification of equity and fair

@@ -38,6 +38,16 @@ class LockfileCLI(unittest.TestCase):
             env={**os.environ, "CARGO_NET_OFFLINE": "true", **env},
         )
 
+    def test_optional_derive_tracks_resolved_edges(self):
+        from lockfile import provider_errors
+        original = self.original.decode()
+        self.assertEqual(provider_errors(original), [])
+        for edge in ("eunomia-derive", "eunomia-derive 0.12.2"):
+            missing = original.replace('"libm",', f'"libm", "{edge}",', 1)
+            self.assertIn("expected one eunomia-derive package, found 0", provider_errors(missing))
+        unverified = original + '\n[[package]]\nname = "eunomia-derive"\nversion = "0.12.2"\n'
+        self.assertIn("eunomia-derive must have a crates.io source and checksum", provider_errors(unverified))
+
     def test_path_only_sibling_must_have_publishable_requirement(self):
         original = self.manifest.read_text()
         shared = tomllib.loads(original)["workspace"]["dependencies"]["aequitas"]

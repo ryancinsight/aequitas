@@ -20,7 +20,7 @@ pub use model::{
     MassFlowRateSemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
     OpticalPowerSemantics, RadiationExposureSemantics, ReciprocalVolumeSemantics,
     SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
-    TemperatureDifferenceSemantics,
+    TemperatureDifferenceSemantics, TurnoverRateSemantics,
 };
 pub use model::{
     AngularAccelerationSemantics, AngularMomentumSemantics, AngularVelocitySemantics,
