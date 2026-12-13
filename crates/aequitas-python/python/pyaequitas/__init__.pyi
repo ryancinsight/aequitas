@@ -126,6 +126,7 @@ from ._pyaequitas import (
     MagneticPermeability as MagneticPermeability,
     Activity as Activity,
     DecayConstant as DecayConstant,
+    TurnoverRate as TurnoverRate,
     ActivityConcentration as ActivityConcentration,
     DoseEquivalent as DoseEquivalent,
     DoseEquivalentRate as DoseEquivalentRate,
@@ -373,6 +374,8 @@ def magnetic_permeability(value: float, unit: Optional[str] = ...) -> MagneticPe
 def activity(value: float, unit: Optional[str] = ...) -> Activity: ...
 # DecayConstant: base units only
 def decay_constant(value: float, unit: Optional[str] = ...) -> DecayConstant: ...
+# TurnoverRate: TurnoversPerMinute, TurnoversPerSecond
+def turnover_rate(value: float, unit: Optional[str] = ...) -> TurnoverRate: ...
 # ActivityConcentration: BecquerelPerCubicMeter, BecquerelPerMilliliter, KilobecquerelPerMilliliter
 def activity_concentration(value: float, unit: Optional[str] = ...) -> ActivityConcentration: ...
 # DoseEquivalent: Microsievert, Millisievert, Rem, Sievert

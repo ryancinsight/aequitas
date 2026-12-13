@@ -235,6 +235,16 @@ pub type Activity<T = f64> = Quantity<T, dimensions::Activity>;
 /// Radioactive decay constant quantity, the per-nucleus decay rate.
 pub type DecayConstant<T = f64> = Quantity<T, dimensions::DecayConstant>;
 
+/// Catalytic events per active site per second at saturation (`k_cat`).
+/// A sampling frequency cannot stand in for catalytic turnover.
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Frequency, TurnoverRate};
+/// let sampling = Frequency::from_base(2.0_f64);
+/// let _: TurnoverRate = sampling;
+/// ```
+pub type TurnoverRate<T = f64> = Quantity<T, dimensions::TurnoverRate>;
+
 /// Activity per volume.
 pub type ActivityConcentration<T = f64> = Quantity<T, dimensions::ActivityConcentration>;
 

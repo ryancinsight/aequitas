@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 (core candidate)
+
+### Added
+- [minor] Tag catalytic turnover separately from frequency and radioactive
+  decay. Add per-second and per-minute units and generate the Python surface.
+
+### Fixed
+- [patch] Validate optional derive provenance against resolved dependencies.
+  Eunomia 0.12.2 omits both derive crates on the scalar-only path.
+
 ## Unreleased
 
 - [patch, Core 0.8.1 candidate] Add `MagneticFluxDensityRate` for

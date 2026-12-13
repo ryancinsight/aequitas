@@ -23,10 +23,17 @@ CHECKSUM = re.compile(r'^checksum = "[0-9a-f]{64}"$', re.M)
 
 def provider_errors(lockfile: str) -> list[str]:
     """Require one registry identity for each provider crate in Cargo's lock."""
+    # Eunomia 0.12.2 makes the proc macro optional. Require its unique
+    # registry identity for every resolved edge and any extant entry.
+    # The index-only hook also supports Python before tomllib. Match
+    # Cargo's quoted dependency names with or without version qualifiers.
+    needs_derive = re.search(r'"eunomia-derive(?: [^"\n]+)?"', lockfile)
     packages = lockfile.split("[[package]]\n")[1:]
     errors = []
     for name in PROVIDER_PACKAGES:
         entries = [entry for entry in packages if entry.startswith(f'name = "{name}"\n')]
+        if name == "eunomia-derive" and not needs_derive and not entries:
+            continue
         if len(entries) != 1:
             errors.append(f"expected one {name} package, found {len(entries)}")
             continue

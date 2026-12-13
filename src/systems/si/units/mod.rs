@@ -47,7 +47,8 @@ pub use brochure::{
 pub use non_si::{
     Angstrom, Arcminute, Arcsecond, ArcsecondAs, Are, AstronomicalUnit, AtomicMassUnit, Barn, Bit,
     Dalton, Day, DegreeOfArc, Gal, Hectare, Hour, Inch, Liter, LiterLowercase, Minute,
-    NauticalMile, PartsPerMillion, Percent, Tonne, Var, VoltAmpere,
+    NauticalMile, PartsPerMillion, Percent, Tonne, TurnoversPerMinute, TurnoversPerSecond, Var,
+    VoltAmpere,
 };
 
 mod power_products;

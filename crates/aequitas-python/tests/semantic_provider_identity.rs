@@ -61,6 +61,7 @@ fn prior_wire_vocabulary_and_new_ct_names_are_stable() {
         "standard_hu",
         "hu_difference",
         "shifted_ct_number",
+        "turnover_rate",
     ];
     assert_eq!(SemanticTag::ALL.len(), names.len());
     for (&tag, name) in SemanticTag::ALL.iter().zip(names) {

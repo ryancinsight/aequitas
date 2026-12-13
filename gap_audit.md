@@ -1,5 +1,18 @@
 # Aequitas gap audit
 
+## Core 0.9.0 · catalytic turnover
+
+[minor] Exponents alone admit Hz for catalytic turnover. An appended
+semantic marker (wire tag 34) distinguishes events per site per second
+with no value storage. The prior 34 names remain in order. Public tests
+check conversion, size, semantic identity and rejected Hz assignment.
+
+[patch] Rebuilding the lock with Eunomia 0.12.2 drops its optional
+derive dependency. Check a unique checksummed registry entry when
+present or referenced, including version-qualified dependency edges.
+The scalar-only graph has no such edge. Publication and downstream
+registry checks remain open.
+
 ## Automatic PR verification
 
 [patch] Head `5afb584` has two distinct CI runs. The [manual run](https://github.com/ryancinsight/aequitas/actions/runs/46924188169) started at 16:17:29 UTC on December 2. GitHub registered the [automatic PR run](https://github.com/ryancinsight/aequitas/actions/runs/46924662559) at 16:20:35 UTC. The earlier empty checks list preceded registration. The PR run passed conformance and invoked cargo-semver-checks against base `5615ccf` for core, Python and runtime. Each comparison reported no SemVer update required. The Actions history supplies no explanation for the two earlier superseded revisions without PR runs.
