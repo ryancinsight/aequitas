@@ -138,7 +138,7 @@ impl<T: FloatElement> MassDensity<T> {
         viscosity: DynamicViscosity<T>,
     ) -> Dimensionless<T> {
         let inner = angular_frequency.into_base() * self.into_base() / viscosity.into_base();
-        Dimensionless::from_base(radius.into_base() * inner.powf(T::from_f64(0.5)))
+        Dimensionless::from_base(radius.into_base() * inner.sqrt())
     }
 }
 

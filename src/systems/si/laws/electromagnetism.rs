@@ -6,7 +6,7 @@
 
 use eunomia::FloatElement;
 
-use super::super::constants::{VACUUM_PERMEABILITY, VACUUM_PERMITTIVITY};
+use super::super::constants::SPEED_OF_LIGHT;
 use super::super::quantities::{
     Capacitance, ElectricCharge, ElectricCurrent, ElectricDipoleMoment, ElectricFieldStrength,
     ElectricPotential, Force, Length, MagneticFluxDensity, MagneticPermeability, Permittivity,
@@ -85,26 +85,24 @@ impl<T: FloatElement> Permittivity<T> {
     #[must_use]
     pub fn vacuum_wave_speed(self, permeability: MagneticPermeability<T>) -> Velocity<T> {
         let product = self.into_base() * permeability.into_base();
-        Velocity::from_base(T::ONE / product.powf(T::from_f64(0.5)))
+        Velocity::from_base(T::ONE / product.sqrt())
     }
 }
 
 impl<T: FloatElement> MagneticPermeability<T> {
     /// Relative wave speed `v = c₀ / sqrt(eps_r · mu_r)`.
     ///
-    /// Scales the exact vacuum speed by the relative material constants.
+    /// Scales the exact defining speed [`SPEED_OF_LIGHT`] by the relative
+    /// material constants, so vacuum (`eps_r = mu_r = 1`) returns `c₀` bit for
+    /// bit. `1/sqrt(eps₀·mu₀)` from the CODATA values is 1.8e-4 m/s low (#222).
     #[inline]
     #[must_use]
     pub fn medium_wave_speed(
         relative_permittivity: super::super::quantities::Dimensionless<T>,
         relative_permeability: super::super::quantities::Dimensionless<T>,
     ) -> Velocity<T> {
-        let vacuum = VACUUM_PERMITTIVITY
-            .cast::<T>()
-            .vacuum_wave_speed(VACUUM_PERMEABILITY.cast::<T>());
-        let index = (relative_permittivity.into_base() * relative_permeability.into_base())
-            .powf(T::from_f64(0.5));
-        Velocity::from_base(vacuum.into_base() / index)
+        let index = (relative_permittivity.into_base() * relative_permeability.into_base()).sqrt();
+        Velocity::from_base(SPEED_OF_LIGHT.cast::<T>().into_base() / index)
     }
 }
 

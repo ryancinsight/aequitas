@@ -7,7 +7,7 @@
 use eunomia::FloatElement;
 
 use super::super::constants::{
-    ELECTRON_MASS, ELEMENTARY_CHARGE, VACUUM_PERMEABILITY, VACUUM_PERMITTIVITY,
+    ELECTRON_MASS, ELEMENTARY_CHARGE, SPEED_OF_LIGHT, VACUUM_PERMITTIVITY,
 };
 use super::super::quantities::{
     AngularVelocity, Dimensionless, ElectricFieldStrength, ElectricalConductivity, Frequency,
@@ -27,22 +27,27 @@ impl<T: FloatElement> AngularVelocity<T> {
         conductivity: ElectricalConductivity<T>,
     ) -> Length<T> {
         let denominator = self.into_base() * permeability.into_base() * conductivity.into_base();
-        Length::from_base((T::from_f64(2.0) / denominator).powf(T::from_f64(0.5)))
+        Length::from_base((T::from_f64(2.0) / denominator).sqrt())
     }
 }
+
+/// Plasma coefficient `e²/(ε₀·m_e)` in binary64.
+///
+/// `ε₀·m_e` is about 8e-42, subnormal in f32, so composing it in the caller's
+/// scalar loses about 260 ulp there. The composite is a normal f32 (#216).
+const PLASMA_COEFFICIENT: f64 = *ELEMENTARY_CHARGE.as_base() * *ELEMENTARY_CHARGE.as_base()
+    / (*VACUUM_PERMITTIVITY.as_base() * *ELECTRON_MASS.as_base());
 
 impl<T: FloatElement> NumberDensity<T> {
     /// Plasma angular cutoff `omega_p = sqrt(n · e² / (eps₀ · m_e))`.
     ///
-    /// Uses the exact elementary charge, vacuum permittivity and electron
-    /// mass; the density is the electron number density.
+    /// Uses the exact elementary charge and the CODATA 2022 vacuum
+    /// permittivity and electron mass; the density is the electron number
+    /// density.
     #[inline]
     #[must_use]
     pub fn plasma_frequency(self) -> AngularVelocity<T> {
-        let charge = ELEMENTARY_CHARGE.cast::<T>().into_base();
-        let inner = self.into_base() * charge * charge
-            / (VACUUM_PERMITTIVITY.cast::<T>().into_base() * ELECTRON_MASS.cast::<T>().into_base());
-        AngularVelocity::from_base(inner.powf(T::from_f64(0.5)))
+        AngularVelocity::from_base((self.into_base() * T::from_f64(PLASMA_COEFFICIENT)).sqrt())
     }
 }
 
@@ -66,18 +71,15 @@ impl<T: FloatElement> Permittivity<T> {
     /// Phase speed in a non-magnetic dielectric `v = c₀ / sqrt(eps_r)`.
     ///
     /// Takes the relative permittivity; the magnetic response stays vacuum.
-    /// An associated function: the absolute permittivity scale is fixed by
-    /// the exact vacuum constants, so no receiver value enters.
+    /// An associated function: `c₀` is the exact defining constant
+    /// [`SPEED_OF_LIGHT`], so `eps_r = 1` returns it bit for bit (#222).
     #[inline]
     #[must_use]
     pub fn dielectric_wave_speed(
         relative_permittivity: Dimensionless<T>,
     ) -> super::super::quantities::Velocity<T> {
-        let vacuum = VACUUM_PERMITTIVITY
-            .cast::<T>()
-            .vacuum_wave_speed(VACUUM_PERMEABILITY.cast::<T>());
         super::super::quantities::Velocity::from_base(
-            vacuum.into_base() / relative_permittivity.into_base().powf(T::from_f64(0.5)),
+            SPEED_OF_LIGHT.cast::<T>().into_base() / relative_permittivity.into_base().sqrt(),
         )
     }
 }
