@@ -1,5 +1,17 @@
 # Aequitas gap audit
 
+## Core 0.10.1 · semantic quantities
+
+[patch] Exponents alone admit Hz or a nuclear `λ` for a PK elimination
+constant, a reactive-power value for an apparent-power rating, `1/λ` for
+`2π/λ`, and a pressure for a modulus. Four appended semantic markers (wire
+tags 35–38) separate them, with no value storage. The prior 35 names keep
+their order. The first-order tag is `first_order_rate_constant`, which at
+25 bytes raises the vocabulary-derived coordinate name bound from 22; records
+are variable-length, so earlier records decode unchanged. Public tests check laws against
+closed forms, unit scales by bits, additivity, tag identity and rejected
+cross-tag assignment.
+
 ## Core 0.9.0 · catalytic turnover
 
 [minor] Exponents alone admit Hz for catalytic turnover. An appended

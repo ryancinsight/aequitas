@@ -1,5 +1,18 @@
 # Aequitas backlog
 
+## Core 0.10.1 · semantic quantities
+
+- [x] [patch] `FirstOrderRateConstant`, with a lossless bridge to
+  `DecayConstant` and one shared first-order kernel (#259).
+- [x] [patch] `MicroamperePerSquareCentimeter` for membrane current
+  density (#252).
+- [x] [patch] `ApparentPower` sharing `VoltAmpere`, which now takes prefixes
+  (#221).
+- [x] [patch] `AngularWavenumber` with the 2π wavenumber bridge (#257).
+- [x] [patch] `ElasticModulus` with explicit pressure bridges (#241).
+- [ ] [patch] Retype Panacea PK constants, Kwavers membrane currents and
+  Proteus moduli once 0.10.1 is published.
+
 ## Core 0.10.0 · law typing
 
 - [x] [minor] Semantic-tag additivity (#213).

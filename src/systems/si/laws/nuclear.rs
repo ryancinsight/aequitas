@@ -5,39 +5,42 @@
 //! constant (`DecayConstant`, 1/s) is a per-nucleus probability rate —
 //! neither a cycle frequency nor a counted activity — so it carries its
 //! own semantic marker; this leaf is the only typed bridge between λ, the
-//! half-life, and the becquerel.
+//! half-life, and the becquerel. The first-order kernels are shared with
+//! [`FirstOrderRateConstant`](super::super::quantities::FirstOrderRateConstant)
+//! in [`first_order`](super::first_order).
 
 use eunomia::FloatElement;
 
 use super::super::quantities::{Activity, DecayConstant, Dimensionless, Time};
+use super::first_order::{ln2_over, mean_life, surviving_fraction};
 
 impl<T: FloatElement> DecayConstant<T> {
     /// Decay constant `λ = ln 2 / t½` from the half-life.
     #[inline]
     #[must_use]
     pub fn from_half_life(half_life: Time<T>) -> Self {
-        Self::from_base(T::from_f64(core::f64::consts::LN_2) / half_life.into_base())
+        Self::from_base(ln2_over(half_life.into_base()))
     }
 
     /// Half-life `t½ = ln 2 / λ`.
     #[inline]
     #[must_use]
     pub fn half_life(self) -> Time<T> {
-        Time::from_base(T::from_f64(core::f64::consts::LN_2) / self.into_base())
+        Time::from_base(ln2_over(self.into_base()))
     }
 
     /// Mean life `τ = 1 / λ`.
     #[inline]
     #[must_use]
     pub fn mean_life(self) -> Time<T> {
-        Time::from_base(T::from_f64(1.0) / self.into_base())
+        Time::from_base(mean_life(self.into_base()))
     }
 
     /// Surviving fraction `N/N₀ = e^(−λt)` after `elapsed`.
     #[inline]
     #[must_use]
     pub fn remaining_fraction(self, elapsed: Time<T>) -> Dimensionless<T> {
-        Dimensionless::from_base((T::ZERO - self.into_base() * elapsed.into_base()).exp())
+        Dimensionless::from_base(surviving_fraction(self.into_base(), elapsed.into_base()))
     }
 
     /// Activity `A = λN` of `nuclei` undecayed nuclei.

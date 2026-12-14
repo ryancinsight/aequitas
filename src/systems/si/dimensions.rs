@@ -18,6 +18,11 @@ use crate::dimension::{
     RadiantIntensitySemantics, ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
 };
 
+use crate::dimension::{
+    AngularWavenumberSemantics, ApparentPowerSemantics, ElasticModulusSemantics,
+    FirstOrderRateConstantSemantics,
+};
+
 /// Dimensionless quantity.
 pub type Dimensionless = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0>;
 /// Plane or rotational angle, stored in radians.
@@ -121,6 +126,10 @@ pub type Pressure = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0>;
 ///
 /// Dimensionally pressure, semantically distinct. See [`StressSemantics`].
 pub type Stress = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, StressSemantics>;
+/// Elastic modulus: a material's stress per unit strain.
+///
+/// Dimensionally pressure, semantically distinct. See [`ElasticModulusSemantics`].
+pub type ElasticModulus = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, ElasticModulusSemantics>;
 /// Pressure rate, pressure per time.
 pub type PressureRate = Dimension<N1, P1, N3, Z0, Z0, Z0, Z0>;
 /// Force.
@@ -263,6 +272,11 @@ pub type DecayConstant = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, DecayConstantSema
 /// Inverse time tagged for catalytic turnover per active site.
 pub type TurnoverRate = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, TurnoverRateSemantics>;
 
+/// First-order rate constant `k` in `dA/dt = −k·A`, sharing the
+/// reciprocal-time exponents with frequency under a distinct semantic marker.
+pub type FirstOrderRateConstant =
+    Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, FirstOrderRateConstantSemantics>;
+
 /// Activity per volume.
 pub type ActivityConcentration =
     Dimension<N3, Z0, N1, Z0, Z0, Z0, Z0, ActivityConcentrationSemantics>;
@@ -314,6 +328,8 @@ pub type Radiance = Dimension<Z0, P1, N3, Z0, Z0, Z0, Z0, RadianceSemantics>;
 pub type CatalyticActivityConcentration = Dimension<N3, Z0, N1, Z0, Z0, P1, Z0>;
 /// Reactive power, expressed in var or volt amperes.
 pub type ReactivePower = Dimension<P2, P1, N3, Z0, Z0, Z0, Z0, ReactivePowerSemantics>;
+/// Apparent power, expressed in volt amperes.
+pub type ApparentPower = Dimension<P2, P1, N3, Z0, Z0, Z0, Z0, ApparentPowerSemantics>;
 /// Luminous flux per radiant power.
 pub type LuminousEfficacy = Dimension<N2, N1, P3, Z0, Z0, Z0, P1>;
 /// Amount of information, stored in bits.
@@ -321,6 +337,10 @@ pub type Information = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, InformationSemantic
 
 /// Wavenumber, inverse wavelength.
 pub type Wavenumber = ReciprocalLength;
+/// Angular wavenumber `2π/λ`, expressed in radians per metre, sharing the
+/// reciprocal-length exponents with wavenumber under a distinct semantic
+/// marker.
+pub type AngularWavenumber = Dimension<N1, Z0, Z0, Z0, Z0, Z0, Z0, AngularWavenumberSemantics>;
 /// Mass of a constituent per volume of a mixture.
 pub type MassConcentration = MassDensity;
 /// Angular frequency of a periodic phenomenon.

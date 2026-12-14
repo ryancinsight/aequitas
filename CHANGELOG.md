@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.10.1
+
+Additive only, so `^0.10` consumers resolve it unchanged. Four semantic
+tags extend the end of the vocabulary (discriminants 35–38); every one is
+additive.
+
+### Added
+- [patch] `FirstOrderRateConstant` (s⁻¹, tag `first_order_rate_constant`) for
+  pharmacokinetic and chemical first-order constants, with
+  `from_half_life`, `half_life`, `mean_life` and `remaining_fraction`.
+  `k·t` closes to `Dimensionless`. `DecayConstant` stays nuclear; the
+  lossless bridges are `FirstOrderRateConstant::from_decay_constant` and
+  `decay_constant`. Both types share one scalar kernel for the law.
+  `PerSecond`, and the new `PerMinute` and `PerHour`, read both (#259).
+- [patch] `MicroamperePerSquareCentimeter` (`1e-2` A/m²) for the existing
+  `CurrentDensity`, so `mS/cm² · mV` and `µF/cm² · mV / ms` close to a
+  named membrane current (#252).
+- [patch] `ApparentPower` (V·A). `VoltAmpere` reads both apparent and
+  reactive power, and takes decimal prefixes (`kV·A`, `MV·A`).
+  `ReactivePower::from_unit::<VoltAmpere>` is unchanged (#221).
+- [patch] `AngularWavenumber` (rad/m) with `RadianPerMeter`. Like
+  `AngularVelocity::from_frequency`, `from_wavenumber` and `wavenumber`
+  apply 2π. `from_wavelength`, `wavelength` and `phase(distance) -> Angle`
+  are also added (#257).
+- [patch] `ElasticModulus`, which shares the pressure dimension. The
+  explicit `from_pressure` and `pressure` bridges convert it, and it uses
+  `Pascal`, `Kilopascal`, `Megapascal` and prefixed pascals (#241).
+
 ## 0.10.0
 
 Breaking (pre-1.0 minor). Python 0.5.0 and runtime 0.3.0 package versions are

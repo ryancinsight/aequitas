@@ -72,3 +72,11 @@ impl LinearUnit<dimensions::CapacitancePerArea> for MicrofaradPerSquareCentimete
     const SYMBOL: &'static str = "µF/cm²";
     const SCALE: f64 = 1.0e-2;
 }
+
+linear_units! {
+    /// Microampere per square centimetre, the membrane-model current density.
+    ///
+    /// `1 µA/cm² = 1e-6 A / 1e-4 m² = 1e-2 A/m²`, the product of 1 mS/cm² and
+    /// 1 mV in Hodgkin–Huxley-type membrane equations.
+    MicroamperePerSquareCentimeter, CurrentDensity, "µA/cm²", 1.0e-2;
+}

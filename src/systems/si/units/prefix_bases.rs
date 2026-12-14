@@ -9,7 +9,7 @@ use super::{
     Ampere, ArcsecondAs, AtomicMassUnit, Bar, Barn, Becquerel, Bit, Candela, Celsius, Coulomb,
     Dalton, DegreeCelsius, ElectronVolt, Farad, Gal, Gram, Gray, Henry, Hertz, Joule, Katal,
     Kelvin, Liter, LiterLowercase, Lumen, Lux, Meter, Mole, Newton, Ohm, Pascal, Radian, Second,
-    Siemens, Sievert, Steradian, Tesla, Tonne, Var, Volt, Watt, Weber,
+    Siemens, Sievert, Steradian, Tesla, Tonne, Var, Volt, VoltAmpere, Watt, Weber,
 };
 
 macro_rules! prefix_bases {
@@ -65,6 +65,7 @@ prefix_bases! {
     LiterLowercase;
     Tonne;
     Var;
+    VoltAmpere;
 }
 
 prefix_bases! {

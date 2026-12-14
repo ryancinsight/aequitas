@@ -9,9 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
-        JoulePerKilogram: units::JoulePerKilogram,
-    },
     absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
         GrayPerSecond: units::GrayPerSecond,
     },
@@ -123,10 +120,18 @@ crate::quantity_inventory! {
         @prefixed Becquerel: units::Becquerel => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     decay_constant => DecayConstant, dimensions::DecayConstant {
+        PerHour: units::PerHour,
+        PerMinute: units::PerMinute,
+        PerSecond: units::PerSecond,
     },
     turnover_rate => TurnoverRate, dimensions::TurnoverRate {
         TurnoversPerMinute: units::TurnoversPerMinute,
         TurnoversPerSecond: units::TurnoversPerSecond,
+    },
+    first_order_rate_constant => FirstOrderRateConstant, dimensions::FirstOrderRateConstant {
+        PerHour: units::PerHour,
+        PerMinute: units::PerMinute,
+        PerSecond: units::PerSecond,
     },
     activity_concentration => ActivityConcentration, dimensions::ActivityConcentration {
         BecquerelPerCubicMeter: units::BecquerelPerCubicMeter,
@@ -180,6 +185,7 @@ crate::quantity_inventory! {
     },
     current_density => CurrentDensity, dimensions::CurrentDensity {
         AmperePerSquareMeter: units::AmperePerSquareMeter,
+        MicroamperePerSquareCentimeter: units::MicroamperePerSquareCentimeter,
     },
     magnetic_field_strength => MagneticFieldStrength, dimensions::MagneticFieldStrength {
         AmperePerMeter: units::AmperePerMeter,
@@ -212,6 +218,11 @@ crate::quantity_inventory! {
         Var: units::Var,
         VoltAmpere: units::VoltAmpere,
         @prefixed Var: units::Var => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed VoltAmpere: units::VoltAmpere => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    apparent_power => ApparentPower, dimensions::ApparentPower {
+        VoltAmpere: units::VoltAmpere,
+        @prefixed VoltAmpere: units::VoltAmpere => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     luminous_efficacy => LuminousEfficacy, dimensions::LuminousEfficacy {
         LumenPerWatt: units::LumenPerWatt,
@@ -223,6 +234,9 @@ crate::quantity_inventory! {
     wavenumber => Wavenumber, dimensions::ReciprocalLength {
         PerCentimeter: units::PerCentimeter,
         PerMeter: units::PerMeter,
+    },
+    angular_wavenumber => AngularWavenumber, dimensions::AngularWavenumber {
+        RadianPerMeter: units::RadianPerMeter,
     },
     mass_concentration => MassConcentration, dimensions::MassDensity {
         GramPerCubicCentimeter: units::GramPerCubicCentimeter,

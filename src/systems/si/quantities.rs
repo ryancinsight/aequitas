@@ -95,6 +95,23 @@ pub type ReciprocalTimeSquared<T = f64> = Quantity<T, dimensions::ReciprocalTime
 pub type Pressure<T = f64> = Quantity<T, dimensions::Pressure>;
 /// Mechanical stress, dimensionally pressure with distinct semantics.
 pub type Stress<T = f64> = Quantity<T, dimensions::Stress>;
+/// Elastic modulus quantity, dimensionally pressure with distinct semantics.
+///
+/// A pressure or a stress is not a modulus; convert explicitly with
+/// `ElasticModulus::from_pressure`.
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{ElasticModulus, Pressure};
+/// let gauge = Pressure::from_base(2.0e5_f64);
+/// let _: ElasticModulus = gauge;
+/// ```
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{ElasticModulus, Stress};
+/// let shear = ElasticModulus::from_base(8.0e10_f64);
+/// let _: Stress = shear;
+/// ```
+pub type ElasticModulus<T = f64> = Quantity<T, dimensions::ElasticModulus>;
 /// Pressure-rate quantity, expressed as pascals per second.
 pub type PressureRate<T = f64> = Quantity<T, dimensions::PressureRate>;
 /// Force quantity.
@@ -249,6 +266,24 @@ pub type DecayConstant<T = f64> = Quantity<T, dimensions::DecayConstant>;
 /// ```
 pub type TurnoverRate<T = f64> = Quantity<T, dimensions::TurnoverRate>;
 
+/// First-order rate constant `k` in `dA/dt = −k·A`, such as a
+/// pharmacokinetic elimination constant. Neither a frequency nor a nuclear
+/// decay constant stands in for it; `FirstOrderRateConstant::from_decay_constant`
+/// is the explicit bridge from the latter.
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{FirstOrderRateConstant, Frequency};
+/// let transducer = Frequency::from_base(1.0e6_f64);
+/// let _: FirstOrderRateConstant = transducer;
+/// ```
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{DecayConstant, FirstOrderRateConstant};
+/// let lambda = DecayConstant::from_base(1.0e-3_f64);
+/// let _: FirstOrderRateConstant = lambda;
+/// ```
+pub type FirstOrderRateConstant<T = f64> = Quantity<T, dimensions::FirstOrderRateConstant>;
+
 /// Activity per volume.
 pub type ActivityConcentration<T = f64> = Quantity<T, dimensions::ActivityConcentration>;
 
@@ -305,12 +340,52 @@ pub type CatalyticActivityConcentration<T = f64> =
     Quantity<T, dimensions::CatalyticActivityConcentration>;
 /// Reactive power, expressed in var or volt amperes.
 pub type ReactivePower<T = f64> = Quantity<T, dimensions::ReactivePower>;
+/// Apparent power, expressed in volt amperes.
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{ApparentPower, ReactivePower};
+/// let q = ReactivePower::from_base(600.0_f64);
+/// let _: ApparentPower = q;
+/// ```
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{ApparentPower, Power};
+/// let p = Power::from_base(800.0_f64);
+/// let _: ApparentPower = p;
+/// ```
+///
+/// Apparent and reactive power each add with their own tag, never with
+/// each other:
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{ApparentPower, ReactivePower};
+/// let s = ApparentPower::from_base(1_000.0_f64);
+/// let _ = s + ReactivePower::from_base(600.0_f64);
+/// ```
+pub type ApparentPower<T = f64> = Quantity<T, dimensions::ApparentPower>;
 /// Luminous flux per radiant power.
 pub type LuminousEfficacy<T = f64> = Quantity<T, dimensions::LuminousEfficacy>;
 /// Amount of information, stored in bits.
 pub type Information<T = f64> = Quantity<T, dimensions::Information>;
 /// Wavenumber, inverse wavelength.
 pub type Wavenumber<T = f64> = Quantity<T, dimensions::ReciprocalLength>;
+/// Angular wavenumber `k = 2π/λ`, expressed in radians per metre.
+///
+/// An inverse wavelength is not an angular wavenumber; convert explicitly
+/// with `AngularWavenumber::from_wavenumber`, which applies the 2π.
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{AngularWavenumber, Wavenumber};
+/// let sigma = Wavenumber::from_base(1.0e3_f64);
+/// let _: AngularWavenumber = sigma;
+/// ```
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{AngularWavenumber, Wavenumber};
+/// let k = AngularWavenumber::from_base(1.0e3_f64);
+/// let _: Wavenumber = k;
+/// ```
+pub type AngularWavenumber<T = f64> = Quantity<T, dimensions::AngularWavenumber>;
 /// Mass of a constituent per volume of a mixture.
 pub type MassConcentration<T = f64> = Quantity<T, dimensions::MassDensity>;
 /// Angular frequency of a periodic phenomenon.

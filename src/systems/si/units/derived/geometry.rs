@@ -11,6 +11,8 @@ use typenum::{P2, P3};
 use super::super::{Centimeter, Kilometer, Meter, Millimeter};
 
 linear_units! {
+    /// Radian per metre, the coherent unit of angular wavenumber.
+    RadianPerMeter, AngularWavenumber, "rad/m", 1.0;
     /// Square millimetre, the area of a millimetre raised to the second power.
     SquareMillimeter, Area, "mm²", <Power<Millimeter, P2> as Unit<dimensions::Area>>::SCALE;
     /// Square centimetre, the area of a centimetre raised to the second power.

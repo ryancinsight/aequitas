@@ -14,8 +14,8 @@ pub use electrical::{
 };
 pub use geometry::{
     CubicCentimeter, CubicDecimeter, CubicMeter, CubicMillimeter, Dioptre, PerCubicMeter, PerMeter,
-    SquareCentimeter, SquareDecameter, SquareDecimeter, SquareHectometer, SquareKilometer,
-    SquareMeter, SquareMeterPerKilogram, SquareMillimeter,
+    RadianPerMeter, SquareCentimeter, SquareDecameter, SquareDecimeter, SquareHectometer,
+    SquareKilometer, SquareMeter, SquareMeterPerKilogram, SquareMillimeter,
 };
 pub use kinematics::{
     CubicMeterPerMoleSecond, Hertz, KilogramPerMole, LiterPerMoleSecond, MeterPerSecond,

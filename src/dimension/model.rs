@@ -181,6 +181,41 @@ pub struct DecayConstantSemantics;
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct TurnoverRateSemantics;
 
+/// Semantic marker for a first-order rate constant `k` in `dA/dt = −k·A`.
+///
+/// Pharmacokinetic absorption and elimination constants and first-order
+/// chemical rate constants share the `1/s` SI exponents with frequency, but
+/// an e-folding rate is not a cycle rate, and it is not the nuclear decay
+/// constant either: the marker keeps a hertz value or a radionuclide's `λ`
+/// from being passed as one without an explicit bridge.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct FirstOrderRateConstantSemantics;
+
+/// Semantic marker for apparent power `S`, in volt amperes.
+///
+/// Active power `P` (W), reactive power `Q` (var) and apparent power `S`
+/// (V·A) share the `kg·m²·s⁻³` SI exponents (IEC 80000-6); the marker keeps
+/// a transformer or UPS rating from being read as either of the others.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct ApparentPowerSemantics;
+
+/// Semantic marker for an angular wavenumber `k = 2π/λ`, in radians per metre.
+///
+/// It shares the `m⁻¹` SI exponents with the wavenumber `σ = 1/λ`; the
+/// marker keeps the factor of 2π between them visible in the types, as the
+/// angular-velocity marker does between rad/s and Hz.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct AngularWavenumberSemantics;
+
+/// Semantic marker for an elastic modulus.
+///
+/// Young's, shear, bulk and P-wave moduli and the Lamé parameters share the
+/// pressure dimension, but a modulus is a material property, not a state
+/// of stress or a pressure: the marker keeps one from being assigned where
+/// the other is meant.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct ElasticModulusSemantics;
+
 /// Semantic marker for angular momentum.
 ///
 /// Angular momentum shares the `kg·m²/s` SI exponents with action (the
