@@ -8,9 +8,10 @@
 //! once. A prefix applied to a decade root, and a `Product` or `Quotient` of
 //! decade units, compose the same way, as `10^a · 10^b = 10^(a+b)` and
 //! `10^a / 10^b = 10^(a−b)`. A composed result that is itself a decade is
-//! recognised again, so nested compositions round once at any depth. Operands with `0 < |n| <= 30` are recognised,
-//! which spans every decimal prefix and decade root; the composed exponent
-//! must stay within `|a+b| <= 22`, where one rounding is provable.
+//! recognised again, so nested compositions round once at any depth.
+//! Operands with `|n| <= 30` are recognised (the coherent scale `1.0` counts
+//! as `10^0`), which spans every decimal prefix and decade root; the composed
+//! exponent must stay within `|a±b| <= 22`, where one rounding is provable.
 
 /// Largest `n` for which `10^n` is exactly representable in binary64.
 ///
