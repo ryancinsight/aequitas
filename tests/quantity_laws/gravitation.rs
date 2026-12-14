@@ -3,9 +3,10 @@
 
 use aequitas::systems::si::{
     quantities::{
-        Acceleration, Dimensionless, Length, Mass, StandardGravitationalParameter, Time, Velocity,
+        Acceleration, Dimensionless, Length, Mass, MassDensity, StandardGravitationalParameter,
+        Time, Velocity,
     },
-    units::{Kilogram, Meter, Second},
+    units::{Kilogram, KilogramPerCubicMeter, Meter, Second},
 };
 
 const G: f64 = 6.674_30e-11;
@@ -106,16 +107,25 @@ fn hill_sphere_of_earth_matches_closed_form() {
 }
 
 #[test]
-fn roche_limit_of_earth_moon_matches_closed_form() {
-    // d = R·(2M/m)^{1/3}: ≈ 9.5e6 m for the rigid-body Moon.
-    let earth_radius = Length::from_unit::<Meter>(6_371_000.0_f64);
-    let earth = Mass::from_unit::<Kilogram>(5.972_37e24_f64);
-    let moon = Mass::from_unit::<Kilogram>(7.347_673e22_f64);
+fn roche_limit_of_earth_moon_matches_the_satellite_radius_form() {
+    // d = R_E·(2ρ_E/ρ_m)^{1/3}. The oracle is the independent mass form
+    // R_m·(2M/m)^{1/3} ≈ 9.48e6 m for the rigid-body Moon (#214).
+    let (earth_radius, earth_mass) = (6_371_000.0_f64, 5.972_37e24_f64);
+    let (moon_radius, moon_mass) = (1_737_400.0_f64, 7.347_673e22_f64);
+    let density = |mass: f64, radius: f64| {
+        MassDensity::from_unit::<KilogramPerCubicMeter>(
+            mass / (4.0 / 3.0 * core::f64::consts::PI * radius.powi(3)),
+        )
+    };
 
-    let limit: Length = earth_radius.roche_limit(earth, moon);
+    let limit: Length = Length::from_unit::<Meter>(earth_radius).roche_limit(
+        density(earth_mass, earth_radius),
+        density(moon_mass, moon_radius),
+    );
 
-    let want = 6_371_000.0 * (2.0 * 5.972_37e24 / 7.347_673e22_f64).powf(1.0 / 3.0);
-    assert!((limit.into_base() - want).abs() <= 1.0);
+    let want = moon_radius * (2.0 * earth_mass / moon_mass).cbrt();
+    assert!((want - 9_482_192.7).abs() < 0.1);
+    assert!((limit.into_base() - want).abs() <= 1e-9 * want);
 }
 
 #[test]
