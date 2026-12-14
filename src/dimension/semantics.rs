@@ -171,7 +171,7 @@ macro_rules! tagged_semantics {
 tagged_semantics! {
     BaseSemantics => Base, additive;
     AbsoluteTemperatureSemantics => AbsoluteTemperature;
-    TemperatureDifferenceSemantics => TemperatureDifference;
+    TemperatureDifferenceSemantics => TemperatureDifference, additive;
     SurfaceTensionSemantics => SurfaceTension, additive;
     SpringStiffnessSemantics => SpringStiffness, additive;
     MechanicalImpedanceSemantics => MechanicalImpedance, additive;

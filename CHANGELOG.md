@@ -10,7 +10,8 @@ agrees with Rust.
 - [minor] Additivity is declared at the semantic tag. Every tagged quantity
   except absolute temperature now adds and subtracts with its own tag
   (`Angle + Angle`, `Stress + Stress`, `Information + Information`, …);
-  absolute temperature keeps its affine rules (#213).
+  absolute temperature keeps its affine rules. Temperature difference now
+  uses the same additive kernel instead of its own duplicate impls (#213).
 - [minor, breaking] `Activity::decayed` takes a `DecayConstant` and an
   `elapsed` time and delegates to `DecayConstant::remaining_fraction`, so a
   frequency or perfusion rate can no longer stand in for `λ` (#255).
@@ -29,7 +30,8 @@ agrees with Rust.
 
 ### Deprecated
 - `Intensity::inverse_square(distance)`: it assumes the reading was taken at
-  1 m. It now delegates to `inverse_square_from` with a 1 m reference (#255).
+  1 m. It now delegates to `inverse_square_from` with a 1 m reference, which
+  can differ from the old `I·r⁻²` in the last bit (#255).
 
 ## 0.9.2
 

@@ -43,7 +43,9 @@ impl<T: FloatElement> Intensity<T> {
     /// Inverse-square falloff with a hidden 1 m reference distance.
     ///
     /// Multiplies W/m² by m⁻² and relabels the W/m⁴ result as an intensity,
-    /// so it is correct only when `self` was measured at exactly 1 m.
+    /// so it is correct only when `self` was measured at exactly 1 m. It now
+    /// computes `inverse_square_from(1 m, distance)`, which can differ from
+    /// the old `I·r⁻²` in the last bit.
     #[deprecated(
         since = "0.10.0",
         note = "hides a 1 m reference distance; use `inverse_square_from(reference, distance)`, \
@@ -114,11 +116,14 @@ impl<T: FloatElement> SpecificAbsorptionRate<T> {
 impl<T: FloatElement> Power<T> {
     /// Irradiance `E = P / (4π r²)` of an isotropic point source of total
     /// power `self` at `distance`.
+    ///
+    /// An isotropic source radiates `P / 4π` per steradian, so this is
+    /// [`RadiantIntensity::irradiance_at`] of that radiant intensity.
     #[inline]
     #[must_use]
     pub fn isotropic_irradiance(self, distance: Length<T>) -> Intensity<T> {
-        let r = distance.into_base();
-        Intensity::from_base(self.into_base() / (T::from_f64(4.0 * core::f64::consts::PI) * r * r))
+        RadiantIntensity::from_base(self.into_base() / T::from_f64(4.0 * core::f64::consts::PI))
+            .irradiance_at(distance)
     }
 }
 
@@ -126,10 +131,12 @@ impl<T: FloatElement> RadiantIntensity<T> {
     /// Normal irradiance `E = I_e / r²` at `distance` from a point source of
     /// radiant intensity `self` (W/sr): a patch `dA` at `r` subtends
     /// `dA/r²` steradians.
+    ///
+    /// The quotient closes through `Div`, so the compiler checks that W/sr
+    /// over m² is W/m²; only the steradian tag is dropped.
     #[inline]
     #[must_use]
     pub fn irradiance_at(self, distance: Length<T>) -> Intensity<T> {
-        let r = distance.into_base();
-        Intensity::from_base(self.into_base() / (r * r))
+        self / (distance * distance)
     }
 }

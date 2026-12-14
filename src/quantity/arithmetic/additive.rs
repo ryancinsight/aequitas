@@ -3,9 +3,9 @@
 //! `AdditiveDimension` admits linear quantities to addition and subtraction.
 //! Every dimension whose semantic marker is declared additive has this
 //! contract (base dimensions, angle, stress, torque, dose, ...; ADR 0005), and
-//! the sum keeps the operands' marker. The pair of dimensions that
-//! addition relates across -- absolute temperature and a temperature
-//! difference -- is the exception the kernel cannot express, and lives in
+//! the sum keeps the operands' marker, temperature differences included.
+//! Absolute temperature is the one marker left out: it is a point on an
+//! affine scale, and its relations to a temperature difference live in
 //! `affine`.
 
 use core::ops::{Add, AddAssign, Sub, SubAssign};
