@@ -2,7 +2,9 @@ use core::{fmt, marker::PhantomData};
 
 use crate::dimension::DivideDimension;
 
-use super::{Unit, UnitDimension, expression::checked_scale, private::Sealed};
+use super::{
+    Unit, UnitDimension, decimal::quotient_scale, expression::checked_scale, private::Sealed,
+};
 
 /// Quotient of two linear units, with divided scales and subtracted dimensions.
 ///
@@ -40,7 +42,7 @@ where
     R: UnitDimension + Unit<R::Dimension>,
     L::Dimension: DivideDimension<R::Dimension>,
 {
-    const SCALE: f64 = checked_scale(L::SCALE / R::SCALE);
+    const SCALE: f64 = checked_scale(quotient_scale(L::SCALE, R::SCALE));
 
     fn fmt_symbol(formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str("(")?;

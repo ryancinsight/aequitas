@@ -2,7 +2,9 @@ use core::{fmt, marker::PhantomData};
 
 use crate::dimension::MultiplyDimension;
 
-use super::{Unit, UnitDimension, expression::checked_scale, private::Sealed};
+use super::{
+    Unit, UnitDimension, decimal::product_scale, expression::checked_scale, private::Sealed,
+};
 
 /// Product of two linear units, with multiplied scales and added dimensions.
 #[derive(Clone, Copy, Debug, Default)]
@@ -25,7 +27,7 @@ where
     R: UnitDimension + Unit<R::Dimension>,
     L::Dimension: MultiplyDimension<R::Dimension>,
 {
-    const SCALE: f64 = checked_scale(L::SCALE * R::SCALE);
+    const SCALE: f64 = checked_scale(product_scale(L::SCALE, R::SCALE));
 
     fn fmt_symbol(formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str("(")?;
