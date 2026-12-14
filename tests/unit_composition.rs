@@ -137,20 +137,40 @@ fn composed_unit_converts_complex_values_componentwise() {
     );
 }
 
+/// `cm^20` scales by `1e-40`, which is subnormal in `f32`: the stored base
+/// value keeps 17 significant bits, so it cannot carry `1.0` back exactly.
+/// Eunomia rounds each direction once against the exact `f64` coefficient,
+/// so the stored value is the nearest `f32` to `1e-40` and the recovered
+/// value is within one subnormal spacing (relative to the stored value) of
+/// `1.0`. Zero still round-trips exactly.
 #[test]
-fn small_power_scale_round_trips_native_single_precision() {
+fn small_power_scale_converts_native_single_precision_once() {
     type Tiny = UnitPower<Centimeter, P20>;
 
-    for value in [1.0_f32, 0.0_f32] {
-        let recovered = Quantity::from_unit::<Tiny>(value).in_unit::<Tiny>();
-        assert_eq!(recovered.to_bits(), value.to_bits());
-    }
+    let exact_scale = Quantity::from_unit::<Tiny>(1.0_f64).into_base();
+    #[allow(clippy::cast_possible_truncation)]
+    let nearest_scale = exact_scale as f32;
+    let spacing_bound = f32::from_bits(1) / nearest_scale;
 
-    for value in [Complex32::new(1.0, 0.0), Complex32::new(0.0, 0.0)] {
-        let recovered = Quantity::from_unit::<Tiny>(value).in_unit::<Tiny>();
-        assert_eq!(recovered.re.to_bits(), value.re.to_bits());
-        assert_eq!(recovered.im.to_bits(), value.im.to_bits());
-    }
+    let stored = Quantity::from_unit::<Tiny>(1.0_f32);
+    assert_eq!(stored.as_base().to_bits(), nearest_scale.to_bits());
+    assert!(nearest_scale.is_subnormal());
+    let recovered = stored.in_unit::<Tiny>();
+    assert!(recovered.is_finite());
+    assert!((recovered - 1.0).abs() <= spacing_bound);
+
+    let zero = Quantity::from_unit::<Tiny>(0.0_f32).in_unit::<Tiny>();
+    assert_eq!(zero.to_bits(), 0.0_f32.to_bits());
+
+    let stored = Quantity::from_unit::<Tiny>(Complex32::new(1.0, 0.0));
+    assert_eq!(stored.as_base().re.to_bits(), nearest_scale.to_bits());
+    let recovered = stored.in_unit::<Tiny>();
+    assert!((recovered.re - 1.0).abs() <= spacing_bound);
+    assert_eq!(recovered.im.to_bits(), 0.0_f32.to_bits());
+
+    let zero = Quantity::from_unit::<Tiny>(Complex32::new(0.0, 0.0)).in_unit::<Tiny>();
+    assert_eq!(zero.re.to_bits(), 0.0_f32.to_bits());
+    assert_eq!(zero.im.to_bits(), 0.0_f32.to_bits());
 }
 
 #[test]
