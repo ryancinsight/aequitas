@@ -53,7 +53,7 @@ impl<T: FloatElement> DecayConstant<T> {
     /// `N₂ = N₀·λ₁/(λ₂−λ₁)·(e^(−λ₁t) − e^(−λ₂t))` where `self` is the
     /// parent constant and `daughter` the daughter's.
     ///
-    /// Evaluated as `N₀·λ₁t·e^(−λ_min·t)·(−expm1(−x)/x)` with
+    /// Evaluated as `N₀·e^(−λ_min·t)·λ₁t·(−expm1(−x)/x)` with
     /// `x = |λ₂−λ₁|·t`, which is the same value without the cancellation of
     /// the difference of exponentials for near-equal constants (#260). The
     /// factor tends to one as `x → 0`, so equal constants return the limit
@@ -75,18 +75,14 @@ impl<T: FloatElement> DecayConstant<T> {
         } else {
             parent_rate
         };
-        let separation = (daughter_rate - parent_rate).abs() * time;
-        let relative_growth = if separation == T::ZERO {
-            T::ONE
+        let gap = (daughter_rate - parent_rate).abs();
+        // λ₁·(1 − e^(−|Δ|t))/|Δ|, which is λ₁t at Δ = 0. Kept finite so the
+        // decaying exponential, applied last, takes t → ∞ to 0 rather than ∞·0.
+        let growth = if gap == T::ZERO {
+            parent_rate * time
         } else {
-            (T::ZERO - (T::ZERO - separation).exp_m1()) / separation
+            parent_rate * (T::ZERO - (T::ZERO - gap * time).exp_m1()) / gap
         };
-        Dimensionless::from_base(
-            initial.into_base()
-                * parent_rate
-                * time
-                * (T::ZERO - slower * time).exp()
-                * relative_growth,
-        )
+        Dimensionless::from_base(initial.into_base() * (T::ZERO - slower * time).exp() * growth)
     }
 }

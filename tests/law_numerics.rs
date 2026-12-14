@@ -84,6 +84,23 @@ fn bateman_daughter_takes_the_equal_constant_limit_and_wide_separations() {
         .daughter_number(one, DecayConstant::from_base(10.0), elapsed)
         .into_base();
     assert!(relative_error(wide, 4.597_461_241_770_618e-5) < 1e-14);
+    // Infinite time and a huge N₀·λt both decay to no daughter, not ∞·0.
+    let forever = rate
+        .daughter_number(
+            one,
+            DecayConstant::from_base(2.0),
+            Time::from_base(f64::INFINITY),
+        )
+        .into_base();
+    assert_eq!(forever.to_bits(), 0.0_f64.to_bits());
+    let huge = DecayConstant::from_base(1.0_f32)
+        .daughter_number(
+            Dimensionless::from_base(6.0e23_f32),
+            DecayConstant::from_base(2.0),
+            Time::from_base(1.0e15),
+        )
+        .into_base();
+    assert_eq!(huge.to_bits(), 0.0_f32.to_bits());
     // No time elapsed: no daughter.
     let none = rate
         .daughter_number(one, DecayConstant::from_base(2.0), Time::from_base(0.0))
