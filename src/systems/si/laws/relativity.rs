@@ -15,15 +15,16 @@ impl<T: FloatElement> Velocity<T> {
     /// Uses the exact vacuum speed. The receiver is the relative speed;
     /// superluminal arguments have no real factor.
     ///
-    /// # Panics
+    /// # Domain
     ///
-    /// Panics when `|v| ≥ c`: at `c` the factor diverges and beyond it no
-    /// real factor exists.
+    /// Returns `+∞` at `|v| = c`, where the factor diverges, and NaN for
+    /// `|v| > c`, where no real factor exists. Both propagate through
+    /// time dilation, length contraction and the relativistic momentum.
     #[inline]
     #[must_use]
     pub fn lorentz_factor(self) -> Dimensionless<T> {
         let beta = self.into_base() / SPEED_OF_LIGHT.cast::<T>().into_base();
-        Dimensionless::from_base(T::ONE / (T::ONE - beta * beta).powf(T::from_f64(0.5)))
+        Dimensionless::from_base(T::ONE / (T::ONE - beta * beta).sqrt())
     }
 
     /// Einstein velocity addition `(u + v)/(1 + uv/c²)`.
@@ -99,18 +100,15 @@ impl<T: FloatElement> Energy<T> {
     /// Recovers the rest mass from a particle's total energy and momentum
     /// magnitude. Requires `E ≥ pc`; a tachyonic pair has no real mass.
     ///
-    /// # Panics
+    /// # Domain
     ///
-    /// Panics when `(pc)² > E²`: no real invariant mass exists.
+    /// Returns NaN when `(pc)² > E²`: no real invariant mass exists.
     #[inline]
     #[must_use]
     pub fn invariant_mass(self, momentum: Momentum<T>) -> Mass<T> {
         let light = SPEED_OF_LIGHT.cast::<T>().into_base();
         let energy = self.into_base();
         let momentum_term = momentum.into_base() * light;
-        Mass::from_base(
-            (energy * energy - momentum_term * momentum_term).powf(T::from_f64(0.5))
-                / (light * light),
-        )
+        Mass::from_base((energy * energy - momentum_term * momentum_term).sqrt() / (light * light))
     }
 }

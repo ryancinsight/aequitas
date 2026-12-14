@@ -14,6 +14,32 @@ use super::super::constants::{
 };
 use super::super::quantities::{Angle, Dimensionless, Energy, Frequency, Length, Mass, Momentum};
 
+/// Bohr radius `a₀ = 4πε₀ħ²/(m_e·e²)` composed once in binary64.
+///
+/// The factors span 1e-68 (ħ²) to 1e-11, so a left-to-right product in a
+/// narrow scalar underflows (`m_e·e` is 0 in f32) even though `a₀` itself is
+/// a normal f32. Rounding the composite once and casting keeps every
+/// instantiation within a few ulp of the binary64 value (#216).
+const BOHR_RADIUS: f64 = 4.0
+    * core::f64::consts::PI
+    * *VACUUM_PERMITTIVITY.as_base()
+    * *REDUCED_PLANCK_CONSTANT.as_base()
+    * *REDUCED_PLANCK_CONSTANT.as_base()
+    / (*ELECTRON_MASS.as_base() * *ELEMENTARY_CHARGE.as_base() * *ELEMENTARY_CHARGE.as_base());
+
+/// Hydrogen ground-state binding energy `m_e·e⁴/(8·ε₀²·h²)` in binary64,
+/// composed once for the same underflow reason as [`BOHR_RADIUS`].
+const HYDROGEN_GROUND_ENERGY: f64 = *ELECTRON_MASS.as_base()
+    * *ELEMENTARY_CHARGE.as_base()
+    * *ELEMENTARY_CHARGE.as_base()
+    * *ELEMENTARY_CHARGE.as_base()
+    * *ELEMENTARY_CHARGE.as_base()
+    / (8.0
+        * *VACUUM_PERMITTIVITY.as_base()
+        * *VACUUM_PERMITTIVITY.as_base()
+        * *PLANCK_CONSTANT.as_base()
+        * *PLANCK_CONSTANT.as_base());
+
 impl<T: FloatElement> Momentum<T> {
     /// de Broglie wavelength `λ = h/p`.
     #[inline]
@@ -84,39 +110,23 @@ impl<T: FloatElement> Dimensionless<T> {
 
     /// Hydrogen energy level `E_n = −13.6 eV/n²`, composed from constants.
     ///
-    /// `E_n = −m_e·e⁴/(8·ε₀²·h²·n²)`: the exact-constant form, not the
-    /// rounded electron-volt figure. An associated function of the
+    /// `E_n = −m_e·e⁴/(8·ε₀²·h²·n²)`: composed from the SI constants
+    /// (ε₀ and `m_e` are CODATA 2022 values), not the rounded electron-volt
+    /// figure. An associated function of the
     /// principal quantum number.
     #[inline]
     #[must_use]
     pub fn hydrogen_energy_level(principal: Self) -> Energy<T> {
         let n = principal.into_base();
-        let charge = ELEMENTARY_CHARGE.cast::<T>().into_base();
-        let planck = PLANCK_CONSTANT.cast::<T>().into_base();
-        let vacuum = VACUUM_PERMITTIVITY.cast::<T>().into_base();
-        Energy::from_base(
-            T::ZERO
-                - ELECTRON_MASS.cast::<T>().into_base() * charge * charge * charge * charge
-                    / (T::from_f64(8.0) * vacuum * vacuum * planck * planck * n * n),
-        )
+        Energy::from_base(T::ZERO - T::from_f64(HYDROGEN_GROUND_ENERGY) / (n * n))
     }
 
     /// Bohr radius scaled by `square`: `a₀ · square`.
     ///
-    /// Private helper sharing the exact-constant composition between
+    /// Private helper sharing the binary64 composite between
     /// [`Self::bohr_radius`] and [`Self::bohr_orbit_radius`].
     fn bohr_orbit_radius_float(square: T) -> Length<T> {
-        let hbar = REDUCED_PLANCK_CONSTANT.cast::<T>().into_base();
-        let charge = ELEMENTARY_CHARGE.cast::<T>().into_base();
-        Length::from_base(
-            T::from_f64(4.0)
-                * T::from_f64(core::f64::consts::PI)
-                * VACUUM_PERMITTIVITY.cast::<T>().into_base()
-                * hbar
-                * hbar
-                / (ELECTRON_MASS.cast::<T>().into_base() * charge * charge)
-                * square,
-        )
+        Length::from_base(T::from_f64(BOHR_RADIUS) * square)
     }
 }
 

@@ -51,9 +51,14 @@ impl<T: FloatElement> DecayConstant<T> {
     ///
     /// Starting from `initial` parent nuclei and no daughter at `t = 0`,
     /// `N₂ = N₀·λ₁/(λ₂−λ₁)·(e^(−λ₁t) − e^(−λ₂t))` where `self` is the
-    /// parent constant and `daughter` the daughter's. Requires distinct
-    /// constants; equal constants make the denominator vanish (the
-    /// equal-constant limit is `N₀·λt·e^(−λt)` and is not taken here).
+    /// parent constant and `daughter` the daughter's.
+    ///
+    /// Evaluated as `N₀·e^(−λ_min·t)·λ₁t·(−expm1(−x)/x)` with
+    /// `x = |λ₂−λ₁|·t`, which is the same value without the cancellation of
+    /// the difference of exponentials for near-equal constants (#260). The
+    /// factor tends to one as `x → 0`, so equal constants return the limit
+    /// `N₀·λt·e^(−λt)` rather than `0/0`, and anchoring the exponential on
+    /// the smaller constant keeps it from overflowing.
     #[inline]
     #[must_use]
     pub fn daughter_number(
@@ -65,9 +70,19 @@ impl<T: FloatElement> DecayConstant<T> {
         let parent_rate = self.into_base();
         let daughter_rate = daughter.into_base();
         let time = elapsed.into_base();
-        Dimensionless::from_base(
-            initial.into_base() * parent_rate / (daughter_rate - parent_rate)
-                * ((T::ZERO - parent_rate * time).exp() - (T::ZERO - daughter_rate * time).exp()),
-        )
+        let slower = if daughter_rate < parent_rate {
+            daughter_rate
+        } else {
+            parent_rate
+        };
+        let gap = (daughter_rate - parent_rate).abs();
+        // λ₁·(1 − e^(−|Δ|t))/|Δ|, which is λ₁t at Δ = 0. Kept finite so the
+        // decaying exponential, applied last, takes t → ∞ to 0 rather than ∞·0.
+        let growth = if gap == T::ZERO {
+            parent_rate * time
+        } else {
+            parent_rate * (T::ZERO - (T::ZERO - gap * time).exp_m1()) / gap
+        };
+        Dimensionless::from_base(initial.into_base() * (T::ZERO - slower * time).exp() * growth)
     }
 }

@@ -1,5 +1,10 @@
 # Aequitas backlog
 
+## Core 0.9.2 · law numerics
+
+- [x] [patch] IEEE sqrt, Bateman `expm1`, binary32 atomic constants, exact c₀,
+  documented NaN domains (#218, #260, #216, #222, #215).
+
 ## Core 0.9.1 · reaction-order coefficients
 
 - [x] [patch] Second- and third-order mass-action coefficients and units (#208).

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.9.2
+
+### Fixed
+- [patch] `Quantity::sqrt` and the law square roots use the native IEEE 754
+  `sqrt`: `sqrt(−∞)` is NaN and `sqrt(−0)` is −0, no libm `pow` call (#218).
+- [patch] `DecayConstant::daughter_number` uses an `expm1` form anchored on
+  the slower constant: accurate for near-equal constants, returns the
+  equal-constant limit `N₀·λt·e^(−λt)` instead of NaN, and cannot overflow
+  (#260).
+- [patch] The Bohr radius, hydrogen levels and plasma frequency compose
+  their constants once in binary64, so f32 no longer underflows to NaN or
+  loses ~260 ulp (#216).
+- [patch] `medium_wave_speed` and `dielectric_wave_speed` scale the exact
+  defining `SPEED_OF_LIGHT`; ε₀ and mₑ are described as CODATA 2022 values
+  (#222).
+- [patch] `asin_value`, `snell_transmit`, `critical_angle`, `lorentz_factor`
+  and `invariant_mass` document the NaN/∞ they return out of domain instead
+  of a panic they never raised (#215).
+
 ## 0.9.1
 
 ### Added
