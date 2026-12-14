@@ -51,9 +51,14 @@ impl<T: FloatElement> DecayConstant<T> {
     ///
     /// Starting from `initial` parent nuclei and no daughter at `t = 0`,
     /// `N₂ = N₀·λ₁/(λ₂−λ₁)·(e^(−λ₁t) − e^(−λ₂t))` where `self` is the
-    /// parent constant and `daughter` the daughter's. Requires distinct
-    /// constants; equal constants make the denominator vanish (the
-    /// equal-constant limit is `N₀·λt·e^(−λt)` and is not taken here).
+    /// parent constant and `daughter` the daughter's.
+    ///
+    /// Evaluated as `N₀·λ₁t·e^(−λ_min·t)·(−expm1(−x)/x)` with
+    /// `x = |λ₂−λ₁|·t`, which is the same value without the cancellation of
+    /// the difference of exponentials for near-equal constants (#260). The
+    /// factor tends to one as `x → 0`, so equal constants return the limit
+    /// `N₀·λt·e^(−λt)` rather than `0/0`, and anchoring the exponential on
+    /// the smaller constant keeps it from overflowing.
     #[inline]
     #[must_use]
     pub fn daughter_number(
@@ -65,9 +70,23 @@ impl<T: FloatElement> DecayConstant<T> {
         let parent_rate = self.into_base();
         let daughter_rate = daughter.into_base();
         let time = elapsed.into_base();
+        let slower = if daughter_rate < parent_rate {
+            daughter_rate
+        } else {
+            parent_rate
+        };
+        let separation = (daughter_rate - parent_rate).abs() * time;
+        let relative_growth = if separation == T::ZERO {
+            T::ONE
+        } else {
+            (T::ZERO - (T::ZERO - separation).exp_m1()) / separation
+        };
         Dimensionless::from_base(
-            initial.into_base() * parent_rate / (daughter_rate - parent_rate)
-                * ((T::ZERO - parent_rate * time).exp() - (T::ZERO - daughter_rate * time).exp()),
+            initial.into_base()
+                * parent_rate
+                * time
+                * (T::ZERO - slower * time).exp()
+                * relative_growth,
         )
     }
 }

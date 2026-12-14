@@ -1,8 +1,8 @@
 //! Rational-power operations on quantities.
 //!
 //! [`Quantity::sqrt`] and [`Quantity::cbrt`] apply the scalar square/cube root
-//! through the [`FloatElement`] scalar surface (native `cbrt`; `sqrt` via
-//! `powf(1/2)`) while carrying the correct half/third dimension at the type
+//! through the [`FloatElement`] scalar surface (native IEEE 754 `sqrt` and
+//! `cbrt`) while carrying the correct half/third dimension at the type
 //! level. This is the capability `uom` cannot
 //! express generically (its dimensions are integer-exponent only and its
 //! `sqrt` is hardcoded per quantity).
@@ -69,7 +69,7 @@ where
     #[inline]
     #[must_use]
     pub fn sqrt(self) -> Quantity<T, <D as SqrtDimension>::Output> {
-        Quantity::from_base(self.value.powf(T::from_f64(0.5)))
+        Quantity::from_base(self.value.sqrt())
     }
 }
 

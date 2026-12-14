@@ -29,7 +29,7 @@ impl<T: FloatElement> Mass<T> {
                 * BOLTZMANN_CONSTANT.cast::<T>().into_base()
                 * temperature.into_base()
                 / self.into_base())
-            .powf(T::from_f64(0.5)),
+            .sqrt(),
         )
     }
 
@@ -42,7 +42,7 @@ impl<T: FloatElement> Mass<T> {
                 * BOLTZMANN_CONSTANT.cast::<T>().into_base()
                 * temperature.into_base()
                 / (T::from_f64(core::f64::consts::PI) * self.into_base()))
-            .powf(T::from_f64(0.5)),
+            .sqrt(),
         )
     }
 
@@ -55,7 +55,7 @@ impl<T: FloatElement> Mass<T> {
                 * BOLTZMANN_CONSTANT.cast::<T>().into_base()
                 * temperature.into_base()
                 / self.into_base())
-            .powf(T::from_f64(0.5)),
+            .sqrt(),
         )
     }
 
