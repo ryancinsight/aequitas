@@ -7,37 +7,54 @@
 use eunomia::FloatElement;
 
 use super::super::quantities::{
-    AbsorbedDose, Activity, Dimensionless, DoseEquivalent, Intensity, Length, MassDensity,
-    ReciprocalLength, SpecificAbsorptionRate, Time, VolumetricPowerDensity,
+    AbsorbedDose, Activity, DecayConstant, Dimensionless, DoseEquivalent, Intensity, Length,
+    MassDensity, Power, RadiantIntensity, ReciprocalLength, SpecificAbsorptionRate, Time,
+    VolumetricPowerDensity,
 };
 
 impl<T: FloatElement> Activity<T> {
     /// Radioactive decay `A(t) = A₀ · e^(−λt)`.
+    ///
+    /// Takes a [`DecayConstant`], not an untagged `ReciprocalTime`, so a
+    /// frequency or a perfusion rate cannot stand in for `λ`. The surviving
+    /// fraction comes from [`DecayConstant::remaining_fraction`], the one
+    /// source of `e^(−λt)`; build `λ` from a half-life with
+    /// [`DecayConstant::from_half_life`].
     #[inline]
     #[must_use]
-    pub fn decayed(
-        self,
-        decay_constant: super::super::quantities::ReciprocalTime<T>,
-        time: Time<T>,
-    ) -> Self {
-        let exponent = decay_constant.into_base() * time.into_base();
-        Self::from_base(self.into_base() * (T::ZERO - exponent).exp())
+    pub fn decayed(self, decay: DecayConstant<T>, elapsed: Time<T>) -> Self {
+        Self::from_base(self.into_base() * decay.remaining_fraction(elapsed).into_base())
     }
 }
 
 impl<T: FloatElement> Intensity<T> {
-    /// Inverse-square falloff `I(r) = I₀ / r²`.
+    /// Inverse-square falloff `I(r) = I₀ · (r₀/r)²` from a reading `I₀`
+    /// taken at `reference`.
     ///
-    /// Takes the distance from a point source; the `1/r²` runs through the
-    /// type-level reciprocal-square power.
+    /// The distances enter as a dimensionless ratio, so the result does not
+    /// depend on the unit either distance was given in.
     #[inline]
     #[must_use]
-    pub fn inverse_square(self, distance: Length<T>) -> Self
-    where
-        super::super::dimensions::Length: crate::dimension::PowDimension<typenum::N2>,
-    {
-        let inv_sq = distance.powi::<typenum::N2>();
-        Self::from_base(self.into_base() * inv_sq.into_base())
+    pub fn inverse_square_from(self, reference: Length<T>, distance: Length<T>) -> Self {
+        let ratio = reference.into_base() / distance.into_base();
+        Self::from_base(self.into_base() * ratio * ratio)
+    }
+
+    /// Inverse-square falloff with a hidden 1 m reference distance.
+    ///
+    /// Multiplies W/m² by m⁻² and relabels the W/m⁴ result as an intensity,
+    /// so it is correct only when `self` was measured at exactly 1 m. It now
+    /// computes `inverse_square_from(1 m, distance)`, which can differ from
+    /// the old `I·r⁻²` in the last bit.
+    #[deprecated(
+        since = "0.10.0",
+        note = "hides a 1 m reference distance; use `inverse_square_from(reference, distance)`, \
+                `Power::isotropic_irradiance` or `RadiantIntensity::irradiance_at`"
+    )]
+    #[inline]
+    #[must_use]
+    pub fn inverse_square(self, distance: Length<T>) -> Self {
+        self.inverse_square_from(Length::from_base(T::from_f64(1.0)), distance)
     }
 
     /// Beer–Lambert transmission `I(x) = I₀ · e^(−μx)`.
@@ -93,5 +110,33 @@ impl<T: FloatElement> SpecificAbsorptionRate<T> {
     #[must_use]
     pub fn absorbed_dose(self, duration: Time<T>) -> AbsorbedDose<T> {
         self * duration
+    }
+}
+
+impl<T: FloatElement> Power<T> {
+    /// Irradiance `E = P / (4π r²)` of an isotropic point source of total
+    /// power `self` at `distance`.
+    ///
+    /// An isotropic source radiates `P / 4π` per steradian, so this is
+    /// [`RadiantIntensity::irradiance_at`] of that radiant intensity.
+    #[inline]
+    #[must_use]
+    pub fn isotropic_irradiance(self, distance: Length<T>) -> Intensity<T> {
+        RadiantIntensity::from_base(self.into_base() / T::from_f64(4.0 * core::f64::consts::PI))
+            .irradiance_at(distance)
+    }
+}
+
+impl<T: FloatElement> RadiantIntensity<T> {
+    /// Normal irradiance `E = I_e / r²` at `distance` from a point source of
+    /// radiant intensity `self` (W/sr): a patch `dA` at `r` subtends
+    /// `dA/r²` steradians.
+    ///
+    /// The quotient closes through `Div`, so the compiler checks that W/sr
+    /// over m² is W/m²; only the steradian tag is dropped.
+    #[inline]
+    #[must_use]
+    pub fn irradiance_at(self, distance: Length<T>) -> Intensity<T> {
+        self / (distance * distance)
     }
 }

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.10.0
+
+Breaking (pre-1.0 minor). Python 0.5.0 and runtime 0.3.0 package versions are
+unchanged; the Python binding already adds same-tag quantities, so it now
+agrees with Rust.
+
+### Changed
+- [minor] Additivity is declared at the semantic tag. Every tagged quantity
+  except absolute temperature now adds and subtracts with its own tag
+  (`Angle + Angle`, `Stress + Stress`, `Information + Information`, …);
+  absolute temperature keeps its affine rules. Temperature difference now
+  uses the same additive kernel instead of its own duplicate impls (#213).
+- [minor, breaking] `Activity::decayed` takes a `DecayConstant` and an
+  `elapsed` time and delegates to `DecayConstant::remaining_fraction`, so a
+  frequency or perfusion rate can no longer stand in for `λ` (#255).
+  Migrate: `ReciprocalTime` → `DecayConstant::from_base(λ)` or
+  `DecayConstant::from_half_life(t½)`.
+- [minor, breaking] `Length::roche_limit` takes the primary's and the
+  satellite's `MassDensity`: `d = R_M·(2ρ_M/ρ_m)^{1/3}`. The old mass form
+  paired the primary radius with a mass ratio and gave 3.48e7 m for
+  Earth–Moon instead of 9.48e6 m (#214).
+
+### Added
+- [minor] `Intensity::inverse_square_from(reference, distance)`,
+  `Power::isotropic_irradiance(distance)` and
+  `RadiantIntensity::irradiance_at(distance)`, inverse-square laws whose
+  dimensions close without a hidden reference distance (#255).
+
+### Deprecated
+- `Intensity::inverse_square(distance)`: it assumes the reading was taken at
+  1 m. It now delegates to `inverse_square_from` with a 1 m reference, which
+  can differ from the old `I·r⁻²` in the last bit (#255).
+
 ## 0.9.3
 
 ### Fixed

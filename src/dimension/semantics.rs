@@ -146,49 +146,61 @@ pub trait TaggedSemantics {
     const TAG: SemanticTag;
 }
 
+/// Semantic markers whose like quantities add and subtract linearly.
+///
+/// Every marker states its additivity where it is tagged below, so a new
+/// marker cannot be added without deciding it. Absolute temperature is a
+/// point on an affine scale and a temperature difference is its interval;
+/// their mixed addition rules live in the affine arithmetic, not here.
+pub(crate) trait AdditiveSemantics {}
+
 macro_rules! tagged_semantics {
-    ($($marker:ty => $tag:ident),+ $(,)?) => {
+    ($($marker:ty => $tag:ident $(, $additive:ident)?);+ $(;)?) => {
         $(
             impl TaggedSemantics for $marker {
                 const TAG: SemanticTag = SemanticTag::$tag;
             }
+            $(tagged_semantics!(@$additive $marker);)?
         )+
+    };
+    (@additive $marker:ty) => {
+        impl AdditiveSemantics for $marker {}
     };
 }
 
 tagged_semantics! {
-    BaseSemantics => Base,
-    AbsoluteTemperatureSemantics => AbsoluteTemperature,
-    TemperatureDifferenceSemantics => TemperatureDifference,
-    SurfaceTensionSemantics => SurfaceTension,
-    SpringStiffnessSemantics => SpringStiffness,
-    MechanicalImpedanceSemantics => MechanicalImpedance,
-    FlexuralRigiditySemantics => FlexuralRigidity,
-    AngleSemantics => Angle,
-    ReciprocalVolumeSemantics => ReciprocalVolume,
-    StressSemantics => Stress,
-    MolarConcentrationSemantics => MolarConcentration,
-    ActivitySemantics => Activity,
-    ActivityConcentrationSemantics => ActivityConcentration,
-    DoseEquivalentSemantics => DoseEquivalent,
-    DoseEquivalentRateSemantics => DoseEquivalentRate,
-    RadiationExposureSemantics => RadiationExposure,
-    AngularAccelerationSemantics => AngularAcceleration,
-    AngularVelocitySemantics => AngularVelocity,
-    InformationSemantics => Information,
-    LuminanceSemantics => Luminance,
-    LuminousFluxSemantics => LuminousFlux,
-    MassDiffusivitySemantics => MassDiffusivity,
-    OpticalPowerSemantics => OpticalPower,
-    AngularMomentumSemantics => AngularMomentum,
-    MassFlowRateSemantics => MassFlowRate,
-    DecayConstantSemantics => DecayConstant,
-    TurnoverRateSemantics => TurnoverRate,
-    RadianceSemantics => Radiance,
-    RadiantIntensitySemantics => RadiantIntensity,
-    ReactivePowerSemantics => ReactivePower,
-    SolidAngleSemantics => SolidAngle,
-    TorqueSemantics => Torque,
+    BaseSemantics => Base, additive;
+    AbsoluteTemperatureSemantics => AbsoluteTemperature;
+    TemperatureDifferenceSemantics => TemperatureDifference, additive;
+    SurfaceTensionSemantics => SurfaceTension, additive;
+    SpringStiffnessSemantics => SpringStiffness, additive;
+    MechanicalImpedanceSemantics => MechanicalImpedance, additive;
+    FlexuralRigiditySemantics => FlexuralRigidity, additive;
+    AngleSemantics => Angle, additive;
+    ReciprocalVolumeSemantics => ReciprocalVolume, additive;
+    StressSemantics => Stress, additive;
+    MolarConcentrationSemantics => MolarConcentration, additive;
+    ActivitySemantics => Activity, additive;
+    ActivityConcentrationSemantics => ActivityConcentration, additive;
+    DoseEquivalentSemantics => DoseEquivalent, additive;
+    DoseEquivalentRateSemantics => DoseEquivalentRate, additive;
+    RadiationExposureSemantics => RadiationExposure, additive;
+    AngularAccelerationSemantics => AngularAcceleration, additive;
+    AngularVelocitySemantics => AngularVelocity, additive;
+    InformationSemantics => Information, additive;
+    LuminanceSemantics => Luminance, additive;
+    LuminousFluxSemantics => LuminousFlux, additive;
+    MassDiffusivitySemantics => MassDiffusivity, additive;
+    OpticalPowerSemantics => OpticalPower, additive;
+    AngularMomentumSemantics => AngularMomentum, additive;
+    MassFlowRateSemantics => MassFlowRate, additive;
+    DecayConstantSemantics => DecayConstant, additive;
+    TurnoverRateSemantics => TurnoverRate, additive;
+    RadianceSemantics => Radiance, additive;
+    RadiantIntensitySemantics => RadiantIntensity, additive;
+    ReactivePowerSemantics => ReactivePower, additive;
+    SolidAngleSemantics => SolidAngle, additive;
+    TorqueSemantics => Torque, additive;
 }
 
 impl SemanticTag {

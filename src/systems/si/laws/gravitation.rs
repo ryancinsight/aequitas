@@ -10,7 +10,8 @@ use eunomia::FloatElement;
 
 use super::super::constants::{GRAVITATIONAL_CONSTANT, SPEED_OF_LIGHT};
 use super::super::quantities::{
-    Acceleration, Dimensionless, Length, Mass, StandardGravitationalParameter, Time, Velocity,
+    Acceleration, Dimensionless, Length, Mass, MassDensity, StandardGravitationalParameter, Time,
+    Velocity,
 };
 
 impl<T: FloatElement> Mass<T> {
@@ -86,18 +87,25 @@ impl<T: FloatElement> Length<T> {
         )
     }
 
-    /// Roche limit for a rigid satellite `d = R·(2M/m)^{1/3}`.
+    /// Roche limit for a rigid satellite `d = R_M·(2ρ_M/ρ_m)^{1/3}`.
     ///
-    /// `self` is the primary's radius, `primary` its mass and `secondary`
-    /// the satellite's mass; inside this distance tides shred a
-    /// strengthless body.
+    /// `self` is the primary's radius `R_M`, `primary_density` its mean
+    /// density and `satellite_density` the satellite's; inside this distance
+    /// tides shred a strengthless rigid body. The primary radius pairs with a
+    /// density ratio: with masses the same limit reads `R_m·(2M/m)^{1/3}`
+    /// with the satellite's radius, so densities make the pairing
+    /// impossible to mix up.
     #[inline]
     #[must_use]
-    pub fn roche_limit(self, primary: Mass<T>, secondary: Mass<T>) -> Self {
+    pub fn roche_limit(
+        self,
+        primary_density: MassDensity<T>,
+        satellite_density: MassDensity<T>,
+    ) -> Self {
         Self::from_base(
             self.into_base()
-                * (T::from_f64(2.0) * primary.into_base() / secondary.into_base())
-                    .powf(T::from_f64(1.0 / 3.0)),
+                * (T::from_f64(2.0) * primary_density.into_base() / satellite_density.into_base())
+                    .cbrt(),
         )
     }
 }

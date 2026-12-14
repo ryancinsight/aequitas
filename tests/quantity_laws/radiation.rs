@@ -2,17 +2,18 @@
 
 use aequitas::systems::si::{
     quantities::{
-        AbsorbedDose, Activity, Dimensionless, Intensity, Length, MassDensity, ReciprocalLength,
-        Time, VolumetricPowerDensity,
+        AbsorbedDose, Activity, DecayConstant, Dimensionless, Intensity, Length, MassDensity,
+        Power, RadiantIntensity, ReciprocalLength, Time, VolumetricPowerDensity,
     },
-    units::{Becquerel, Gray, KilogramPerCubicMeter, Meter, Second, WattPerSquareMeter},
+    units::{
+        Becquerel, Centimeter, Gray, KilogramPerCubicMeter, Meter, Second, Watt, WattPerSquareMeter,
+    },
 };
 
 #[test]
 fn decayed_activity_matches_closed_form() {
-    use aequitas::systems::si::{quantities::ReciprocalTime, units::PerSecond};
     let activity = Activity::from_unit::<Becquerel>(1_000.0_f64);
-    let lambda = ReciprocalTime::from_unit::<PerSecond>(0.1_f64);
+    let lambda = DecayConstant::from_base(0.1_f64);
     let time = Time::from_unit::<Second>(10.0_f64);
 
     let remaining = activity.decayed(lambda, time);
@@ -22,12 +23,64 @@ fn decayed_activity_matches_closed_form() {
 }
 
 #[test]
-fn inverse_square_matches_closed_form() {
+fn decayed_activity_halves_over_one_half_life() {
+    let activity = Activity::from_unit::<Becquerel>(1_000.0_f64);
+    let half_life = Time::from_unit::<Second>(6.0_f64 * 3_600.0);
+    let lambda = DecayConstant::from_half_life(half_life);
+
+    let remaining = activity.decayed(lambda, half_life);
+
+    assert!((remaining.into_base() - 500.0).abs() <= 1e-9);
+}
+
+#[test]
+fn inverse_square_from_is_independent_of_the_distance_unit() {
+    // 100 W/m² read at 10 cm falls to 25 W/m² at 20 cm (#255): the old
+    // hidden 1 m reference gave 2500 W/m².
+    let intensity = Intensity::from_unit::<WattPerSquareMeter>(100.0_f64);
+
+    let at_twenty = intensity.inverse_square_from(
+        Length::from_unit::<Centimeter>(10.0_f64),
+        Length::from_unit::<Centimeter>(20.0_f64),
+    );
+    let in_meters = intensity.inverse_square_from(
+        Length::from_unit::<Meter>(0.1_f64),
+        Length::from_unit::<Meter>(0.2_f64),
+    );
+
+    assert!((at_twenty.into_base() - 25.0).abs() <= 1e-12);
+    assert_eq!(
+        at_twenty.into_base().to_bits(),
+        in_meters.into_base().to_bits()
+    );
+}
+
+#[test]
+#[allow(deprecated)]
+fn deprecated_inverse_square_keeps_its_one_meter_reference() {
     let intensity = Intensity::from_unit::<WattPerSquareMeter>(100.0_f64);
 
     let at_two = intensity.inverse_square(Length::from_unit::<Meter>(2.0_f64));
 
     assert_eq!(at_two.into_base().to_bits(), 25.0_f64.to_bits());
+}
+
+#[test]
+fn isotropic_point_source_spreads_over_a_sphere() {
+    let power = Power::from_unit::<Watt>(4.0 * core::f64::consts::PI * 100.0_f64);
+
+    let irradiance: Intensity = power.isotropic_irradiance(Length::from_unit::<Meter>(10.0_f64));
+
+    assert!((irradiance.into_base() - 1.0).abs() <= 1e-12);
+}
+
+#[test]
+fn radiant_intensity_falls_off_as_inverse_square() {
+    let source = RadiantIntensity::from_base(50.0_f64);
+
+    let irradiance: Intensity = source.irradiance_at(Length::from_unit::<Meter>(5.0_f64));
+
+    assert_eq!(irradiance.into_base().to_bits(), 2.0_f64.to_bits());
 }
 
 #[test]

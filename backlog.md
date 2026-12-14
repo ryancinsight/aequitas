@@ -1,5 +1,14 @@
 # Aequitas backlog
 
+## Core 0.10.0 · law typing
+
+- [x] [minor] Semantic-tag additivity (#213).
+- [x] [minor] `decayed` takes `DecayConstant`; dimensionally closed
+  inverse-square laws; deprecate `inverse_square` (#255).
+- [x] [minor] Density-based `roche_limit` (#214).
+- [ ] [minor] Move dependents from `^0.9` to `^0.10` and off the deprecated
+  `inverse_square`.
+
 ## Core 0.9.3 · composed decade scales
 
 - [x] [patch] Single-rounding scales for products, powers and quotients of
