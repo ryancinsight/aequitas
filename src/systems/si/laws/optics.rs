@@ -22,10 +22,11 @@ impl<T: FloatElement> Angle<T> {
 
     /// Angle whose sine is `value`, the inverse of [`Self::sin_value`].
     ///
-    /// # Panics
+    /// # Domain
     ///
-    /// Panics when `|value| > 1`: no real angle has a sine outside that
-    /// range, so the input cannot be a sine at all.
+    /// Returns NaN when `|value| > 1`: no real angle has a sine outside that
+    /// range. The law propagates NaN rather than branching, so it stays
+    /// branch-free in vectorised kernels (#215).
     #[inline]
     #[must_use]
     pub fn asin_value(value: Dimensionless<T>) -> Self {
@@ -39,10 +40,11 @@ impl<T: FloatElement> Angle<T> {
     /// `n_incident`; `n_transmitted` is the index beyond the interface. Both
     /// indices are dimensionless ratios against vacuum.
     ///
-    /// # Panics
+    /// # Domain
     ///
-    /// Panics on total internal reflection (`n₁·sin(θ₁)/n₂ > 1`): no real
-    /// transmitted angle exists, so there is nothing to return.
+    /// Returns NaN on total internal reflection (`n₁·sin(θ₁)/n₂ > 1`): no
+    /// real transmitted angle exists. Test with [`Self::critical_angle`] or
+    /// `is_nan` where reflection is possible.
     #[inline]
     #[must_use]
     pub fn snell_transmit(
@@ -59,10 +61,10 @@ impl<T: FloatElement> Angle<T> {
     /// An associated function: the angle depends only on the two indices, so
     /// no receiver value enters. Requires `n_incident ≥ n_transmitted`.
     ///
-    /// # Panics
+    /// # Domain
     ///
-    /// Panics when `n_transmitted > n_incident`: the ratio exceeds unity and
-    /// no real critical angle exists.
+    /// Returns NaN when `n_transmitted > n_incident`: the ratio exceeds unity
+    /// and no real critical angle exists.
     #[inline]
     #[must_use]
     pub fn critical_angle(n_incident: Dimensionless<T>, n_transmitted: Dimensionless<T>) -> Self {

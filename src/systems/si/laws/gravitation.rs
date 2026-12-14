@@ -50,16 +50,14 @@ impl<T: FloatElement> StandardGravitationalParameter<T> {
     #[inline]
     #[must_use]
     pub fn escape_velocity(self, radius: Length<T>) -> Velocity<T> {
-        Velocity::from_base(
-            (T::from_f64(2.0) * self.into_base() / radius.into_base()).powf(T::from_f64(0.5)),
-        )
+        Velocity::from_base((T::from_f64(2.0) * self.into_base() / radius.into_base()).sqrt())
     }
 
     /// Circular orbital velocity `v = sqrt(μ/r)` at `radius`.
     #[inline]
     #[must_use]
     pub fn circular_orbit_velocity(self, radius: Length<T>) -> Velocity<T> {
-        Velocity::from_base((self.into_base() / radius.into_base()).powf(T::from_f64(0.5)))
+        Velocity::from_base((self.into_base() / radius.into_base()).sqrt())
     }
 
     /// Keplerian orbital period `T = 2π·sqrt(r³/μ)` at `radius`.
@@ -69,7 +67,7 @@ impl<T: FloatElement> StandardGravitationalParameter<T> {
         Time::from_base(
             T::from_f64(2.0 * core::f64::consts::PI)
                 * (radius.into_base() * radius.into_base() * radius.into_base() / self.into_base())
-                    .powf(T::from_f64(0.5)),
+                    .sqrt(),
         )
     }
 }
@@ -84,8 +82,7 @@ impl<T: FloatElement> Length<T> {
     pub fn hill_radius(self, secondary: Mass<T>, primary: Mass<T>) -> Self {
         Self::from_base(
             self.into_base()
-                * (secondary.into_base() / (T::from_f64(3.0) * primary.into_base()))
-                    .powf(T::from_f64(1.0 / 3.0)),
+                * (secondary.into_base() / (T::from_f64(3.0) * primary.into_base())).cbrt(),
         )
     }
 
@@ -117,7 +114,7 @@ impl<T: FloatElement> StandardGravitationalParameter<T> {
             T::from_f64(core::f64::consts::FRAC_PI_2)
                 * (radius.into_base() * radius.into_base() * radius.into_base()
                     / (T::from_f64(2.0) * self.into_base()))
-                .powf(T::from_f64(0.5)),
+                .sqrt(),
         )
     }
 }
@@ -131,6 +128,6 @@ impl<T: FloatElement> Dimensionless<T> {
     #[inline]
     #[must_use]
     pub fn escape_to_circular_ratio() -> Self {
-        Self::from_base(T::from_f64(2.0).powf(T::from_f64(0.5)))
+        Self::from_base(T::from_f64(core::f64::consts::SQRT_2))
     }
 }
