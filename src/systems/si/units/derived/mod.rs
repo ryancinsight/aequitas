@@ -18,8 +18,10 @@ pub use geometry::{
     SquareMeter, SquareMeterPerKilogram, SquareMillimeter,
 };
 pub use kinematics::{
-    Hertz, KilogramPerMole, MeterPerSecond, MeterPerSecondKelvin, MeterPerSecondSquared,
-    MolePerCubicMeter, MolePerCubicMeterSecond, MolePerSquareMeterSecond, PerSecond,
+    CubicMeterPerMoleSecond, Hertz, KilogramPerMole, LiterPerMoleSecond, MeterPerSecond,
+    MeterPerSecondKelvin, MeterPerSecondSquared, MolePerCubicMeter, MolePerCubicMeterSecond,
+    MolePerSquareMeterSecond, PerSecond, SexticMeterPerSquareMoleSecond,
+    SquareLiterPerSquareMoleSecond,
 };
 pub use mechanics::{
     Joule, JoulePerSquareMeter, KilogramPerSecond, KilogramSquareMeter,
