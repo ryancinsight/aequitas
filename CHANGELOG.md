@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.11.0
+
+Breaking (pre-1.0 minor): Aequitas moves to Eunomia 0.13, whose scalar
+traits appear in the public API. `aequitas-runtime` moves to 0.4.0 for the
+same reason (`Exponent::from_scalar` is bounded by Eunomia's
+`RealField`). The Python package version is unchanged.
+
+### Changed
+- [minor] Depend on `eunomia` 0.13. Generic code that names
+  `Complex<T>: NumericElement` adds `T: RealElement`; custom
+  `AbsoluteTolerance` epsilons rename `ZERO` to `ZERO_TOLERANCE`; `I8`,
+  `I16` and `I32` division by zero panics. See the Eunomia 0.13.0 changelog.
+- [minor] `UnitScalar` conversions round once against the exact `f64`
+  coefficient for every storage type narrower than `f64`. A unit whose
+  coefficient is subnormal in `f32`, such as `cm^20` (`1e-40`), stores the
+  nearest subnormal (17 significant bits), so `f32` `1.0` converted in and
+  back out is `0.9999946`, the correctly rounded quotient, not `1.0`. The
+  old exact round trip came from rounding the coefficient into `f32` first,
+  which also overflowed, saturated or underflowed prefixes outside the
+  storage range. The single-precision small-power test asserts the new
+  contract.
+
 ## 0.10.1
 
 Additive only, so `^0.10` consumers resolve it unchanged. Four semantic
