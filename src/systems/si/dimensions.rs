@@ -9,7 +9,7 @@ use crate::dimension::{
     MassFlowRateSemantics, MechanicalImpedanceSemantics, MolarConcentrationSemantics,
     OpticalPowerSemantics, RadiationExposureSemantics, ReciprocalVolumeSemantics,
     SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
-    TemperatureDifferenceSemantics,
+    TemperatureDifferenceSemantics, TurnoverRateSemantics,
 };
 
 use crate::dimension::{
@@ -55,6 +55,8 @@ pub type Polarizability = Dimension<Z0, N1, P4, P2, Z0, Z0, Z0>;
 /// `B` in the Lorentz force law `F = B·I·L`; coherent unit Tesla,
 /// `kg·s⁻²·A⁻¹`.
 pub type MagneticFluxDensity = Dimension<Z0, P1, N2, N1, Z0, Z0, Z0>;
+/// Magnetic flux density per time (tesla per second).
+pub type MagneticFluxDensityRate = Dimension<Z0, P1, N3, N1, Z0, Z0, Z0>;
 /// Absolute thermodynamic temperature.
 pub type ThermodynamicTemperature =
     Dimension<Z0, Z0, Z0, Z0, P1, Z0, Z0, AbsoluteTemperatureSemantics>;
@@ -191,6 +193,10 @@ pub type MolarEnergy = Dimension<P2, P1, N2, Z0, Z0, N1, Z0>;
 pub type MolarHeatCapacity = Dimension<P2, P1, N2, Z0, N1, N1, Z0>;
 /// Power.
 pub type Power = Dimension<P2, P1, N3, Z0, Z0, Z0, Z0>;
+/// Power per unit length (W/m).
+pub type PowerPerLength = Dimension<P1, P1, N3, Z0, Z0, Z0, Z0>;
+/// Product of power and frequency (W·Hz).
+pub type PowerFrequency = Dimension<P2, P1, N4, Z0, Z0, Z0, Z0>;
 /// Heat capacity.
 pub type HeatCapacity = Dimension<P2, P1, N2, Z0, N1, Z0, Z0>;
 /// Specific heat capacity.
@@ -253,6 +259,9 @@ pub type Activity = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, ActivitySemantics>;
 /// Decay constant, the per-nucleus decay probability rate, sharing the
 /// reciprocal-time exponents with frequency under a distinct semantic marker.
 pub type DecayConstant = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, DecayConstantSemantics>;
+
+/// Inverse time tagged for catalytic turnover per active site.
+pub type TurnoverRate = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, TurnoverRateSemantics>;
 
 /// Activity per volume.
 pub type ActivityConcentration =

@@ -40,6 +40,8 @@ pub type CapacitancePerArea<T = f64> = Quantity<T, dimensions::CapacitancePerAre
 pub type Polarizability<T = f64> = Quantity<T, dimensions::Polarizability>;
 /// Magnetic flux density quantity, the `B` field of the Lorentz force law.
 pub type MagneticFluxDensity<T = f64> = Quantity<T, dimensions::MagneticFluxDensity>;
+/// Magnetic flux density rate, also the dimension of curl E.
+pub type MagneticFluxDensityRate<T = f64> = Quantity<T, dimensions::MagneticFluxDensityRate>;
 /// Thermodynamic-temperature quantity.
 pub type ThermodynamicTemperature<T = f64> = Quantity<T, dimensions::ThermodynamicTemperature>;
 /// Temperature-difference quantity.
@@ -161,6 +163,15 @@ pub type MolarEnergy<T = f64> = Quantity<T, dimensions::MolarEnergy>;
 pub type MolarHeatCapacity<T = f64> = Quantity<T, dimensions::MolarHeatCapacity>;
 /// Power quantity.
 pub type Power<T = f64> = Quantity<T, dimensions::Power>;
+/// Power per unit length.
+///
+/// ```compile_fail
+/// use aequitas::systems::si::{quantities::PowerPerLength, units::MilliwattPerSquareCentimeter};
+/// let _ = PowerPerLength::<f64>::from_unit::<MilliwattPerSquareCentimeter>(50.0);
+/// ```
+pub type PowerPerLength<T = f64> = Quantity<T, dimensions::PowerPerLength>;
+/// Power-frequency product.
+pub type PowerFrequency<T = f64> = Quantity<T, dimensions::PowerFrequency>;
 /// Heat-capacity quantity.
 pub type HeatCapacity<T = f64> = Quantity<T, dimensions::HeatCapacity>;
 /// Specific-heat-capacity quantity.
@@ -227,6 +238,16 @@ pub type Activity<T = f64> = Quantity<T, dimensions::Activity>;
 
 /// Radioactive decay constant quantity, the per-nucleus decay rate.
 pub type DecayConstant<T = f64> = Quantity<T, dimensions::DecayConstant>;
+
+/// Catalytic events per active site per second at saturation (`k_cat`).
+/// A sampling frequency cannot stand in for catalytic turnover.
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Frequency, TurnoverRate};
+/// let sampling = Frequency::from_base(2.0_f64);
+/// let _: TurnoverRate = sampling;
+/// ```
+pub type TurnoverRate<T = f64> = Quantity<T, dimensions::TurnoverRate>;
 
 /// Activity per volume.
 pub type ActivityConcentration<T = f64> = Quantity<T, dimensions::ActivityConcentration>;

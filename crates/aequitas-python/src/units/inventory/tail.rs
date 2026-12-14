@@ -9,17 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    absorbed_dose => AbsorbedDose, dimensions::AbsorbedDose {
-        Centigray: units::Centigray,
-        Gray: units::Gray,
-        Microgray: units::Microgray,
-        Milligray: units::Milligray,
-        Rad: units::Rad,
-        @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
-    },
-    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
-        JoulePerKilogram: units::JoulePerKilogram,
-    },
     absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
         GrayPerSecond: units::GrayPerSecond,
     },
@@ -33,8 +22,17 @@ crate::quantity_inventory! {
         JoulePerMoleKelvin: units::JoulePerMoleKelvin,
     },
     power => Power, dimensions::Power {
+        Milliwatt: units::Milliwatt,
         Watt: units::Watt,
-        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    power_per_length => PowerPerLength, dimensions::PowerPerLength {
+        MilliwattPerCentimeter: units::MilliwattPerCentimeter,
+        WattPerMeter: units::WattPerMeter,
+    },
+    power_frequency => PowerFrequency, dimensions::PowerFrequency {
+        MilliwattMegahertz: units::MilliwattMegahertz,
+        WattHertz: units::WattHertz,
     },
     heat_capacity => HeatCapacity, dimensions::HeatCapacity {
         JoulePerKelvin: units::JoulePerKelvin,
@@ -79,6 +77,7 @@ crate::quantity_inventory! {
         Rayl: units::Rayl,
     },
     intensity => Intensity, dimensions::Intensity {
+        MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     volumetric_power_density => VolumetricPowerDensity, dimensions::VolumetricPowerDensity {
@@ -121,6 +120,10 @@ crate::quantity_inventory! {
         @prefixed Becquerel: units::Becquerel => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     decay_constant => DecayConstant, dimensions::DecayConstant {
+    },
+    turnover_rate => TurnoverRate, dimensions::TurnoverRate {
+        TurnoversPerMinute: units::TurnoversPerMinute,
+        TurnoversPerSecond: units::TurnoversPerSecond,
     },
     activity_concentration => ActivityConcentration, dimensions::ActivityConcentration {
         BecquerelPerCubicMeter: units::BecquerelPerCubicMeter,
@@ -226,9 +229,11 @@ crate::quantity_inventory! {
         RadianPerSecond: units::RadianPerSecond,
     },
     heat_flux_density => HeatFluxDensity, dimensions::Intensity {
+        MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     irradiance => Irradiance, dimensions::Intensity {
+        MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     entropy => Entropy, dimensions::HeatCapacity {

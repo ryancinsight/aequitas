@@ -10,7 +10,7 @@ use super::{
     RadianceSemantics, RadiantIntensitySemantics, RadiationExposureSemantics,
     ReactivePowerSemantics, ReciprocalVolumeSemantics, SolidAngleSemantics,
     SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
-    TemperatureDifferenceSemantics, TorqueSemantics,
+    TemperatureDifferenceSemantics, TorqueSemantics, TurnoverRateSemantics,
 };
 
 macro_rules! semantic_tags {
@@ -133,6 +133,8 @@ semantic_tags! {
     HuDifference => "hu_difference",
     /// Legacy shifted CT point.
     ShiftedCtNumber => "shifted_ct_number",
+    /// Catalytic turnover per active site.
+    TurnoverRate => "turnover_rate",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -181,6 +183,7 @@ tagged_semantics! {
     AngularMomentumSemantics => AngularMomentum,
     MassFlowRateSemantics => MassFlowRate,
     DecayConstantSemantics => DecayConstant,
+    TurnoverRateSemantics => TurnoverRate,
     RadianceSemantics => Radiance,
     RadiantIntensitySemantics => RadiantIntensity,
     ReactivePowerSemantics => ReactivePower,
@@ -230,6 +233,7 @@ impl SemanticTag {
             Self::StandardHu => 31,
             Self::HuDifference => 32,
             Self::ShiftedCtNumber => 33,
+            Self::TurnoverRate => 34,
         }
     }
 }

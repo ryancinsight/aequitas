@@ -23,8 +23,9 @@ pub use scaled::{
     Bar, Centimeter, Degree, ElectronVolt, FootPerSecond, Gram, GramPerCubicCentimeter,
     JoulePerMilliliter, Kilohertz, Kilometer, KilometerPerHour, Kilopascal, Knot, MegaElectronVolt,
     Megahertz, Megapascal, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
-    MillimeterOfMercury, MillipascalSecond, Millisecond, MolePerLiter, Nanometer, PerCentimeter,
-    PoundPerSquareInch, SquareCentimeterPerGram, StandardAtmosphere,
+    MillimeterOfMercury, MillipascalSecond, Millisecond, Milliwatt, MilliwattPerSquareCentimeter,
+    MolePerLiter, Nanometer, PerCentimeter, PoundPerSquareInch, SquareCentimeterPerGram,
+    StandardAtmosphere,
 };
 
 pub use scaled_electrical::{
@@ -46,5 +47,9 @@ pub use brochure::{
 pub use non_si::{
     Angstrom, Arcminute, Arcsecond, ArcsecondAs, Are, AstronomicalUnit, AtomicMassUnit, Barn, Bit,
     Dalton, Day, DegreeOfArc, Gal, Hectare, Hour, Inch, Liter, LiterLowercase, Minute,
-    NauticalMile, PartsPerMillion, Percent, Tonne, Var, VoltAmpere,
+    NauticalMile, PartsPerMillion, Percent, Tonne, TurnoversPerMinute, TurnoversPerSecond, Var,
+    VoltAmpere,
 };
+
+mod power_products;
+pub use power_products::{MilliwattMegahertz, MilliwattPerCentimeter, WattHertz, WattPerMeter};

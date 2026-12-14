@@ -110,6 +110,8 @@ crate::quantity_inventory! {
         Tesla: units::Tesla,
         @prefixed Tesla: units::Tesla => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    magnetic_flux_density_rate => MagneticFluxDensityRate, dimensions::MagneticFluxDensityRate {
+    },
     thermodynamic_temperature => ThermodynamicTemperature, dimensions::ThermodynamicTemperature {
         Kelvin: units::Kelvin,
         Rankine: units::Rankine,
@@ -186,14 +188,6 @@ crate::quantity_inventory! {
     },
     reaction_rate => ReactionRate, dimensions::ReactionRate {
         MolePerCubicMeterSecond: units::MolePerCubicMeterSecond,
-    },
-    second_order_rate_coefficient => SecondOrderRateCoefficient, dimensions::SecondOrderRateCoefficient {
-        CubicMeterPerMoleSecond: units::CubicMeterPerMoleSecond,
-        LiterPerMoleSecond: units::LiterPerMoleSecond,
-    },
-    third_order_rate_coefficient => ThirdOrderRateCoefficient, dimensions::ThirdOrderRateCoefficient {
-        SexticMeterPerSquareMoleSecond: units::SexticMeterPerSquareMoleSecond,
-        SquareLiterPerSquareMoleSecond: units::SquareLiterPerSquareMoleSecond,
     },
     molar_flux => MolarFlux, dimensions::MolarFlux {
         MolePerSquareMeterSecond: units::MolePerSquareMeterSecond,
@@ -322,5 +316,16 @@ crate::quantity_inventory! {
     },
     surface_tension => SurfaceTension, dimensions::SurfaceTension {
         NewtonPerMeter: units::NewtonPerMeter,
+    },
+    absorbed_dose => AbsorbedDose, dimensions::AbsorbedDose {
+        Centigray: units::Centigray,
+        Gray: units::Gray,
+        Microgray: units::Microgray,
+        Milligray: units::Milligray,
+        Rad: units::Rad,
+        @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
+        JoulePerKilogram: units::JoulePerKilogram,
     },
 }
