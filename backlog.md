@@ -1,5 +1,10 @@
 # Aequitas backlog
 
+## Core 0.9.3 · composed decade scales
+
+- [x] [patch] Single-rounding scales for products, powers and quotients of
+  decade units (#217).
+
 ## Core 0.9.2 · law numerics
 
 - [x] [patch] IEEE sqrt, Bateman `expm1`, binary32 atomic constants, exact c₀,

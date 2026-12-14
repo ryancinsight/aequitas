@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.3
+
+### Fixed
+- [patch] Composed decade units round their scale once: `Product`, `Power`
+  and `Quotient` of decade-exact units (including the coherent `1.0`) now
+  compute `10^(a±b)` directly, so `dm·dm` is exactly `1e-2`, `cm³` spellings
+  agree with `CubicCentimeter`, and `g/cm³` is exactly `1e3` (#217).
+
 ## 0.9.2
 
 ### Fixed
