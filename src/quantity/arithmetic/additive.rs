@@ -1,9 +1,9 @@
 //! Additive arithmetic for quantities whose dimension composes additively.
 //!
 //! `AdditiveDimension` admits linear quantities to addition and subtraction.
-//! Base dimensions and surface tension have this contract. A
-//! surface-tension difference retains force per length and its semantic marker.
-//! The pair of dimensions that
+//! Every dimension whose semantic marker is declared additive has this
+//! contract (base dimensions, angle, stress, torque, dose, ...; ADR 0005), and
+//! the sum keeps the operands' marker. The pair of dimensions that
 //! addition relates across -- absolute temperature and a temperature
 //! difference -- is the exception the kernel cannot express, and lives in
 //! `affine`.
@@ -11,21 +11,38 @@
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
 use crate::{
-    dimension::{BaseSemantics, Dimension},
+    dimension::{AdditiveSemantics, Dimension},
     quantity::Quantity,
-    systems::si::dimensions::SurfaceTension,
 };
 
 trait AdditiveDimension {}
 
-impl<Length, Mass, Time, Current, Temperature, Amount, Luminosity> AdditiveDimension
-    for Dimension<Length, Mass, Time, Current, Temperature, Amount, Luminosity, BaseSemantics>
+impl<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics> AdditiveDimension
+    for Dimension<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics>
+where
+    Semantics: AdditiveSemantics,
 {
 }
 
-/// Surface tension is linear under addition and subtraction of like values.
-impl AdditiveDimension for SurfaceTension {}
-
+/// Like quantities add and keep their semantic marker:
+///
+/// ```
+/// use aequitas::systems::si::{quantities::{Angle, Stress}, units::{Pascal, Radian}};
+///
+/// let steered: Angle = Angle::from_unit::<Radian>(0.1_f64) + Angle::from_unit::<Radian>(0.2);
+/// let superposed: Stress = Stress::from_unit::<Pascal>(1.0_f64) + Stress::from_unit::<Pascal>(2.0);
+/// assert!((steered.into_base() - 0.3).abs() < 1e-15);
+/// assert_eq!(superposed.into_base().to_bits(), 3.0_f64.to_bits());
+/// ```
+///
+/// Two absolute temperatures are points on an affine scale and do not add:
+///
+/// ```compile_fail
+/// use aequitas::systems::si::{quantities::ThermodynamicTemperature, units::Kelvin};
+///
+/// let t = ThermodynamicTemperature::from_unit::<Kelvin>(300.0_f64);
+/// let _ = t + t;
+/// ```
 impl<T, D> Add for Quantity<T, D>
 where
     D: AdditiveDimension,
