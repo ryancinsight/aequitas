@@ -33,6 +33,14 @@ agrees with Rust.
   1 m. It now delegates to `inverse_square_from` with a 1 m reference, which
   can differ from the old `I·r⁻²` in the last bit (#255).
 
+## 0.9.3
+
+### Fixed
+- [patch] Composed decade units round their scale once: `Product` and
+  `Quotient` of decade-exact units (including the coherent `1.0`) now
+  compute `10^(a±b)` directly, so `dm·dm` matches `Power<dm, 2>` and
+  `SquareDecimeter` at exactly `1e-2`, and `g/cm³` is exactly `1e3` (#217).
+
 ## 0.9.2
 
 ### Fixed

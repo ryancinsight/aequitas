@@ -5,10 +5,13 @@
 //! multiplication rounds again at every step: `0.1 * 0.1` is one binary64 step
 //! above the nearest double to `0.01`. A scale that is itself `10^n` is
 //! instead raised by exponent addition, `(10^n)^p = 10^(n·p)`, and rounded
-//! once. A prefix applied to a decade root composes the same way, as
-//! `10^a · 10^b = 10^(a+b)`. Operands with `0 < |n| <= 30` are recognised,
-//! which spans every decimal prefix and decade root; the composed exponent
-//! must stay within `|a+b| <= 22`, where one rounding is provable.
+//! once. A prefix applied to a decade root, and a `Product` or `Quotient` of
+//! decade units, compose the same way, as `10^a · 10^b = 10^(a+b)` and
+//! `10^a / 10^b = 10^(a−b)`. A composed result that is itself a decade is
+//! recognised again, so nested compositions round once at any depth.
+//! Operands with `|n| <= 30` are recognised (the coherent scale `1.0` counts
+//! as `10^0`), which spans every decimal prefix and decade root; the composed
+//! exponent must stay within `|a±b| <= 22`, where one rounding is provable.
 
 /// Largest `n` for which `10^n` is exactly representable in binary64.
 ///
@@ -81,18 +84,45 @@ pub(super) const fn decade_power(scale: f64, exponent: i32) -> Option<f64> {
     }
 }
 
+/// The exponent `n` when `scale` is `10^n` for `|n| <= 30`, counting the
+/// coherent scale `1.0` as `10^0`.
+///
+/// Composition needs the zero exponent: `1 / 10^-2` must round once to
+/// `10^2`, not invert an already rounded `10^-2`.
+const fn composition_decade(scale: f64) -> Option<i32> {
+    if scale.to_bits() == 1.0_f64.to_bits() {
+        Some(0)
+    } else {
+        decade_of(scale)
+    }
+}
+
 /// `left · right`, the nearest binary64 to `10^(a+b)` when `left` is `10^a`
-/// and `right` is `10^b` with `0 < |a|, |b| <= 30` and `|a+b| <= 22`, and the
+/// and `right` is `10^b` with `|a|, |b| <= 30` and `|a+b| <= 22`, and the
 /// floating-point product otherwise.
 pub(super) const fn product_scale(left: f64, right: f64) -> f64 {
-    if let Some(left_decade) = decade_of(left)
-        && let Some(right_decade) = decade_of(right)
+    if let Some(left_decade) = composition_decade(left)
+        && let Some(right_decade) = composition_decade(right)
         && let Some(sum) = left_decade.checked_add(right_decade)
         && let Some(scale) = power_of_ten(sum)
     {
         return scale;
     }
     left * right
+}
+
+/// `left / right`, the nearest binary64 to `10^(a−b)` when `left` is `10^a`
+/// and `right` is `10^b` with `|a|, |b| <= 30` and `|a−b| <= 22`, and the
+/// floating-point quotient otherwise.
+pub(super) const fn quotient_scale(left: f64, right: f64) -> f64 {
+    if let Some(left_decade) = composition_decade(left)
+        && let Some(right_decade) = composition_decade(right)
+        && let Some(difference) = left_decade.checked_sub(right_decade)
+        && let Some(scale) = power_of_ten(difference)
+    {
+        return scale;
+    }
+    left / right
 }
 
 #[cfg(test)]
@@ -102,6 +132,7 @@ mod tests {
 
     use super::{
         MAX_EXACT_DECADE, MAX_OPERAND_DECADE, decade_of, decade_power, power_of_ten, product_scale,
+        quotient_scale,
     };
 
     /// Rust's float parser rounds to nearest, independent of the multiply and
@@ -192,5 +223,40 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn composed_decades_round_once_including_the_coherent_scale() {
+        for left in -MAX_OPERAND_DECADE..=MAX_OPERAND_DECADE {
+            for right in -MAX_OPERAND_DECADE..=MAX_OPERAND_DECADE {
+                let (a, b) = (nearest(left), nearest(right));
+                if (left + right).abs() <= MAX_EXACT_DECADE {
+                    assert_eq!(
+                        product_scale(a, b).to_bits(),
+                        nearest(left + right).to_bits(),
+                        "10^{left} * 10^{right}"
+                    );
+                }
+                if (left - right).abs() <= MAX_EXACT_DECADE {
+                    assert_eq!(
+                        quotient_scale(a, b).to_bits(),
+                        nearest(left - right).to_bits(),
+                        "10^{left} / 10^{right}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn non_decade_composition_is_plain_arithmetic() {
+        assert_eq!(
+            quotient_scale(0.3048, 1e-2).to_bits(),
+            (0.3048_f64 / 1e-2).to_bits()
+        );
+        assert_eq!(
+            product_scale(0.0254, 0.0254).to_bits(),
+            (0.0254_f64 * 0.0254).to_bits()
+        );
     }
 }
