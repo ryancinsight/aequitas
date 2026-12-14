@@ -139,9 +139,9 @@ semantic_tags! {
     ShiftedCtNumber => "shifted_ct_number",
     /// Catalytic turnover per active site.
     TurnoverRate => "turnover_rate",
-    /// First-order rate constant. The wire name stays within the 22-byte
-    /// longest name that framed coordinate records already bound.
-    FirstOrderRateConstant => "first_order_rate",
+    /// First-order rate constant. At 25 bytes this is now the longest wire
+    /// name; the framed coordinate-record bound follows the vocabulary.
+    FirstOrderRateConstant => "first_order_rate_constant",
     /// Apparent power in volt amperes.
     ApparentPower => "apparent_power",
     /// Angular wavenumber in radians per metre.

@@ -353,6 +353,15 @@ pub type ReactivePower<T = f64> = Quantity<T, dimensions::ReactivePower>;
 /// let p = Power::from_base(800.0_f64);
 /// let _: ApparentPower = p;
 /// ```
+///
+/// Apparent and reactive power each add with their own tag, never with
+/// each other:
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{ApparentPower, ReactivePower};
+/// let s = ApparentPower::from_base(1_000.0_f64);
+/// let _ = s + ReactivePower::from_base(600.0_f64);
+/// ```
 pub type ApparentPower<T = f64> = Quantity<T, dimensions::ApparentPower>;
 /// Luminous flux per radiant power.
 pub type LuminousEfficacy<T = f64> = Quantity<T, dimensions::LuminousEfficacy>;
@@ -369,6 +378,12 @@ pub type Wavenumber<T = f64> = Quantity<T, dimensions::ReciprocalLength>;
 /// use aequitas::systems::si::quantities::{AngularWavenumber, Wavenumber};
 /// let sigma = Wavenumber::from_base(1.0e3_f64);
 /// let _: AngularWavenumber = sigma;
+/// ```
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{AngularWavenumber, Wavenumber};
+/// let k = AngularWavenumber::from_base(1.0e3_f64);
+/// let _: Wavenumber = k;
 /// ```
 pub type AngularWavenumber<T = f64> = Quantity<T, dimensions::AngularWavenumber>;
 /// Mass of a constituent per volume of a mixture.

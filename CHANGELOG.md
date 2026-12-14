@@ -7,7 +7,7 @@ tags extend the end of the vocabulary (discriminants 35–38); every one is
 additive.
 
 ### Added
-- [patch] `FirstOrderRateConstant` (s⁻¹, tag `first_order_rate`) for
+- [patch] `FirstOrderRateConstant` (s⁻¹, tag `first_order_rate_constant`) for
   pharmacokinetic and chemical first-order constants, with
   `from_half_life`, `half_life`, `mean_life` and `remaining_fraction`.
   `k·t` closes to `Dimensionless`. `DecayConstant` stays nuclear; the

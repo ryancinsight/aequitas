@@ -62,7 +62,7 @@ fn prior_wire_vocabulary_and_new_ct_names_are_stable() {
         "hu_difference",
         "shifted_ct_number",
         "turnover_rate",
-        "first_order_rate",
+        "first_order_rate_constant",
         "apparent_power",
         "angular_wavenumber",
         "elastic_modulus",

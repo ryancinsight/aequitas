@@ -255,7 +255,11 @@ fn elastic_modulus_uses_the_pascal_family_and_bridges_pressure() {
 #[test]
 fn new_semantic_tags_extend_the_vocabulary_in_order() {
     for (name, tag, discriminant) in [
-        ("first_order_rate", SemanticTag::FirstOrderRateConstant, 35),
+        (
+            "first_order_rate_constant",
+            SemanticTag::FirstOrderRateConstant,
+            35,
+        ),
         ("apparent_power", SemanticTag::ApparentPower, 36),
         ("angular_wavenumber", SemanticTag::AngularWavenumber, 37),
         ("elastic_modulus", SemanticTag::ElasticModulus, 38),
@@ -263,7 +267,5 @@ fn new_semantic_tags_extend_the_vocabulary_in_order() {
         assert_eq!(SemanticTag::from_name(name), Some(tag));
         assert_eq!(tag.name(), name);
         assert_eq!(tag.discriminant(), discriminant);
-        // Framed coordinate records bound names at the longest prior name.
-        assert!(name.len() <= "temperature_difference".len());
     }
 }

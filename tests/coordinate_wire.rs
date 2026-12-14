@@ -190,25 +190,31 @@ fn wire_dimension_does_not_narrow_signed_range_endpoints() {
 
 #[test]
 fn coordinate_wire_preserves_semantic_name_length_boundary() {
-    let delta = CoordinateDescriptor::linear::<dimensions::TemperatureDifference, units::Celsius>();
-    // The current longest semantic names have 22 ASCII bytes.
-    assert_eq!("temperature_difference".len(), 22);
-    assert_eq!("activity_concentration".len(), 22);
-    let mut wire = [0_u8; 56];
-    assert_eq!(delta.wire_len(), 55);
-    delta.encode(&mut wire[..55]).expect("encode longest name");
-    assert_eq!(&wire[33..55], b"temperature_difference");
-    assert_eq!(CoordinateDescriptor::decode(&wire[..55]), Ok(delta));
+    let rate =
+        CoordinateDescriptor::linear::<dimensions::FirstOrderRateConstant, units::PerSecond>();
+    // The current longest semantic name has 25 ASCII bytes.
+    assert_eq!("first_order_rate_constant".len(), 25);
+    let mut wire = [0_u8; 59];
+    assert_eq!(rate.wire_len(), 58);
+    rate.encode(&mut wire[..58]).expect("encode longest name");
+    assert_eq!(&wire[33..58], b"first_order_rate_constant");
+    assert_eq!(CoordinateDescriptor::decode(&wire[..58]), Ok(rate));
     assert_eq!(
         CoordinateDescriptor::decode(&wire[..33]),
         Err(CoordinateWireError::Length)
     );
     assert_eq!(
-        CoordinateDescriptor::decode(&wire[..54]),
+        CoordinateDescriptor::decode(&wire[..57]),
         Err(CoordinateWireError::Semantic)
     );
     assert_eq!(
         CoordinateDescriptor::decode(&wire),
         Err(CoordinateWireError::Length)
     );
+
+    // A shorter name still round-trips at its own length.
+    let delta = CoordinateDescriptor::linear::<dimensions::TemperatureDifference, units::Celsius>();
+    assert_eq!(delta.wire_len(), 55);
+    delta.encode(&mut wire[..55]).expect("encode shorter name");
+    assert_eq!(CoordinateDescriptor::decode(&wire[..55]), Ok(delta));
 }

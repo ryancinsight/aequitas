@@ -6,9 +6,9 @@
 constant, a reactive-power value for an apparent-power rating, `1/λ` for
 `2π/λ`, and a pressure for a modulus. Four appended semantic markers (wire
 tags 35–38) separate them, with no value storage. The prior 35 names keep
-their order. Each new name is at most 22 bytes, the longest earlier name,
-so the framed coordinate-record bound is unchanged. For that reason the
-first-order tag is `first_order_rate`. Public tests check laws against
+their order. The first-order tag is `first_order_rate_constant`, which at
+25 bytes raises the vocabulary-derived coordinate name bound from 22; records
+are variable-length, so earlier records decode unchanged. Public tests check laws against
 closed forms, unit scales by bits, additivity, tag identity and rejected
 cross-tag assignment.
 
