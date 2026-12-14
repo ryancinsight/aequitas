@@ -6,8 +6,10 @@
 //!
 //! The bulk modulus enters as a [`Pressure`](super::super::quantities::Pressure):
 //! `K = −V·dp/dV` carries pressure units, and engineers quote it in Pa/GPa.
-//! A dedicated modulus semantic belongs with a Proteus-driven material
-//! need; the dimension here is exact.
+//! A material modulus typed as
+//! [`ElasticModulus`](super::super::quantities::ElasticModulus) passes
+//! through its explicit
+//! [`pressure`](super::super::quantities::ElasticModulus::pressure) bridge.
 
 use eunomia::FloatElement;
 

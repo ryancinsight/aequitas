@@ -7,8 +7,10 @@
 
 pub mod acoustics;
 pub mod chemistry;
+pub mod elasticity;
 pub mod electromagnetism;
 pub mod equilibrium;
+pub mod first_order;
 pub mod fluid;
 pub mod gravitation;
 pub mod mechanics;
@@ -21,4 +23,5 @@ pub mod relativity;
 pub mod rotation;
 pub mod statistical;
 pub mod thermal;
+pub mod wavenumber;
 pub mod waves;

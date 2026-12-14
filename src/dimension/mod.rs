@@ -27,6 +27,10 @@ pub use model::{
     InformationSemantics, LuminanceSemantics, LuminousFluxSemantics, RadianceSemantics,
     RadiantIntensitySemantics, ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
 };
+pub use model::{
+    AngularWavenumberSemantics, ApparentPowerSemantics, ElasticModulusSemantics,
+    FirstOrderRateConstantSemantics,
+};
 pub use pow::PowDimension;
 pub use root::{CbrtDimension, SqrtDimension};
 pub(crate) use semantics::AdditiveSemantics;

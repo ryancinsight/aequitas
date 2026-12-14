@@ -12,6 +12,10 @@ use super::{
     SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
     TemperatureDifferenceSemantics, TorqueSemantics, TurnoverRateSemantics,
 };
+use super::{
+    AngularWavenumberSemantics, ApparentPowerSemantics, ElasticModulusSemantics,
+    FirstOrderRateConstantSemantics,
+};
 
 macro_rules! semantic_tags {
     ($( $(#[$attribute:meta])* $variant:ident => $name:literal),+ $(,)?) => {
@@ -135,6 +139,15 @@ semantic_tags! {
     ShiftedCtNumber => "shifted_ct_number",
     /// Catalytic turnover per active site.
     TurnoverRate => "turnover_rate",
+    /// First-order rate constant. The wire name stays within the 22-byte
+    /// longest name that framed coordinate records already bound.
+    FirstOrderRateConstant => "first_order_rate",
+    /// Apparent power in volt amperes.
+    ApparentPower => "apparent_power",
+    /// Angular wavenumber in radians per metre.
+    AngularWavenumber => "angular_wavenumber",
+    /// Elastic modulus of a material.
+    ElasticModulus => "elastic_modulus",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -201,6 +214,10 @@ tagged_semantics! {
     ReactivePowerSemantics => ReactivePower, additive;
     SolidAngleSemantics => SolidAngle, additive;
     TorqueSemantics => Torque, additive;
+    FirstOrderRateConstantSemantics => FirstOrderRateConstant, additive;
+    ApparentPowerSemantics => ApparentPower, additive;
+    AngularWavenumberSemantics => AngularWavenumber, additive;
+    ElasticModulusSemantics => ElasticModulus, additive;
 }
 
 impl SemanticTag {
@@ -246,6 +263,10 @@ impl SemanticTag {
             Self::HuDifference => 32,
             Self::ShiftedCtNumber => 33,
             Self::TurnoverRate => 34,
+            Self::FirstOrderRateConstant => 35,
+            Self::ApparentPower => 36,
+            Self::AngularWavenumber => 37,
+            Self::ElasticModulus => 38,
         }
     }
 }

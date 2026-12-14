@@ -62,6 +62,7 @@ crate::quantity_classes! {
         EnergyPerVolume: dimensions::EnergyPerVolume,
     },
     Stress: dimensions::Stress,
+    ElasticModulus: dimensions::ElasticModulus,
     PressureRate: dimensions::PressureRate {
         VolumetricPowerDensity: dimensions::VolumetricPowerDensity,
     },
@@ -141,6 +142,7 @@ crate::quantity_classes! {
     Activity: dimensions::Activity,
     DecayConstant: dimensions::DecayConstant,
     TurnoverRate: dimensions::TurnoverRate,
+    FirstOrderRateConstant: dimensions::FirstOrderRateConstant,
     ActivityConcentration: dimensions::ActivityConcentration,
     DoseEquivalent: dimensions::DoseEquivalent,
     DoseEquivalentRate: dimensions::DoseEquivalentRate,
@@ -165,7 +167,9 @@ crate::quantity_classes! {
     RadiantIntensity: dimensions::RadiantIntensity,
     Radiance: dimensions::Radiance,
     ReactivePower: dimensions::ReactivePower,
+    ApparentPower: dimensions::ApparentPower,
     LuminousEfficacy: dimensions::LuminousEfficacy,
     Information: dimensions::Information,
+    AngularWavenumber: dimensions::AngularWavenumber,
     StefanBoltzmannCoefficient: dimensions::StefanBoltzmannCoefficient,
 }

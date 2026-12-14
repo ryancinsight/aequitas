@@ -131,6 +131,19 @@ impl LinearUnit<dimensions::ReciprocalTime> for PerSecond {
     const SCALE: f64 = 1.0;
 }
 
+// The same token reads the tagged first-order rates, as `Kelvin` reads both
+// an absolute temperature and a difference: the unit carries the scale, the
+// quantity type carries the meaning.
+impl LinearUnit<dimensions::FirstOrderRateConstant> for PerSecond {
+    const SYMBOL: &'static str = "s⁻¹";
+    const SCALE: f64 = 1.0;
+}
+
+impl LinearUnit<dimensions::DecayConstant> for PerSecond {
+    const SYMBOL: &'static str = "s⁻¹";
+    const SCALE: f64 = 1.0;
+}
+
 linear_units! {
     /// m³/(mol·s), the coherent second-order mass-action coefficient unit.
     CubicMeterPerMoleSecond, SecondOrderRateCoefficient, "m³/(mol·s)", 1.0;

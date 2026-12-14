@@ -12,6 +12,9 @@ use aequitas::systems::si::quantities::{
     ReciprocalVolume, SolidAngle, SpringStiffness, Stress, SurfaceTension, TemperatureDifference,
     Torque, TurnoverRate,
 };
+use aequitas::systems::si::quantities::{
+    AngularWavenumber, ApparentPower, ElasticModulus, FirstOrderRateConstant,
+};
 
 macro_rules! additive {
     ($($quantity:ident),+ $(,)?) => {
@@ -64,5 +67,9 @@ fn every_linear_marker_adds_and_subtracts_like_values() {
         ReactivePower,
         Information,
         TemperatureDifference,
+        FirstOrderRateConstant,
+        ApparentPower,
+        AngularWavenumber,
+        ElasticModulus,
     );
 }

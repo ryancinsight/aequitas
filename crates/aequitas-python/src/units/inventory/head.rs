@@ -250,6 +250,12 @@ crate::quantity_inventory! {
         @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
         @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    elastic_modulus => ElasticModulus, dimensions::ElasticModulus {
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        Pascal: units::Pascal,
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
     pressure_rate => PressureRate, dimensions::PressureRate {
         PascalPerSecond: units::PascalPerSecond,
     },
@@ -332,5 +338,8 @@ crate::quantity_inventory! {
         Milligray: units::Milligray,
         Rad: units::Rad,
         @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
+        JoulePerKilogram: units::JoulePerKilogram,
     },
 }

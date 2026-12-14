@@ -4,7 +4,13 @@
 //! estimate. The definitions and any irrational ratios are stored as
 //! binary64 metadata and converted by the selected scalar's native operations.
 
-use crate::{systems::si::dimensions, unit::LinearUnit};
+use crate::{
+    systems::si::dimensions,
+    unit::{
+        LinearUnit, UnitDimension,
+        private::{Named, Sealed},
+    },
+};
 
 use super::Degree;
 
@@ -60,7 +66,8 @@ linear_units! {
     NauticalMile, Length, "nmi", NAUTICAL_MILE_IN_METERS;
     /// Astronomical unit, exactly 149 597 870 700 metres.
     AstronomicalUnit, Length, "au", 149_597_870_700.0;
-    /// Volt ampere, expressed here as the coherent unit of reactive power.
+    /// Volt ampere, the coherent unit of apparent power and, per SI
+    /// Brochure Table 8 note (n), of reactive power.
     VoltAmpere, ReactivePower, "V·A", 1.0;
     /// Var, the special name of the volt ampere for reactive power.
     Var, ReactivePower, "var", <VoltAmpere as LinearUnit<dimensions::ReactivePower>>::SCALE;
@@ -70,4 +77,49 @@ linear_units! {
     PartsPerMillion, Dimensionless, "ppm", 1.0e-6;
     /// Bit, the information unit used in the brochure's prefix example.
     Bit, Information, "bit", 1.0;
+}
+
+// One volt-ampere token reads reactive and apparent power, as `Kelvin` reads
+// a temperature and a difference; the quantity type keeps `Q` and `S` apart.
+impl LinearUnit<dimensions::ApparentPower> for VoltAmpere {
+    const SYMBOL: &'static str = "V·A";
+    const SCALE: f64 = 1.0;
+}
+
+/// Per minute: a first-order rate of one e-fold per 60 s.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PerMinute;
+impl Sealed for PerMinute {}
+impl Named for PerMinute {}
+impl UnitDimension for PerMinute {
+    type Dimension = dimensions::FirstOrderRateConstant;
+}
+
+impl LinearUnit<dimensions::FirstOrderRateConstant> for PerMinute {
+    const SYMBOL: &'static str = "min⁻¹";
+    const SCALE: f64 = 1.0 / MINUTE_IN_SECONDS;
+}
+
+impl LinearUnit<dimensions::DecayConstant> for PerMinute {
+    const SYMBOL: &'static str = "min⁻¹";
+    const SCALE: f64 = 1.0 / MINUTE_IN_SECONDS;
+}
+
+/// Per hour: a first-order rate of one e-fold per 3600 s.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PerHour;
+impl Sealed for PerHour {}
+impl Named for PerHour {}
+impl UnitDimension for PerHour {
+    type Dimension = dimensions::FirstOrderRateConstant;
+}
+
+impl LinearUnit<dimensions::FirstOrderRateConstant> for PerHour {
+    const SYMBOL: &'static str = "h⁻¹";
+    const SCALE: f64 = 1.0 / HOUR_IN_SECONDS;
+}
+
+impl LinearUnit<dimensions::DecayConstant> for PerHour {
+    const SYMBOL: &'static str = "h⁻¹";
+    const SCALE: f64 = 1.0 / HOUR_IN_SECONDS;
 }

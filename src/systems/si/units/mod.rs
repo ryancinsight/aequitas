@@ -29,8 +29,8 @@ pub use scaled::{
 };
 
 pub use scaled_electrical::{
-    Microfarad, MicrofaradPerSquareCentimeter, Millisiemens, MillisiemensPerSquareCentimeter,
-    Millivolt,
+    MicroamperePerSquareCentimeter, Microfarad, MicrofaradPerSquareCentimeter, Millisiemens,
+    MillisiemensPerSquareCentimeter, Millivolt,
 };
 
 mod physical_constants;
@@ -47,8 +47,8 @@ pub use brochure::{
 pub use non_si::{
     Angstrom, Arcminute, Arcsecond, ArcsecondAs, Are, AstronomicalUnit, AtomicMassUnit, Barn, Bit,
     Dalton, Day, DegreeOfArc, Gal, Hectare, Hour, Inch, Liter, LiterLowercase, Minute,
-    NauticalMile, PartsPerMillion, Percent, Tonne, TurnoversPerMinute, TurnoversPerSecond, Var,
-    VoltAmpere,
+    NauticalMile, PartsPerMillion, PerHour, PerMinute, Percent, Tonne, TurnoversPerMinute,
+    TurnoversPerSecond, Var, VoltAmpere,
 };
 
 mod power_products;
