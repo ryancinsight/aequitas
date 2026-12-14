@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.1
+
+### Added
+- [patch] Typed second- and third-order mass-action coefficients
+  (`SecondOrderRateCoefficient`, m³/(mol·s); `ThirdOrderRateCoefficient`,
+  m⁶/(mol²·s)) with coherent and litre-based units (`CubicMeterPerMoleSecond`,
+  `LiterPerMoleSecond`, `SexticMeterPerSquareMoleSecond`,
+  `SquareLiterPerSquareMoleSecond`). `k₂·c·c` and `k₃·c·c·c` close to
+  `ReactionRate`. Additive only, so `^0.9` consumers resolve it unchanged.
+  Units are declared through the shared `linear_units!` catalog (#208).
+
 ## 0.9.0 (core candidate)
 
 ### Added

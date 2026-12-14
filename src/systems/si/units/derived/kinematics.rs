@@ -130,3 +130,14 @@ impl LinearUnit<dimensions::ReciprocalTime> for PerSecond {
     const SYMBOL: &'static str = "s⁻¹";
     const SCALE: f64 = 1.0;
 }
+
+linear_units! {
+    /// m³/(mol·s), the coherent second-order mass-action coefficient unit.
+    CubicMeterPerMoleSecond, SecondOrderRateCoefficient, "m³/(mol·s)", 1.0;
+    /// L/(mol·s), the conventional second-order coefficient unit (M⁻¹·s⁻¹).
+    LiterPerMoleSecond, SecondOrderRateCoefficient, "L/(mol·s)", super::super::non_si::LITER_IN_CUBIC_METERS;
+    /// m⁶/(mol²·s), the coherent third-order mass-action coefficient unit.
+    SexticMeterPerSquareMoleSecond, ThirdOrderRateCoefficient, "m⁶/(mol²·s)", 1.0;
+    /// L²/(mol²·s), the conventional third-order coefficient unit (M⁻²·s⁻¹).
+    SquareLiterPerSquareMoleSecond, ThirdOrderRateCoefficient, "L²/(mol²·s)", 1.0e-6;
+}

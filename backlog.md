@@ -1,5 +1,9 @@
 # Aequitas backlog
 
+## Core 0.9.1 · reaction-order coefficients
+
+- [x] [patch] Second- and third-order mass-action coefficients and units (#208).
+
 ## Core 0.9.0 · catalytic turnover
 
 - [x] [minor] Separate enzyme turnover from sampling frequency for
