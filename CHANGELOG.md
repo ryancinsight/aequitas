@@ -40,10 +40,12 @@ pieces horae uses for an instant. This change is not published and is not tagged
   `TurbulentDissipationRate` and `EnergyDensity`, with the products
   `μ·γ̇ → Stress`, `p/ρ → KinematicPressure`, `k/ν → ShearRate` and
   `k²/ε → KinematicViscosity` (#231).
-- [minor] CF calendar elapsed time (`elapsed_seconds`, `elapsed_time`) and
-  `Calibration` (`stored * scale + offset`). horae keeps `Instant`; aequitas
-  does not add a time-point type. `SampleRate` is distinct from `Frequency`.
-  See ADR 0024 (#248).
+- [minor] Calendar elapsed time (`elapsed_seconds`, `elapsed_time`) and
+  `Calibration` (`stored * scale + offset`). A day is 86400 s on every
+  calendar. `month` and `year` follow cftime: `360_day` has a 30-day month
+  and a 360-day year, `noleap`/`365_day` has a 365-day year and no month,
+  and the other calendars reject both units. horae keeps `Instant`.
+  `SampleRate` is distinct from `Frequency`. See ADR 0024 (#248).
 - [minor] `Byte` on `Information`, with decimal and binary prefixes, and
   `Quantity<u64>::try_from_unit` / `Quantity<usize>::try_from_unit` for scales
   that are positive integers. `1 KiB = 8192 bit`, and `2^53 + 1` bytes

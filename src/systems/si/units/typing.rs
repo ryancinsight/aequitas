@@ -10,9 +10,9 @@ use crate::{
 };
 
 use super::{
-    Angstrom, Centimeter, Hertz, Inch, JoulePerCubicMeter, JoulePerKilogram, Kilometer, Kilopascal,
-    Megapascal, Meter, Millimeter, Nanometer, One, Pascal, PerSecond, Percent,
-    SquareMeterPerSecond,
+    Angstrom, Bar, Centimeter, Hertz, Inch, JoulePerCubicMeter, JoulePerKilogram, Kilometer,
+    Kilopascal, Megapascal, Meter, Millimeter, MillimeterOfMercury, Nanometer, One, Pascal,
+    PerSecond, Percent, PoundPerSquareInch, SquareMeterPerSecond, StandardAtmosphere,
     non_si::{HOUR_IN_SECONDS, LITER_IN_CUBIC_METERS, MINUTE_IN_SECONDS},
 };
 
@@ -27,6 +27,30 @@ macro_rules! share_scale {
 
 share_scale!(
     Pascal,
+    dimensions::Pressure,
+    dimensions::AbsolutePressure,
+    dimensions::PressureDifference,
+);
+share_scale!(
+    Bar,
+    dimensions::Pressure,
+    dimensions::AbsolutePressure,
+    dimensions::PressureDifference,
+);
+share_scale!(
+    StandardAtmosphere,
+    dimensions::Pressure,
+    dimensions::AbsolutePressure,
+    dimensions::PressureDifference,
+);
+share_scale!(
+    PoundPerSquareInch,
+    dimensions::Pressure,
+    dimensions::AbsolutePressure,
+    dimensions::PressureDifference,
+);
+share_scale!(
+    MillimeterOfMercury,
     dimensions::Pressure,
     dimensions::AbsolutePressure,
     dimensions::PressureDifference,

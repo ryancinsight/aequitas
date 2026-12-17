@@ -139,6 +139,47 @@ fn an_interval_translates_an_absolute_temperature() {
 }
 
 #[test]
+fn position_and_absolute_pressure_follow_the_affine_laws() {
+    Python::attach(|py| {
+        let origin = PyQuantity::from_base(1.0, <dimensions::Position as TaggedDimension>::TAG);
+        let place = PyQuantity::from_base(4.0, <dimensions::Position as TaggedDimension>::TAG);
+        let step = PyQuantity::from_base(2.0, <dimensions::Length as TaggedDimension>::TAG);
+        let span = place
+            .__sub__(&origin.into_pyobject(py).expect("bind"))
+            .expect("position minus position");
+        assert_exact(span.base_value(), 3.0);
+        assert_eq!(span.tag(), <dimensions::Length as TaggedDimension>::TAG);
+        let moved = origin
+            .__add__(&step.into_pyobject(py).expect("bind"))
+            .expect("position plus length");
+        assert_eq!(moved.tag(), origin.tag());
+        let rejected = origin.__add__(&place.into_pyobject(py).expect("bind"));
+        assert!(rejected.is_err(), "two positions do not add");
+        let scaled = origin.__mul__(&2.0_f64.into_pyobject(py).expect("bind"));
+        assert!(scaled.is_err(), "a number does not scale a position");
+
+        let high =
+            PyQuantity::from_base(3.0, <dimensions::AbsolutePressure as TaggedDimension>::TAG);
+        let low =
+            PyQuantity::from_base(1.0, <dimensions::AbsolutePressure as TaggedDimension>::TAG);
+        let gap = high
+            .__sub__(&low.into_pyobject(py).expect("bind"))
+            .expect("absolute minus absolute");
+        assert_eq!(
+            gap.tag(),
+            <dimensions::PressureDifference as TaggedDimension>::TAG
+        );
+        let summed = high.__add__(&low.into_pyobject(py).expect("bind"));
+        assert!(summed.is_err(), "two absolute pressures do not add");
+        let doubled = high
+            .__mul__(&2.0_f64.into_pyobject(py).expect("bind"))
+            .expect("absolute pressure scales");
+        assert_eq!(doubled.tag(), high.tag());
+        assert_exact(doubled.base_value(), 6.0);
+    });
+}
+
+#[test]
 fn sqrt_halves_the_dimension_and_rejects_an_odd_one() {
     let area = PyQuantity::from_base(9.0, <dimensions::Area as TaggedDimension>::TAG);
     let side = area.sqrt().expect("area halves exactly");

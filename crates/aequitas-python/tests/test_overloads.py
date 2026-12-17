@@ -24,7 +24,7 @@ import pyaequitas as aq
 STUB = Path(aq.__file__).with_name("_pyaequitas.pyi")
 CLASS_RE = re.compile(r"^class (\w+)\((?:Quantity|_AdditiveQuantity)\):$")
 BINARY_RE = re.compile(
-    r"^    def (__mul__|__rmul__|__truediv__|__rtruediv__)\(self, other: (\w+)\) -> (\w+): \.\.\.$"
+    r"^    def (__mul__|__rmul__|__truediv__|__rtruediv__)\(self, other: (.+)\) -> (\w+): \.\.\.$"
 )
 POWER_RE = re.compile(
     r"^    def __pow__\(self, exponent: Literal\[(-?\d+)\], modulo: None = \.\.\.\) -> (\w+): \.\.\.$"
@@ -50,12 +50,24 @@ def _declarations() -> list[tuple[str, str, object, str]]:
         if current is None:
             continue
         if match := BINARY_RE.match(line):
-            declared.append((current, match[1], match[2], match[3]))
+            # The catch-all accepts plain `Quantity`. It is the fallback, not
+            # a claim about a named product.
+            if "Quantity" in match[2]:
+                continue
+            for operand in _split_union(match[2]):
+                declared.append((current, match[1], operand, match[3]))
         elif match := POWER_RE.match(line):
             declared.append((current, "__pow__", int(match[1]), match[2]))
         elif match := UNARY_RE.match(line):
             declared.append((current, match[1], None, match[2]))
     return declared
+
+
+def _split_union(operand: str) -> list[str]:
+    """Operands of one overload. A `Union` is several named classes or `float`."""
+    if operand.startswith("Union[") and operand.endswith("]"):
+        return [part.strip() for part in operand[len("Union[") : -1].split(",")]
+    return [operand]
 
 
 def _sample(name: str) -> aq.Quantity:
@@ -84,14 +96,23 @@ def test_each_declared_result_is_the_class_the_runtime_returns(
 
 
 def test_every_named_product_and_quotient_is_declared() -> None:
-    declared = {
-        (cls, method, operand): result
+    declared_rows = [
+        (cls, method, operand, result)
         for cls, method, operand, result in _declarations()
         if method in ("__mul__", "__truediv__") and operand != "float"
+    ]
+    declared = {(cls, method, operand): result for cls, method, operand, result in declared_rows}
+    # A class with no precise quantity operand was over mypy's overload cap.
+    # Its products type as `Quantity`, so pair completeness does not apply.
+    precise = {
+        method: {cls for cls, declared_method, _, _ in declared_rows if declared_method == method}
+        for method in ("__mul__", "__truediv__")
     }
     classes = sorted(set(aq.CLASSES.values()), key=lambda cls: cls.__name__)
     wrong = []
     for left, right, method in itertools.product(classes, classes, ("__mul__", "__truediv__")):
+        if left.__name__ not in precise[method]:
+            continue
         produced = type(getattr(SAMPLES[left], method)(SAMPLES[right]))
         key = (left.__name__, method, right.__name__)
         expected = None if produced is aq.Quantity else produced.__name__

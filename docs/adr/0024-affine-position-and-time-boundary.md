@@ -34,13 +34,13 @@ instant plus a `Time` is an instant. Aequitas supplies the pieces that instant
 needs:
 
 - `Time`, including the day of 86400 seconds.
-- `calendar::elapsed_seconds` and `elapsed_time`, which convert a CF count of
-  seconds, minutes, hours, days, months or years into a `Time`. A day and
-  smaller units are the same on every supported calendar. A month is one
-  twelfth of the calendar's mean year: 365.2425 days for `standard` and
-  `proleptic_gregorian`, 365 for `noleap`/`365_day`, 366 for `all_leap`/`366_day`,
-  360 for `360_day`, and 365.25 for `julian`. Turning a year-month-day into
-  that count, including the 1582 cutover, stays in horae.
+- `calendar::elapsed_seconds` and `elapsed_time`, which convert a count of
+  seconds, minutes, hours or days into a `Time`. A day is 86400 seconds on
+  every supported calendar. `month` and `year` follow cftime, not each
+  calendar's mean year and not the UDUNITS tropical year: `360_day` has a
+  30-day month and a 360-day year, `noleap`/`365_day` has a 365-day year and
+  no month, and the other calendars reject both units. Turning a
+  year-month-day into a day count, including the 1582 cutover, stays in horae.
 - `Calibration<D>`, the map `physical = stored * scale + offset` used by NWB,
   CF `scale_factor`/`add_offset` and FITS `BSCALE`/`BZERO`.
 - `SampleRate`, a reciprocal-time marker distinct from `Frequency`.

@@ -32,6 +32,14 @@ QUANTITY_RE = re.compile(
 UNIT_IMPL_RE = re.compile(
     r"impl LinearUnit<dimensions::(?P<dimension>\w+)> for (?P<unit>\w+)"
 )
+# `share_scale!` copies an existing LinearUnit onto more dimensions. The
+# expansion is not text the impl regex can see, so the invocation is parsed
+# on its own. The source dimension already has a literal impl.
+SHARE_SCALE_RE = re.compile(
+    r"^share_scale!\(\s*(?P<unit>\w+)\s*,\s*dimensions::\w+\s*,(?P<rest>.*?)\);",
+    re.M | re.S,
+)
+SHARE_DIM_RE = re.compile(r"dimensions::(?P<dimension>\w+)")
 # Each catalog declaration expands its sealed marker and canonical LinearUnit.
 LINEAR_CATALOG_RE = re.compile(r"^linear_units! \{(?P<entries>.*?)^}", re.M | re.S)
 LINEAR_CATALOG_UNIT_RE = re.compile(r"^    (?P<unit>\w+), (?P<dimension>\w+), ", re.M)
@@ -81,6 +89,11 @@ def collect_units(root: Path) -> dict[str, list[str]]:
         source = read(path)
         for match in UNIT_IMPL_RE.finditer(source):
             units.setdefault(match["dimension"], []).append(match["unit"])
+        for match in SHARE_SCALE_RE.finditer(source):
+            for dimension in SHARE_DIM_RE.finditer(match["rest"]):
+                markers = units.setdefault(dimension["dimension"], [])
+                if match["unit"] not in markers:
+                    markers.append(match["unit"])
         for catalog in LINEAR_CATALOG_RE.finditer(source):
             for match in LINEAR_CATALOG_UNIT_RE.finditer(catalog["entries"]):
                 units.setdefault(match["dimension"], []).append(match["unit"])
@@ -321,6 +334,62 @@ def render_classes(classes: list[tuple[str, str, list[tuple[str, str]]]]) -> str
     return "\n".join(lines) + "\n"
 
 
+# mypy refuses to check overlap once one method has 50 overload items
+# (`performance-limit`). Grouping operands that share a result into one
+# `Union` keeps ordinary classes under that cap. A class whose grouped
+# products still would not fit keeps the float scaling overload and the
+# catch-all; those products type as `Quantity`, which is sound.
+OVERLOAD_ITEM_LIMIT = 48
+
+# Affine points and the intervals that translate them. A point is not an
+# `_AdditiveQuantity`: two points do not add, and their difference is the
+# interval. `Position` is not scaled by a bare number.
+AFFINE_PAIRS = (
+    ("ThermodynamicTemperature", "TemperatureDifference"),
+    ("Position", "Length"),
+    ("AbsolutePressure", "PressureDifference"),
+)
+UNSCALABLE = frozenset({"Position"})
+
+
+def grouped_overloads(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Collapse operands that share a result into one `Union` overload."""
+    order: list[str] = []
+    members: dict[str, list[str]] = {}
+    for operand, result in pairs:
+        bucket = members.get(result)
+        if bucket is None:
+            order.append(result)
+            members[result] = [operand]
+        elif operand not in bucket:
+            bucket.append(operand)
+    rendered: list[tuple[str, str]] = []
+    for result in order:
+        operands = members[result]
+        operand = operands[0] if len(operands) == 1 else "Union[" + ", ".join(operands) + "]"
+        rendered.append((operand, result))
+    return rendered
+
+
+def within_overload_budget(grouped: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Drop quantity products when the grouped list would exceed mypy's cap.
+
+    A float scaling overload stays: it is one item, and the catch-all is the
+    other. Products of two quantities then type as `Quantity`.
+    """
+    if len(grouped) + 1 <= OVERLOAD_ITEM_LIMIT:
+        return grouped
+    kept: list[tuple[str, str]] = []
+    for operand, result in grouped:
+        if operand == "float":
+            kept.append((operand, result))
+        elif operand.startswith("Union[") and operand.endswith("]"):
+            parts = [part.strip() for part in operand[len("Union[") : -1].split(",")]
+            if "float" in parts:
+                kept.append(("float", result))
+    return kept
+
+
 def overloads(method: str, precise: list[tuple[str, str]]) -> list[str]:
     """One method's overloads: the precise cases, then the catch-all.
 
@@ -329,7 +398,7 @@ def overloads(method: str, precise: list[tuple[str, str]]) -> list[str]:
     override, because no single overload accepts `Union[Quantity, float]`.
     """
     lines = []
-    for operand, result in precise:
+    for operand, result in within_overload_budget(grouped_overloads(precise)):
         lines += ["    @overload", f"    def {method}(self, other: {operand}) -> {result}: ..."]
     lines += ["    @overload", f"    def {method}(self, other: Union[Quantity, float]) -> Quantity: ..."]
     return lines
@@ -356,9 +425,14 @@ def render_extension_stub(
         powers = [(power, named[t]) for power in LITERAL_POWERS if (t := raise_to(tag, power)) in named]
 
         # Scaling by a bare number keeps the dimension, so it keeps the class.
-        body = overloads("__mul__", [*products, ("float", name)])
-        body += overloads("__rmul__", [("float", name)])
-        body += overloads("__truediv__", [*quotients, ("float", name)])
+        # A position is a coordinate: Rust rejects `Position * 2.0`.
+        scalable = name not in UNSCALABLE
+        mul_pairs = [*products, ("float", name)] if scalable else products
+        div_pairs = [*quotients, ("float", name)] if scalable else quotients
+        body = overloads("__mul__", mul_pairs)
+        if scalable:
+            body += overloads("__rmul__", [("float", name)])
+        body += overloads("__truediv__", div_pairs)
         if reciprocal:
             body += overloads("__rtruediv__", [("float", reciprocal)])
         for power, result in powers:
@@ -375,17 +449,25 @@ def render_extension_stub(
         if reciprocal:
             body.append(f"    def reciprocal(self) -> {reciprocal}: ...")
 
-        point, interval = "ThermodynamicTemperature", "TemperatureDifference"
-        affine = {
-            point: {"__add__": [(interval, point)], "__sub__": [(point, interval), (interval, point)]},
-            interval: {"__add__": [(point, point), (interval, interval)], "__sub__": [(interval, interval)]},
-        }
-        for method, cases in affine.get(name, {}).items():
+        affine: dict[str, list[tuple[str, str]]] = {}
+        for point, interval in AFFINE_PAIRS:
+            if name == point:
+                affine = {
+                    "__add__": [(interval, point)],
+                    "__sub__": [(point, interval), (interval, point)],
+                }
+            elif name == interval:
+                affine = {
+                    "__add__": [(point, point), (interval, interval)],
+                    "__sub__": [(interval, interval)],
+                }
+        for method, cases in affine.items():
             for operand, result in cases:
                 if len(cases) > 1:
                     body.append("    @overload")
                 body.append(f"    def {method}(self, other: {operand}) -> {result}: ...")
-        base = "Quantity" if name in affine else "_AdditiveQuantity"
+        points_and_intervals = {name for pair in AFFINE_PAIRS for name in pair}
+        base = "Quantity" if name in points_and_intervals else "_AdditiveQuantity"
         lines.append(f"class {name}({base}):")
         lines.extend(body)
         lines.extend(f"{alias} = {name}" for alias, _alias_dimension in aliases)

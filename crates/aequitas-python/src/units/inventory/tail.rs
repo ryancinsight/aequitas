@@ -29,6 +29,7 @@ crate::quantity_inventory! {
         PascalSecond: units::PascalSecond,
     },
     kinematic_viscosity => KinematicViscosity, dimensions::KinematicViscosity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
     },
     mass_diffusivity => MassDiffusivity, dimensions::MassDiffusivity {
         SquareMeterPerSecond: units::SquareMeterPerSecond,
@@ -237,17 +238,24 @@ crate::quantity_inventory! {
         WattPerSquareMeterKelvinToFourth: units::WattPerSquareMeterKelvinToFourth,
     },
     turbulent_kinetic_energy => TurbulentKineticEnergy, dimensions::TurbulentKineticEnergy {
+        JoulePerKilogram: units::JoulePerKilogram,
     },
     kinematic_pressure => KinematicPressure, dimensions::KinematicPressure {
+        JoulePerKilogram: units::JoulePerKilogram,
     },
     turbulent_dissipation_rate => TurbulentDissipationRate, dimensions::TurbulentDissipationRate {
         SquareMeterPerSecondCubed: units::SquareMeterPerSecondCubed,
     },
     energy_density => EnergyDensity, dimensions::EnergyDensity {
+        JoulePerCubicMeter: units::JoulePerCubicMeter,
     },
     volume_fraction => VolumeFraction, dimensions::VolumeFraction {
+        One: units::One,
+        Percent: units::Percent,
     },
     fraction => Fraction, dimensions::VolumeFraction {
+        One: units::One,
+        Percent: units::Percent,
     },
     reynolds_number => ReynoldsNumber, dimensions::ReynoldsNumber {
     },

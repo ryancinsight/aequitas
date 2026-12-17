@@ -6,11 +6,13 @@
 //! it does not turn a year-month-day date into a count: that calendar
 //! arithmetic, including the 1582 Gregorian cutover, stays with horae.
 //!
-//! A day is 86400 seconds on every calendar listed here. A month is one
-//! twelfth of that calendar's mean year, which is the CF convention for the
-//! `month` and `year` units (not a particular calendar month). `standard` and
-//! `proleptic_gregorian` share the mean Gregorian year of 365.2425 days; they
-//! differ only in the date algorithm horae owns.
+//! A day is 86400 seconds on every calendar listed here. `month` and `year`
+//! are defined only where cftime defines them as an exact run of days:
+//! `360_day` has a 30-day month and a 360-day year, and `noleap` / `365_day`
+//! has a 365-day year and no month. Every other calendar rejects both units.
+//! This is not the UDUNITS tropical year (365.242198781 days) that CF §4.4
+//! uses for `year` on every calendar; that factor is not an integer second
+//! count. Day and smaller units are unaffected.
 
 use core::fmt;
 
@@ -22,17 +24,17 @@ use super::quantities::Time;
 /// CF `calendar` attribute.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Calendar {
-    /// `standard` or `gregorian`: mean year 365.2425 days.
+    /// `standard` or `gregorian`. Month and year units are not defined.
     Standard,
-    /// `proleptic_gregorian`: the same mean year. The date cutover differs.
+    /// `proleptic_gregorian`. Month and year units are not defined.
     ProlepticGregorian,
     /// `noleap` or `365_day`.
     NoLeap,
     /// `all_leap` or `366_day`.
     AllLeap,
-    /// `360_day`: twelve months of 30 days.
+    /// `360_day`: twelve months of 30 days. The only calendar here with a month unit.
     ThreeSixtyDay,
-    /// `julian`: mean year 365.25 days.
+    /// `julian`. Month and year units are not defined.
     Julian,
 }
 
@@ -47,9 +49,9 @@ pub enum CalendarDuration {
     Hour,
     /// 86400 seconds, on every calendar in [`Calendar`].
     Day,
-    /// One twelfth of the calendar's mean year.
+    /// A month, only where cftime defines one (`360_day`: 30 days).
     Month,
-    /// The calendar's mean year.
+    /// A year, only for `360_day` (360 days) and `noleap` / `365_day` (365 days).
     Year,
 }
 
@@ -62,6 +64,8 @@ pub enum CalendarError {
     Inexact,
     /// The name is not a CF calendar or duration unit.
     UnknownName,
+    /// `month` or `year` is not defined for this calendar.
+    Undefined,
 }
 
 impl fmt::Display for CalendarError {
@@ -70,6 +74,7 @@ impl fmt::Display for CalendarError {
             Self::Overflow => "calendar count overflowed",
             Self::Inexact => "elapsed seconds are not an exact binary64 integer",
             Self::UnknownName => "unknown CF calendar or time unit",
+            Self::Undefined => "month or year is not defined for this calendar",
         })
     }
 }
@@ -77,21 +82,11 @@ impl fmt::Display for CalendarError {
 impl core::error::Error for CalendarError {}
 
 const DAY: u64 = 86_400;
-/// 365.2425 days: `86400 * 146097 / 400`.
-const GREGORIAN_YEAR: u64 = 31_556_952;
-const GREGORIAN_MONTH: u64 = 2_629_746;
-/// 365.25 days.
-const JULIAN_YEAR: u64 = 31_557_600;
-const JULIAN_MONTH: u64 = 2_629_800;
-/// 365 days.
-const NO_LEAP_YEAR: u64 = 31_536_000;
-const NO_LEAP_MONTH: u64 = 2_628_000;
-/// 366 days.
-const ALL_LEAP_YEAR: u64 = 31_622_400;
-const ALL_LEAP_MONTH: u64 = 2_635_200;
-/// 360 days, and a month of 30 days.
-const DAY_360_YEAR: u64 = 31_104_000;
-const DAY_360_MONTH: u64 = 2_592_000;
+/// 365 days, the `noleap` / `365_day` year cftime accepts.
+const NO_LEAP_YEAR: u64 = 365 * DAY;
+/// 360 days, and a month of 30 days. cftime's `360_day` calendar.
+const DAY_360_YEAR: u64 = 360 * DAY;
+const DAY_360_MONTH: u64 = 30 * DAY;
 
 impl Calendar {
     /// The CF names that denote this calendar.
@@ -114,29 +109,31 @@ impl Calendar {
 
     /// Exact seconds in one unit of this calendar.
     ///
-    /// Day and smaller units do not depend on the calendar.
+    /// Day and smaller units do not depend on the calendar. `None` means
+    /// cftime does not define that unit for this calendar.
     #[must_use]
-    pub const fn seconds(self, unit: CalendarDuration) -> u64 {
-        match unit {
+    pub const fn seconds(self, unit: CalendarDuration) -> Option<u64> {
+        Some(match unit {
             CalendarDuration::Second => 1,
             CalendarDuration::Minute => 60,
             CalendarDuration::Hour => 3_600,
             CalendarDuration::Day => DAY,
             CalendarDuration::Month => match self {
-                Self::Standard | Self::ProlepticGregorian => GREGORIAN_MONTH,
-                Self::NoLeap => NO_LEAP_MONTH,
-                Self::AllLeap => ALL_LEAP_MONTH,
                 Self::ThreeSixtyDay => DAY_360_MONTH,
-                Self::Julian => JULIAN_MONTH,
+                Self::Standard
+                | Self::ProlepticGregorian
+                | Self::NoLeap
+                | Self::AllLeap
+                | Self::Julian => return None,
             },
             CalendarDuration::Year => match self {
-                Self::Standard | Self::ProlepticGregorian => GREGORIAN_YEAR,
-                Self::NoLeap => NO_LEAP_YEAR,
-                Self::AllLeap => ALL_LEAP_YEAR,
                 Self::ThreeSixtyDay => DAY_360_YEAR,
-                Self::Julian => JULIAN_YEAR,
+                Self::NoLeap => NO_LEAP_YEAR,
+                Self::Standard | Self::ProlepticGregorian | Self::AllLeap | Self::Julian => {
+                    return None;
+                }
             },
-        }
+        })
     }
 }
 
@@ -164,14 +161,15 @@ impl CalendarDuration {
 ///
 /// # Errors
 ///
-/// Returns [`CalendarError::Overflow`] when the product does not fit in `i128`.
+/// Returns [`CalendarError::Undefined`] when this calendar has no such unit,
+/// and [`CalendarError::Overflow`] when the product does not fit in `i128`.
 #[inline]
 pub fn elapsed_seconds(
     count: i64,
     unit: CalendarDuration,
     calendar: Calendar,
 ) -> Result<i128, CalendarError> {
-    let scale = i128::from(calendar.seconds(unit));
+    let scale = i128::from(calendar.seconds(unit).ok_or(CalendarError::Undefined)?);
     i128::from(count)
         .checked_mul(scale)
         .ok_or(CalendarError::Overflow)
@@ -185,7 +183,8 @@ pub fn elapsed_seconds(
 ///
 /// # Errors
 ///
-/// Returns [`CalendarError::Overflow`] from the integer product and
+/// Returns [`CalendarError::Undefined`] when this calendar has no such unit,
+/// [`CalendarError::Overflow`] from the integer product, and
 /// [`CalendarError::Inexact`] when the seconds are outside `[-2^53, 2^53]`.
 #[inline]
 pub fn elapsed_time<T: RealField>(

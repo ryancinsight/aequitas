@@ -1,20 +1,16 @@
 //! Dimensional arithmetic on the Python side.
 //!
 //! Every operation here has a type-level counterpart in Aequitas. Addition
-//! normally requires identical dimensions. Temperature points and intervals
-//! instead delegate to the provider’s affine operators.
+//! normally requires identical dimensions. Temperature, position and absolute
+//! pressure delegate to the provider's affine operators: a point plus an
+//! interval is a point, and two points subtract to the interval.
 //! Multiplying or dividing by a quantity combines exponents and normalizes the
 //! semantic marker, matching `MultiplyDimension` and `DivideDimension`, whose
 //! outputs are always `Dimension<..., BaseSemantics>`. Scaling by a bare number
-//! keeps the dimension, marker included, because `Mul<T>` and `Div<T>` for
-//! `Quantity<T, D>` return `Self`. What `rustc` rejects at compile time this
-//! module raises at call time.
+//! keeps the dimension, marker included, except for a position, which is not
+//! scalable. What `rustc` rejects at compile time this module raises at call time.
 
-use aequitas::Quantity;
-use aequitas::systems::si::{
-    dimensions,
-    quantities::{TemperatureDifference, ThermodynamicTemperature},
-};
+use aequitas::systems::si::dimensions;
 use pyo3::exceptions::{PyValueError, PyZeroDivisionError};
 use pyo3::prelude::*;
 use pyo3::types::{PyAny, PyFloat, PyInt};
@@ -25,12 +21,80 @@ use super::wire::extract_quantity;
 use crate::consumer::carries_protocol;
 use crate::tag::{DimensionTag, TaggedDimension};
 
-const TEMPERATURE_POINT: DimensionTag = dimensions::ThermodynamicTemperature::TAG;
-const TEMPERATURE_INTERVAL: DimensionTag = dimensions::TemperatureDifference::TAG;
+struct AffineAxes {
+    point: DimensionTag,
+    interval: DimensionTag,
+    /// Plural noun in "cannot add two …".
+    point_plural: &'static str,
+    /// Singular noun in "cannot subtract … from …".
+    point_singular: &'static str,
+    /// Interval noun in that same sentence.
+    interval_phrase: &'static str,
+}
 
-/// Erase the dimension only after the provider has selected the result type.
-fn classed<D: TaggedDimension>(value: Quantity<f64, D>) -> Classed {
-    PyQuantity::from_base(value.into_base(), D::TAG).into()
+const AFFINE: &[AffineAxes] = &[
+    AffineAxes {
+        point: dimensions::ThermodynamicTemperature::TAG,
+        interval: dimensions::TemperatureDifference::TAG,
+        point_plural: "absolute temperatures",
+        point_singular: "an absolute temperature",
+        interval_phrase: "a temperature interval",
+    },
+    AffineAxes {
+        point: dimensions::Position::TAG,
+        interval: dimensions::Length::TAG,
+        point_plural: "positions",
+        point_singular: "a position",
+        interval_phrase: "a length",
+    },
+    AffineAxes {
+        point: dimensions::AbsolutePressure::TAG,
+        interval: dimensions::PressureDifference::TAG,
+        point_plural: "absolute pressures",
+        point_singular: "an absolute pressure",
+        interval_phrase: "a pressure difference",
+    },
+];
+
+fn affine_axes(left: DimensionTag, right: DimensionTag) -> Option<&'static AffineAxes> {
+    AFFINE.iter().find(|axes| {
+        (left == axes.point || left == axes.interval)
+            && (right == axes.point || right == axes.interval)
+    })
+}
+
+fn affine_add(
+    left: DimensionTag,
+    right: DimensionTag,
+    lhs: f64,
+    rhs: f64,
+) -> Option<PyResult<Classed>> {
+    let axes = affine_axes(left, right)?;
+    Some(match (left == axes.point, right == axes.point) {
+        (true, true) => Err(PyValueError::new_err(format!(
+            "cannot add two {}",
+            axes.point_plural
+        ))),
+        (true, false) | (false, true) => Ok(PyQuantity::from_base(lhs + rhs, axes.point).into()),
+        (false, false) => Ok(PyQuantity::from_base(lhs + rhs, axes.interval).into()),
+    })
+}
+
+fn affine_sub(
+    left: DimensionTag,
+    right: DimensionTag,
+    lhs: f64,
+    rhs: f64,
+) -> Option<PyResult<Classed>> {
+    let axes = affine_axes(left, right)?;
+    Some(match (left == axes.point, right == axes.point) {
+        (true, false) => Ok(PyQuantity::from_base(lhs - rhs, axes.point).into()),
+        (false, true) => Err(PyValueError::new_err(format!(
+            "cannot subtract {} from {}",
+            axes.point_singular, axes.interval_phrase
+        ))),
+        (true, true) | (false, false) => Ok(PyQuantity::from_base(lhs - rhs, axes.interval).into()),
+    })
 }
 
 /// A binary operation was given operands of incompatible dimension.
@@ -91,38 +155,28 @@ impl PyQuantity {
     pub(crate) fn __add__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
         let (left, right) = (self.base_value(), rhs.base_value());
-        let point = ThermodynamicTemperature::from_base;
-        let interval = TemperatureDifference::from_base;
-        match (self.tag(), rhs.tag()) {
-            (TEMPERATURE_POINT, TEMPERATURE_POINT) => Err(PyValueError::new_err(
-                "cannot add two absolute temperatures",
-            )),
-            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(point(left) + interval(right))),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Ok(classed(interval(left) + point(right))),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => {
-                Ok(classed(interval(left) + interval(right)))
-            }
-            (lhs, rhs) if lhs == rhs => Ok(Self::from_base(left + right, lhs).into()),
-            (lhs, rhs) => Err(mismatch("add", lhs, rhs)),
+        let (lhs, rhs_tag) = (self.tag(), rhs.tag());
+        if let Some(combined) = affine_add(lhs, rhs_tag, left, right) {
+            return combined;
+        }
+        if lhs == rhs_tag {
+            Ok(Self::from_base(left + right, lhs).into())
+        } else {
+            Err(mismatch("add", lhs, rhs_tag))
         }
     }
 
     pub(crate) fn __sub__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
         let (left, right) = (self.base_value(), rhs.base_value());
-        let point = ThermodynamicTemperature::from_base;
-        let interval = TemperatureDifference::from_base;
-        match (self.tag(), rhs.tag()) {
-            (TEMPERATURE_POINT, TEMPERATURE_POINT) => Ok(classed(point(left) - point(right))),
-            (TEMPERATURE_POINT, TEMPERATURE_INTERVAL) => Ok(classed(point(left) - interval(right))),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_POINT) => Err(PyValueError::new_err(
-                "cannot subtract an absolute temperature from a temperature interval",
-            )),
-            (TEMPERATURE_INTERVAL, TEMPERATURE_INTERVAL) => {
-                Ok(classed(interval(left) - interval(right)))
-            }
-            (lhs, rhs) if lhs == rhs => Ok(Self::from_base(left - right, lhs).into()),
-            (lhs, rhs) => Err(mismatch("subtract", lhs, rhs)),
+        let (lhs, rhs_tag) = (self.tag(), rhs.tag());
+        if let Some(combined) = affine_sub(lhs, rhs_tag, left, right) {
+            return combined;
+        }
+        if lhs == rhs_tag {
+            Ok(Self::from_base(left - right, lhs).into())
+        } else {
+            Err(mismatch("subtract", lhs, rhs_tag))
         }
     }
 
@@ -131,7 +185,12 @@ impl PyQuantity {
     /// two is still a stress. Only a quantity operand combines dimensions.
     pub(crate) fn __mul__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let (factor, tag) = match Operand::parse(other)? {
-            Operand::Scalar(scalar) => (scalar, self.tag()),
+            Operand::Scalar(scalar) => {
+                if self.tag() == dimensions::Position::TAG {
+                    return Err(PyValueError::new_err("cannot scale a position by a number"));
+                }
+                (scalar, self.tag())
+            }
             Operand::Quantity(rhs) => (
                 rhs.base_value(),
                 self.tag()
@@ -151,7 +210,12 @@ impl PyQuantity {
     /// Aequitas; division by a quantity combines dimensions.
     pub(crate) fn __truediv__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let (divisor, tag) = match Operand::parse(other)? {
-            Operand::Scalar(scalar) => (scalar, self.tag()),
+            Operand::Scalar(scalar) => {
+                if self.tag() == dimensions::Position::TAG {
+                    return Err(PyValueError::new_err("cannot scale a position by a number"));
+                }
+                (scalar, self.tag())
+            }
             Operand::Quantity(rhs) => (
                 rhs.base_value(),
                 self.tag()

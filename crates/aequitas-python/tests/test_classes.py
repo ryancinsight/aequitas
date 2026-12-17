@@ -62,7 +62,8 @@ def test_a_dimension_no_class_names_stays_a_plain_quantity() -> None:
 
 def test_aliases_of_one_dimension_are_one_class() -> None:
     assert aq.ThermalDiffusivity is aq.AreaPerTime
-    assert aq.KinematicViscosity is aq.AreaPerTime
+    assert aq.KinematicViscosity is not aq.AreaPerTime
+    assert type(aq.kinematic_viscosity(1.0)) is aq.KinematicViscosity
     assert aq.EnergyPerVolume is aq.Pressure
     assert type(aq.energy_per_volume(1.0)) is aq.Pressure
     assert aq.pressure(1.0) == aq.energy_per_volume(1.0)

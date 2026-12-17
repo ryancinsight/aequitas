@@ -123,7 +123,7 @@ fn fluid_markers_implement_the_defining_products() {
 }
 
 #[test]
-fn calendar_seconds_match_the_cf_mean_lengths() {
+fn calendar_day_is_fixed_and_month_year_follow_cftime() {
     for calendar in [
         Calendar::Standard,
         Calendar::ProlepticGregorian,
@@ -132,8 +132,8 @@ fn calendar_seconds_match_the_cf_mean_lengths() {
         Calendar::ThreeSixtyDay,
         Calendar::Julian,
     ] {
-        assert_eq!(calendar.seconds(CalendarDuration::Day), 86_400);
-        assert_eq!(calendar.seconds(CalendarDuration::Hour), 3_600);
+        assert_eq!(calendar.seconds(CalendarDuration::Day), Some(86_400));
+        assert_eq!(calendar.seconds(CalendarDuration::Hour), Some(3_600));
         assert_eq!(
             elapsed_seconds(1, CalendarDuration::Hour, calendar).expect("hour"),
             3_600
@@ -152,25 +152,36 @@ fn calendar_seconds_match_the_cf_mean_lengths() {
         CalendarDuration::Day
     );
     assert_eq!(
-        elapsed_seconds(1, CalendarDuration::Year, Calendar::NoLeap).expect("year"),
+        elapsed_seconds(1, CalendarDuration::Year, Calendar::NoLeap).expect("365-day year"),
         365 * 86_400
     );
     assert_eq!(
-        elapsed_seconds(1, CalendarDuration::Year, Calendar::ThreeSixtyDay).expect("year"),
+        elapsed_seconds(1, CalendarDuration::Year, Calendar::ThreeSixtyDay).expect("360-day year"),
         360 * 86_400
     );
     assert_eq!(
-        elapsed_seconds(1, CalendarDuration::Year, Calendar::Julian).expect("year"),
-        31_557_600
-    );
-    assert_eq!(
-        elapsed_seconds(1, CalendarDuration::Year, Calendar::Standard).expect("year"),
-        31_556_952
-    );
-    assert_eq!(
-        elapsed_seconds(1, CalendarDuration::Month, Calendar::ThreeSixtyDay).expect("month"),
+        elapsed_seconds(1, CalendarDuration::Month, Calendar::ThreeSixtyDay).expect("30-day month"),
         30 * 86_400
     );
+    assert_eq!(
+        elapsed_seconds(1, CalendarDuration::Month, Calendar::NoLeap),
+        Err(CalendarError::Undefined)
+    );
+    for calendar in [
+        Calendar::Standard,
+        Calendar::ProlepticGregorian,
+        Calendar::AllLeap,
+        Calendar::Julian,
+    ] {
+        assert_eq!(
+            elapsed_seconds(1, CalendarDuration::Year, calendar),
+            Err(CalendarError::Undefined)
+        );
+        assert_eq!(
+            elapsed_seconds(1, CalendarDuration::Month, calendar),
+            Err(CalendarError::Undefined)
+        );
+    }
     assert_eq!(
         elapsed_time::<f64>(2, CalendarDuration::Day, Calendar::NoLeap)
             .expect("two days")

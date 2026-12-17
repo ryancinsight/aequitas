@@ -2,7 +2,7 @@
 
 ## Core 0.12.0 · unit typing
 
-[minor] Position, absolute/gauge pressure, tagged dimensionless groups, attenuation per length, fluid markers (shear rate, kinematic viscosity, turbulent kinetic energy, kinematic pressure, dissipation, energy density), calendar elapsed time and count calibration for horae, `Byte` with integer scales, molar attenuation, body-mass dose rate, and amplitude spectral density. `KinematicViscosity` is no longer `ThermalDiffusivity`. Wire tags 39–68 extend the vocabulary; earlier names and discriminants are unchanged. Instant stays `horae::time::Instant` (ADR 0024). Not published.
+[minor] Position, absolute/gauge pressure, tagged dimensionless groups, attenuation per length, fluid markers (shear rate, kinematic viscosity, turbulent kinetic energy, kinematic pressure, dissipation, energy density), calendar elapsed time (month and year only where cftime defines them) and count calibration for horae, `Byte` with integer scales, molar attenuation, body-mass dose rate, and amplitude spectral density. `KinematicViscosity` is no longer `ThermalDiffusivity`. Wire tags 39–68 extend the vocabulary; earlier names and discriminants are unchanged. Instant stays `horae::time::Instant` (ADR 0024). Not published.
 
 ## Core 0.10.1 · semantic quantities
 

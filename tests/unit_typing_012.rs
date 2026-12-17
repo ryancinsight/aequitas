@@ -17,7 +17,9 @@ use aequitas::systems::si::quantities::{
     KinematicViscosity, Length, MachNumber, MassDensity, Position, Pressure, PressureDifference,
     ReciprocalLength, ReynoldsNumber, Time, Velocity, VolumeFraction,
 };
-use aequitas::systems::si::units::{Meter, Millimeter, Pascal};
+use aequitas::systems::si::units::{
+    Bar, Meter, Millimeter, MillimeterOfMercury, Pascal, PoundPerSquareInch, StandardAtmosphere,
+};
 use aequitas::systems::si::{FractionError, dimensions};
 use aequitas::unit::{CoordinateDescriptor, CoordinateKind, LinearUnit};
 
@@ -81,6 +83,30 @@ fn absolute_and_gauge_pressure_follow_the_temperature_laws() {
     assert_eq!(
         <Pascal as LinearUnit<dimensions::PressureDifference>>::SCALE.to_bits(),
         1.0_f64.to_bits()
+    );
+    for (absolute, difference) in [
+        (
+            <Bar as LinearUnit<dimensions::AbsolutePressure>>::SCALE.to_bits(),
+            <Bar as LinearUnit<dimensions::PressureDifference>>::SCALE.to_bits(),
+        ),
+        (
+            <StandardAtmosphere as LinearUnit<dimensions::AbsolutePressure>>::SCALE.to_bits(),
+            <StandardAtmosphere as LinearUnit<dimensions::PressureDifference>>::SCALE.to_bits(),
+        ),
+        (
+            <PoundPerSquareInch as LinearUnit<dimensions::AbsolutePressure>>::SCALE.to_bits(),
+            <PoundPerSquareInch as LinearUnit<dimensions::PressureDifference>>::SCALE.to_bits(),
+        ),
+        (
+            <MillimeterOfMercury as LinearUnit<dimensions::AbsolutePressure>>::SCALE.to_bits(),
+            <MillimeterOfMercury as LinearUnit<dimensions::PressureDifference>>::SCALE.to_bits(),
+        ),
+    ] {
+        assert_eq!(absolute, difference);
+    }
+    assert_eq!(
+        <Bar as LinearUnit<dimensions::AbsolutePressure>>::SCALE.to_bits(),
+        <Bar as LinearUnit<dimensions::Pressure>>::SCALE.to_bits()
     );
 
     let atmosphere = AbsolutePressure::from_unit::<Pascal>(101_325.0_f64);
