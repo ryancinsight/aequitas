@@ -9,40 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
-        GrayPerSecond: units::GrayPerSecond,
-    },
-    specific_absorption_rate => SpecificAbsorptionRate, dimensions::SpecificAbsorptionRate {
-        WattPerKilogram: units::WattPerKilogram,
-    },
-    molar_energy => MolarEnergy, dimensions::MolarEnergy {
-        JoulePerMole: units::JoulePerMole,
-    },
-    molar_heat_capacity => MolarHeatCapacity, dimensions::MolarHeatCapacity {
-        JoulePerMoleKelvin: units::JoulePerMoleKelvin,
-    },
-    power => Power, dimensions::Power {
-        Milliwatt: units::Milliwatt,
-        Watt: units::Watt,
-        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
-    },
-    power_per_length => PowerPerLength, dimensions::PowerPerLength {
-        MilliwattPerCentimeter: units::MilliwattPerCentimeter,
-        WattPerMeter: units::WattPerMeter,
-    },
-    power_frequency => PowerFrequency, dimensions::PowerFrequency {
-        MilliwattMegahertz: units::MilliwattMegahertz,
-        WattHertz: units::WattHertz,
-    },
-    heat_capacity => HeatCapacity, dimensions::HeatCapacity {
-        JoulePerKelvin: units::JoulePerKelvin,
-    },
-    specific_heat_capacity => SpecificHeatCapacity, dimensions::SpecificHeatCapacity {
-        JoulePerKilogramKelvin: units::JoulePerKilogramKelvin,
-    },
-    thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
-        WattPerMeterKelvin: units::WattPerMeterKelvin,
-    },
     area_per_time => AreaPerTime, dimensions::AreaPerTime {
     },
     thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
@@ -229,7 +195,9 @@ crate::quantity_inventory! {
     },
     information => Information, dimensions::Information {
         Bit: units::Bit,
+        Byte: units::Byte,
         @prefixed Bit: units::Bit => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto, Kibi, Mebi, Gibi, Tebi, Pebi, Exbi, Zebi, Yobi, Robi, Quebi],
+        @prefixed Byte: units::Byte => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto, Kibi, Mebi, Gibi, Tebi, Pebi, Exbi, Zebi, Yobi, Robi, Quebi],
     },
     wavenumber => Wavenumber, dimensions::ReciprocalLength {
         PerCentimeter: units::PerCentimeter,
@@ -267,5 +235,66 @@ crate::quantity_inventory! {
     },
     stefan_boltzmann_coefficient => StefanBoltzmannCoefficient, dimensions::StefanBoltzmannCoefficient {
         WattPerSquareMeterKelvinToFourth: units::WattPerSquareMeterKelvinToFourth,
+    },
+    turbulent_kinetic_energy => TurbulentKineticEnergy, dimensions::TurbulentKineticEnergy {
+    },
+    kinematic_pressure => KinematicPressure, dimensions::KinematicPressure {
+    },
+    turbulent_dissipation_rate => TurbulentDissipationRate, dimensions::TurbulentDissipationRate {
+        SquareMeterPerSecondCubed: units::SquareMeterPerSecondCubed,
+    },
+    energy_density => EnergyDensity, dimensions::EnergyDensity {
+    },
+    volume_fraction => VolumeFraction, dimensions::VolumeFraction {
+    },
+    fraction => Fraction, dimensions::VolumeFraction {
+    },
+    reynolds_number => ReynoldsNumber, dimensions::ReynoldsNumber {
+    },
+    dean_number => DeanNumber, dimensions::DeanNumber {
+    },
+    womersley_number => WomersleyNumber, dimensions::WomersleyNumber {
+    },
+    mach_number => MachNumber, dimensions::MachNumber {
+    },
+    cavitation_number => CavitationNumber, dimensions::CavitationNumber {
+    },
+    pressure_coefficient => PressureCoefficient, dimensions::PressureCoefficient {
+    },
+    courant_number => CourantNumber, dimensions::CourantNumber {
+    },
+    prandtl_number => PrandtlNumber, dimensions::PrandtlNumber {
+    },
+    peclet_number => PecletNumber, dimensions::PecletNumber {
+    },
+    strouhal_number => StrouhalNumber, dimensions::StrouhalNumber {
+    },
+    weber_number => WeberNumber, dimensions::WeberNumber {
+    },
+    deborah_number => DeborahNumber, dimensions::DeborahNumber {
+    },
+    capillary_number => CapillaryNumber, dimensions::CapillaryNumber {
+    },
+    wall_distance_plus => WallDistancePlus, dimensions::WallDistancePlus {
+    },
+    wall_velocity_plus => WallVelocityPlus, dimensions::WallVelocityPlus {
+    },
+    roughness_plus => RoughnessPlus, dimensions::RoughnessPlus {
+    },
+    decadic_molar_attenuation_coefficient => DecadicMolarAttenuationCoefficient, dimensions::DecadicMolarAttenuation {
+        LiterPerMoleCentimeter: units::LiterPerMoleCentimeter,
+        SquareMeterPerMole: units::SquareMeterPerMole,
+    },
+    napierian_molar_attenuation_coefficient => NapierianMolarAttenuationCoefficient, dimensions::NapierianMolarAttenuation {
+        LiterPerMoleCentimeter: units::LiterPerMoleCentimeter,
+        SquareMeterPerMole: units::SquareMeterPerMole,
+    },
+    voltage_noise_psd => VoltageNoisePsd, dimensions::VoltageNoisePsd {
+    },
+    current_noise_psd => CurrentNoisePsd, dimensions::CurrentNoisePsd {
+    },
+    length_noise_psd => LengthNoisePsd, dimensions::LengthNoisePsd {
+    },
+    pressure_noise_psd => PressureNoisePsd, dimensions::PressureNoisePsd {
     },
 }

@@ -26,8 +26,10 @@ adding a pressure to an energy merely because both happen to use `f64`.
 Absolute temperature is the intentional exception to ordinary same-type
 addition. A temperature difference can be added to an absolute temperature,
 and subtracting two absolute temperatures produces a temperature difference.
-Those implementations encode affine semantics instead of weakening the
-compiler check.
+A length position and an absolute pressure follow the same point-and-interval
+split: a position plus a length is a position, and two absolute pressures do
+not add. A position is also not scaled by a bare scalar. Those implementations
+encode affine semantics instead of weakening the compiler check.
 
 The current API supports explicit pairwise additive operations. A future
 collection-oriented extension may add `Iterator::sum` for quantities; until

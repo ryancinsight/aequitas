@@ -224,3 +224,80 @@ pub struct ElasticModulusSemantics;
 /// substituted for an action at public boundaries.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct AngularMomentumSemantics;
+
+macro_rules! semantic_marker {
+    ($($(#[$attr:meta])* $name:ident),+ $(,)?) => {
+        $(
+            $(#[$attr])*
+            #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+            pub struct $name;
+        )+
+    };
+}
+
+semantic_marker! {
+    /// Absolute position along one length axis. A displacement is a length.
+    ///
+    /// The marker shares the metre axis with length and is not additive and not
+    /// scalable: two positions do not add, and a bare scalar does not scale a
+    /// coordinate. Frame offsets stay with the consumer.
+    PositionSemantics,
+    /// A fraction of a volume, including hematocrit and void fraction, on [0, 1].
+    VolumeFractionSemantics,
+    /// Inertial-to-viscous force ratio.
+    ReynoldsNumberSemantics,
+    /// Curved-pipe Reynolds number.
+    DeanNumberSemantics,
+    /// Unsteady inertial-to-viscous ratio.
+    WomersleyNumberSemantics,
+    /// Flow speed relative to the local speed of sound.
+    MachNumberSemantics,
+    /// Static-pressure margin above vapour pressure, over dynamic pressure.
+    CavitationNumberSemantics,
+    /// Pressure difference over dynamic pressure.
+    PressureCoefficientSemantics,
+    /// Advective distance over a mesh spacing in one time step.
+    CourantNumberSemantics,
+    /// Momentum diffusivity over thermal diffusivity.
+    PrandtlNumberSemantics,
+    /// Advective transport over diffusive transport.
+    PecletNumberSemantics,
+    /// Oscillation time scale over an advective time scale.
+    StrouhalNumberSemantics,
+    /// Inertial force over surface tension.
+    WeberNumberSemantics,
+    /// Relaxation time over an observation time.
+    DeborahNumberSemantics,
+    /// Viscous force over surface tension.
+    CapillaryNumberSemantics,
+    /// Wall-normal distance in units of the viscous length.
+    WallDistancePlusSemantics,
+    /// Velocity in units of the friction velocity.
+    WallVelocityPlusSemantics,
+    /// Sand-grain roughness in units of the viscous length.
+    RoughnessPlusSemantics,
+    /// Absolute pressure, a point on the pressure axis.
+    AbsolutePressureSemantics,
+    /// A pressure interval: gauge pressure relative to a stated reference, or a difference.
+    PressureDifferenceSemantics,
+    /// Rate of shear or strain, distinct from a cyclic frequency.
+    ShearRateSemantics,
+    /// Momentum diffusivity, distinct from thermal diffusivity.
+    KinematicViscositySemantics,
+    /// Turbulent kinetic energy per unit mass, distinct from specific energy and absorbed dose.
+    TurbulentKineticEnergySemantics,
+    /// Pressure divided by mass density.
+    KinematicPressureSemantics,
+    /// Dissipation of turbulent kinetic energy per unit mass, distinct from an absorbed dose rate.
+    TurbulentDissipationRateSemantics,
+    /// Energy per volume, distinct from the isotropic pressure that shares its exponents.
+    EnergyDensitySemantics,
+    /// Counting rate of samples, distinct from a spectral frequency.
+    SampleRateSemantics,
+    /// Decadic molar attenuation coefficient ε in the Beer–Lambert law A = ε c ℓ.
+    DecadicMolarAttenuationSemantics,
+    /// Napierian molar attenuation coefficient κ = ln(10) · ε.
+    NapierianMolarAttenuationSemantics,
+    /// Mass of drug per mass of patient per time.
+    BodyMassSpecificDoseRateSemantics,
+}

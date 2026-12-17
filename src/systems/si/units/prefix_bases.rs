@@ -6,10 +6,10 @@ use crate::unit::{
 };
 
 use super::{
-    Ampere, ArcsecondAs, AtomicMassUnit, Bar, Barn, Becquerel, Bit, Candela, Celsius, Coulomb,
-    Dalton, DegreeCelsius, ElectronVolt, Farad, Gal, Gram, Gray, Henry, Hertz, Joule, Katal,
-    Kelvin, Liter, LiterLowercase, Lumen, Lux, Meter, Mole, Newton, Ohm, Pascal, Radian, Second,
-    Siemens, Sievert, Steradian, Tesla, Tonne, Var, Volt, VoltAmpere, Watt, Weber,
+    Ampere, ArcsecondAs, AtomicMassUnit, Bar, Barn, Becquerel, Bit, Byte, Candela, Celsius,
+    Coulomb, Dalton, DegreeCelsius, ElectronVolt, Farad, Gal, Gram, Gray, Henry, Hertz, Joule,
+    Katal, Kelvin, Liter, LiterLowercase, Lumen, Lux, Meter, Mole, Newton, Ohm, Pascal, Radian,
+    Second, Siemens, Sievert, Steradian, Tesla, Tonne, Var, Volt, VoltAmpere, Watt, Weber,
 };
 
 macro_rules! prefix_bases {
@@ -58,6 +58,7 @@ prefix_bases! {
     Barn;
     Bar;
     Bit;
+    Byte;
     Dalton;
     ElectronVolt;
     Gal;
@@ -71,6 +72,7 @@ prefix_bases! {
 prefix_bases! {
     BinaryPrefixBase;
     Bit;
+    Byte;
 }
 
 impl DecimalPrefixBase for DegreeCelsius {

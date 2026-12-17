@@ -61,23 +61,23 @@ fn an_unknown_unit_does_not_resolve() {
 
 #[test]
 fn a_dimension_may_carry_several_names() {
-    // Seven dimensions in the inventory are named more than once. The registry
-    // must report all of them rather than presenting the first as identity --
-    // `m^2/s` is equally a thermal diffusivity and a kinematic viscosity.
+    // Some dimensions are named more than once. The registry must report all
+    // of them rather than presenting the first as identity. Kinematic
+    // viscosity used to share `m²/s` with thermal diffusivity; it is now its
+    // own marker, and area per time keeps the thermal name.
     let diffusivity = by_name("thermal_diffusivity").expect("registered");
     let names: Vec<&str> = names_for_tag(diffusivity.tag).collect();
 
-    assert_eq!(
-        names,
-        [
-            "area_per_time",
-            "thermal_diffusivity",
-            "kinematic_viscosity"
-        ]
-    );
+    assert_eq!(names, ["area_per_time", "thermal_diffusivity"]);
     assert_eq!(
         by_tag(diffusivity.tag).map(|found| found.name),
         Some("area_per_time")
+    );
+    let viscosity = by_name("kinematic_viscosity").expect("registered");
+    assert_ne!(viscosity.tag, diffusivity.tag);
+    assert_eq!(
+        names_for_tag(viscosity.tag).collect::<Vec<_>>(),
+        ["kinematic_viscosity"]
     );
 }
 

@@ -8,8 +8,35 @@ use super::dimensions;
 pub type Dimensionless<T = f64> = Quantity<T, dimensions::Dimensionless>;
 /// Plane or rotational angle quantity, stored in radians.
 pub type Angle<T = f64> = Quantity<T, dimensions::Angle>;
-/// Length quantity.
+/// Length quantity, a displacement or extent.
 pub type Length<T = f64> = Quantity<T, dimensions::Length>;
+/// Absolute position along one axis.
+///
+/// `Position + Length` and `Length + Position` are positions. The difference
+/// of two positions is a length. Two positions do not add, and a bare scalar
+/// does not scale a position. Millimetres and metres convert by scale alone;
+/// a frame origin is consumer policy. A `D`-dimensional physical point is
+/// `[Position<T>; D]` (or a Leto vector of `Position`); a displacement is the
+/// same shape of `Length`.
+///
+/// ```compile_fail
+/// use aequitas::systems::si::quantities::Position;
+/// let origin = Position::from_base(1.0_f64);
+/// let _ = origin + origin;
+/// ```
+///
+/// ```compile_fail
+/// use aequitas::systems::si::quantities::Position;
+/// let origin = Position::from_base(1.0_f64);
+/// let _ = origin * 2.0;
+/// ```
+///
+/// ```compile_fail
+/// use aequitas::systems::si::quantities::Position;
+/// let origin = Position::from_base(1.0_f64);
+/// let _ = 2.0 * origin;
+/// ```
+pub type Position<T = f64> = Quantity<T, dimensions::Position>;
 /// Reciprocal-length quantity.
 pub type ReciprocalLength<T = f64> = Quantity<T, dimensions::ReciprocalLength>;
 /// Mass quantity.
@@ -87,12 +114,53 @@ pub type VelocityPerTemperature<T = f64> = Quantity<T, dimensions::VelocityPerTe
 pub type Acceleration<T = f64> = Quantity<T, dimensions::Acceleration>;
 /// Frequency quantity.
 pub type Frequency<T = f64> = Quantity<T, dimensions::Frequency>;
+/// Shear rate, distinct from [`Frequency`].
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Frequency, ShearRate};
+/// fn mu_app(gamma_dot: ShearRate<f64>) -> f64 { gamma_dot.into_base() }
+/// let f = Frequency::from_base(50.0_f64);
+/// let _ = mu_app(f);
+/// ```
+pub type ShearRate<T = f64> = Quantity<T, dimensions::ShearRate>;
+/// Sample rate, distinct from [`Frequency`].
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Frequency, SampleRate};
+/// let f = Frequency::from_base(44_100.0_f64);
+/// let _: SampleRate = f;
+/// ```
+pub type SampleRate<T = f64> = Quantity<T, dimensions::SampleRate>;
+/// Body-mass-normalised dose rate, distinct from [`Frequency`].
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{BodyMassSpecificDoseRate, Frequency};
+/// let f = Frequency::from_base(1.0_f64);
+/// let _: BodyMassSpecificDoseRate = f;
+/// ```
+pub type BodyMassSpecificDoseRate<T = f64> = Quantity<T, dimensions::BodyMassSpecificDoseRate>;
 /// Reciprocal-time quantity.
 pub type ReciprocalTime<T = f64> = Quantity<T, dimensions::ReciprocalTime>;
 /// Reciprocal-time-squared quantity, used by vorticity-squared metrics.
 pub type ReciprocalTimeSquared<T = f64> = Quantity<T, dimensions::ReciprocalTimeSquared>;
-/// Pressure quantity.
+/// Pressure quantity, untagged, for callers that do not distinguish absolute and gauge.
 pub type Pressure<T = f64> = Quantity<T, dimensions::Pressure>;
+/// Absolute pressure.
+///
+/// Subtracting two absolute pressures yields a [`PressureDifference`]. Adding
+/// two absolute pressures does not compile. Convert gauge to absolute only
+/// with an explicit reference.
+///
+/// ```compile_fail
+/// use aequitas::systems::si::quantities::AbsolutePressure;
+/// let p = AbsolutePressure::from_base(101_325.0_f64);
+/// let _ = p + p;
+/// ```
+pub type AbsolutePressure<T = f64> = Quantity<T, dimensions::AbsolutePressure>;
+/// Gauge pressure or a pressure difference.
+pub type PressureDifference<T = f64> = Quantity<T, dimensions::PressureDifference>;
+/// Gauge pressure, the same quantity as [`PressureDifference`].
+pub type GaugePressure<T = f64> = Quantity<T, dimensions::PressureDifference>;
 /// Mechanical stress, dimensionally pressure with distinct semantics.
 pub type Stress<T = f64> = Quantity<T, dimensions::Stress>;
 /// Elastic modulus quantity, dimensionally pressure with distinct semantics.
@@ -207,7 +275,13 @@ pub type MassDensityPerTemperature<T = f64> = Quantity<T, dimensions::MassDensit
 pub type MassDensityRate<T = f64> = Quantity<T, dimensions::MassDensityRate>;
 /// Dynamic-viscosity quantity.
 pub type DynamicViscosity<T = f64> = Quantity<T, dimensions::DynamicViscosity>;
-/// Kinematic-viscosity quantity.
+/// Kinematic viscosity, no longer interchangeable with [`ThermalDiffusivity`].
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{KinematicViscosity, ThermalDiffusivity};
+/// let alpha = ThermalDiffusivity::from_base(1.4e-7_f64);
+/// let _nu: KinematicViscosity = alpha;
+/// ```
 pub type KinematicViscosity<T = f64> = Quantity<T, dimensions::KinematicViscosity>;
 /// Mass-diffusivity quantity, the Fick-law coefficient.
 pub type MassDiffusivity<T = f64> = Quantity<T, dimensions::MassDiffusivity>;
@@ -405,3 +479,72 @@ pub type ElectricDisplacement<T = f64> = Quantity<T, dimensions::SurfaceChargeDe
 
 /// Ratio of radiant exitance to the fourth power of absolute temperature.
 pub type StefanBoltzmannCoefficient<T = f64> = Quantity<T, dimensions::StefanBoltzmannCoefficient>;
+
+/// Turbulent kinetic energy per unit mass.
+pub type TurbulentKineticEnergy<T = f64> = Quantity<T, dimensions::TurbulentKineticEnergy>;
+/// Kinematic pressure `p/ρ`.
+pub type KinematicPressure<T = f64> = Quantity<T, dimensions::KinematicPressure>;
+/// Turbulent dissipation rate.
+pub type TurbulentDissipationRate<T = f64> = Quantity<T, dimensions::TurbulentDissipationRate>;
+/// Energy per volume, distinct from [`Pressure`].
+pub type EnergyDensity<T = f64> = Quantity<T, dimensions::EnergyDensity>;
+
+/// Volume fraction on the closed unit interval. Checked constructors reject
+/// non-finite and out-of-range values; this alias is not a [`Dimensionless`].
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Dimensionless, VolumeFraction};
+/// let percent_looking = Dimensionless::from_base(45.0_f64);
+/// let _: VolumeFraction = percent_looking;
+/// ```
+pub type VolumeFraction<T = f64> = Quantity<T, dimensions::VolumeFraction>;
+/// A bounded fraction. The same quantity as [`VolumeFraction`].
+pub type Fraction<T = f64> = Quantity<T, dimensions::VolumeFraction>;
+/// Reynolds number.
+pub type ReynoldsNumber<T = f64> = Quantity<T, dimensions::ReynoldsNumber>;
+/// Dean number.
+pub type DeanNumber<T = f64> = Quantity<T, dimensions::DeanNumber>;
+/// Womersley number.
+pub type WomersleyNumber<T = f64> = Quantity<T, dimensions::WomersleyNumber>;
+/// Mach number.
+pub type MachNumber<T = f64> = Quantity<T, dimensions::MachNumber>;
+/// Cavitation number.
+pub type CavitationNumber<T = f64> = Quantity<T, dimensions::CavitationNumber>;
+/// Pressure coefficient.
+pub type PressureCoefficient<T = f64> = Quantity<T, dimensions::PressureCoefficient>;
+/// Courant number.
+pub type CourantNumber<T = f64> = Quantity<T, dimensions::CourantNumber>;
+/// Prandtl number.
+pub type PrandtlNumber<T = f64> = Quantity<T, dimensions::PrandtlNumber>;
+/// Péclet number.
+pub type PecletNumber<T = f64> = Quantity<T, dimensions::PecletNumber>;
+/// Strouhal number.
+pub type StrouhalNumber<T = f64> = Quantity<T, dimensions::StrouhalNumber>;
+/// Weber number.
+pub type WeberNumber<T = f64> = Quantity<T, dimensions::WeberNumber>;
+/// Deborah number.
+pub type DeborahNumber<T = f64> = Quantity<T, dimensions::DeborahNumber>;
+/// Capillary number.
+pub type CapillaryNumber<T = f64> = Quantity<T, dimensions::CapillaryNumber>;
+/// Wall distance y⁺.
+pub type WallDistancePlus<T = f64> = Quantity<T, dimensions::WallDistancePlus>;
+/// Friction-scaled velocity u⁺.
+pub type WallVelocityPlus<T = f64> = Quantity<T, dimensions::WallVelocityPlus>;
+/// Roughness in viscous units, kₛ⁺.
+pub type RoughnessPlus<T = f64> = Quantity<T, dimensions::RoughnessPlus>;
+
+/// Decadic molar attenuation coefficient.
+pub type DecadicMolarAttenuationCoefficient<T = f64> =
+    Quantity<T, dimensions::DecadicMolarAttenuation>;
+/// Napierian molar attenuation coefficient.
+pub type NapierianMolarAttenuationCoefficient<T = f64> =
+    Quantity<T, dimensions::NapierianMolarAttenuation>;
+
+/// Power spectral density of voltage, V²/Hz.
+pub type VoltageNoisePsd<T = f64> = Quantity<T, dimensions::VoltageNoisePsd>;
+/// Power spectral density of current, A²/Hz.
+pub type CurrentNoisePsd<T = f64> = Quantity<T, dimensions::CurrentNoisePsd>;
+/// Power spectral density of length, m²/Hz.
+pub type LengthNoisePsd<T = f64> = Quantity<T, dimensions::LengthNoisePsd>;
+/// Power spectral density of pressure, Pa²/Hz.
+pub type PressureNoisePsd<T = f64> = Quantity<T, dimensions::PressureNoisePsd>;

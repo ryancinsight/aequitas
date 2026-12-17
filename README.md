@@ -100,13 +100,12 @@ let diffusivity: ThermalDiffusivity = conductivity / (density * heat_capacity);
 assert_eq!(diffusivity.into_base(), 1.5e-7);
 ```
 
-Mechanical specific energy has its own semantic `SpecificEnergy` alias and
-`JoulePerKilogram` unit. It shares the coherent `J/kg` dimension with absorbed
-dose while keeping turbulence and mechanical contracts distinct from radiation
-dosimetry.
+Mechanical specific energy names the absorbed-dose dimension through
+`SpecificEnergy` and `JoulePerKilogram`. Turbulent kinetic energy and
+kinematic pressure are separate markers on those exponents.
 
 Fluid and acoustic transport laws retain their dimensions through the same
-arithmetic. Dynamic viscosity divided by density yields kinematic viscosity,
+arithmetic. `DynamicViscosity::kinematic_viscosity` yields kinematic viscosity,
 and planar flow per unit width uses the named area-per-time contract,
 volumetric flow divided by area yields velocity, and absorption times
 intensity yields volumetric power density; pressure times area yields force.
@@ -129,7 +128,7 @@ use aequitas::systems::si::{
 
 let dynamic = DynamicViscosity::from_unit::<PascalSecond>(0.004_f64);
 let density = MassDensity::from_unit::<KilogramPerCubicMeter>(1_000.0_f64);
-let kinematic: KinematicViscosity = dynamic / density;
+let kinematic = dynamic.kinematic_viscosity(density);
 let flow = VolumetricFlowRate::from_unit::<CubicMeterPerSecond>(0.002_f64);
 let area = Area::from_unit::<SquareMeter>(0.01_f64);
 let velocity: Velocity = flow / area;

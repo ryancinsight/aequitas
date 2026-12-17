@@ -3,10 +3,9 @@
 
 use aequitas::systems::si::{
     quantities::{
-        AcousticImpedance, Area, AreaPerTime, DynamicViscosity, Intensity, KinematicViscosity,
-        Length, MassDensity, MassDensityRate, NumberDensity, ReciprocalLength,
-        ReciprocalTimeSquared, Time, Velocity, VolumetricFlowRate, VolumetricPowerDensity,
-        VolumetricPowerDensityGradient,
+        AcousticImpedance, Area, AreaPerTime, DynamicViscosity, Intensity, Length, MassDensity,
+        MassDensityRate, NumberDensity, ReciprocalLength, ReciprocalTimeSquared, Time, Velocity,
+        VolumetricFlowRate, VolumetricPowerDensity, VolumetricPowerDensityGradient,
     },
     units::{
         CubicMeterPerSecond, KilogramPerCubicMeter, KilogramPerCubicMeterSecond, Meter,
@@ -52,7 +51,9 @@ fn volumetric_power_density_gradient_has_a_watt_per_meter_fourth_contract() {
 fn fluid_and_acoustic_dimensions_close() {
     let dynamic = DynamicViscosity::from_unit::<PascalSecond>(0.004_f64);
     let density = MassDensity::from_unit::<KilogramPerCubicMeter>(1_000.0_f64);
-    let kinematic: KinematicViscosity = dynamic / density;
+    // The bare quotient is area per time. Tagged kinematic viscosity is
+    // `DynamicViscosity::kinematic_viscosity`.
+    let kinematic: AreaPerTime = dynamic / density;
     let flow = VolumetricFlowRate::from_unit::<CubicMeterPerSecond>(0.002_f64);
     let area = Area::from_unit::<SquareMeter>(0.01_f64);
     let velocity: Velocity = flow / area;

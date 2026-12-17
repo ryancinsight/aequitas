@@ -24,13 +24,13 @@ pub type PowerLevel<T = f64> = LogRatio<T, PowerRatio>;
 #[repr(transparent)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LogRatio<T, Kind> {
-    log: T,
+    pub(super) log: T,
     kind: PhantomData<Kind>,
 }
 
 impl<T, Kind> LogRatio<T, Kind> {
     #[inline]
-    const fn from_natural_log(log: T) -> Self {
+    pub(super) const fn from_natural_log(log: T) -> Self {
         Self {
             log,
             kind: PhantomData,

@@ -13,6 +13,18 @@ const MAGIC: &[u8; 8] = b"AEQCOORD";
 const VERSION: u8 = 1;
 const HEADER: usize = 33;
 
+/// Points whose unit conversion is a scale, including a zero offset.
+///
+/// Kelvin, the metre of a length position, and the pascal of an absolute
+/// pressure are points. Their intervals (a temperature difference, a length,
+/// a pressure difference) stay linear and carry no offset.
+const fn is_affine_point(tag: SemanticTag) -> bool {
+    matches!(
+        tag,
+        SemanticTag::AbsoluteTemperature | SemanticTag::Position | SemanticTag::AbsolutePressure
+    )
+}
+
 /// The role of the recorded coordinate.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CoordinateKind {
@@ -84,7 +96,7 @@ impl CoordinateDescriptor {
             D::EXPONENTS,
             D::SEMANTICS,
             U::SCALE,
-            if matches!(D::SEMANTICS, SemanticTag::AbsoluteTemperature) {
+            if is_affine_point(D::SEMANTICS) {
                 Some(0.0)
             } else {
                 None
@@ -248,10 +260,16 @@ impl CoordinateDescriptor {
             offset_bits,
         };
         match semantics {
-            SemanticTag::AbsoluteTemperature if offset_bits.is_none() => {
+            SemanticTag::AbsoluteTemperature
+            | SemanticTag::Position
+            | SemanticTag::AbsolutePressure
+                if offset_bits.is_none() =>
+            {
                 return Err(CoordinateWireError::Kind);
             }
-            SemanticTag::TemperatureDifference if offset_bits.is_some() => {
+            SemanticTag::TemperatureDifference | SemanticTag::PressureDifference
+                if offset_bits.is_some() =>
+            {
                 return Err(CoordinateWireError::Kind);
             }
             SemanticTag::StandardHu => descriptor.require(StandardHu::DESCRIPTOR)?,

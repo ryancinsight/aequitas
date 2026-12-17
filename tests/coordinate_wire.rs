@@ -192,11 +192,18 @@ fn wire_dimension_does_not_narrow_signed_range_endpoints() {
 fn coordinate_wire_preserves_semantic_name_length_boundary() {
     let rate =
         CoordinateDescriptor::linear::<dimensions::FirstOrderRateConstant, units::PerSecond>();
-    // The current longest semantic name has 25 ASCII bytes.
+    // This name is 25 bytes. The vocabulary maximum follows the longest tag,
+    // which is now longer; a name past that maximum is still a length error.
     assert_eq!("first_order_rate_constant".len(), 25);
+    let longest = SemanticTag::ALL
+        .iter()
+        .map(|tag| tag.name().len())
+        .max()
+        .expect("vocabulary");
+    assert!(longest >= 25);
     let mut wire = [0_u8; 59];
     assert_eq!(rate.wire_len(), 58);
-    rate.encode(&mut wire[..58]).expect("encode longest name");
+    rate.encode(&mut wire[..58]).expect("encode name");
     assert_eq!(&wire[33..58], b"first_order_rate_constant");
     assert_eq!(CoordinateDescriptor::decode(&wire[..58]), Ok(rate));
     assert_eq!(
@@ -207,8 +214,11 @@ fn coordinate_wire_preserves_semantic_name_length_boundary() {
         CoordinateDescriptor::decode(&wire[..57]),
         Err(CoordinateWireError::Semantic)
     );
+    let mut overlong = vec![0_u8; 33 + longest + 1];
+    overlong[..33].copy_from_slice(&wire[..33]);
+    overlong[33..].fill(b'a');
     assert_eq!(
-        CoordinateDescriptor::decode(&wire),
+        CoordinateDescriptor::decode(&overlong),
         Err(CoordinateWireError::Length)
     );
 

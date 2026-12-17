@@ -1,6 +1,6 @@
 use aequitas::{
     quantity::UnitDisplay,
-    systems::si::{quantities::*, units::*},
+    systems::si::{dimensions, quantities::*, units::*},
     unit::{Power, Prefixed, prefixes::*},
 };
 use tracing::info_span;
@@ -46,8 +46,8 @@ fn all_decimal_prefix_metadata_matches_table_seven() {
     macro_rules! check {
         ($($prefix:ident, $symbol:literal, $scale:literal;)+) => {
             $(
-                assert_eq!(<Prefixed<$prefix, Meter> as LinearUnit<_>>::SYMBOL, $symbol);
-                assert_eq!(<Prefixed<$prefix, Meter> as LinearUnit<_>>::SCALE.to_bits(), f64::to_bits($scale));
+                assert_eq!(<Prefixed<$prefix, Meter> as LinearUnit<dimensions::Length>>::SYMBOL, $symbol);
+                assert_eq!(<Prefixed<$prefix, Meter> as LinearUnit<dimensions::Length>>::SCALE.to_bits(), f64::to_bits($scale));
             )+
         };
     }

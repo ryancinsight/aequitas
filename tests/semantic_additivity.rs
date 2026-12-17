@@ -13,7 +13,13 @@ use aequitas::systems::si::quantities::{
     Torque, TurnoverRate,
 };
 use aequitas::systems::si::quantities::{
-    AngularWavenumber, ApparentPower, ElasticModulus, FirstOrderRateConstant,
+    AngularWavenumber, ApparentPower, BodyMassSpecificDoseRate, CapillaryNumber, CavitationNumber,
+    CourantNumber, DeanNumber, DeborahNumber, DecadicMolarAttenuationCoefficient, ElasticModulus,
+    EnergyDensity, FirstOrderRateConstant, KinematicPressure, KinematicViscosity, MachNumber,
+    NapierianMolarAttenuationCoefficient, PecletNumber, PrandtlNumber, PressureCoefficient,
+    PressureDifference, ReynoldsNumber, RoughnessPlus, SampleRate, ShearRate, StrouhalNumber,
+    TurbulentDissipationRate, TurbulentKineticEnergy, VolumeFraction, WallDistancePlus,
+    WallVelocityPlus, WeberNumber, WomersleyNumber,
 };
 
 macro_rules! additive {
@@ -71,5 +77,33 @@ fn every_linear_marker_adds_and_subtracts_like_values() {
         ApparentPower,
         AngularWavenumber,
         ElasticModulus,
+        VolumeFraction,
+        ReynoldsNumber,
+        DeanNumber,
+        WomersleyNumber,
+        MachNumber,
+        CavitationNumber,
+        PressureCoefficient,
+        CourantNumber,
+        PrandtlNumber,
+        PecletNumber,
+        StrouhalNumber,
+        WeberNumber,
+        DeborahNumber,
+        CapillaryNumber,
+        WallDistancePlus,
+        WallVelocityPlus,
+        RoughnessPlus,
+        PressureDifference,
+        ShearRate,
+        KinematicViscosity,
+        TurbulentKineticEnergy,
+        KinematicPressure,
+        TurbulentDissipationRate,
+        EnergyDensity,
+        SampleRate,
+        DecadicMolarAttenuationCoefficient,
+        NapierianMolarAttenuationCoefficient,
+        BodyMassSpecificDoseRate,
     );
 }

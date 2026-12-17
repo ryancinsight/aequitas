@@ -14,6 +14,20 @@ pub use exponent::{
     Negative, Positive, SubExponent, SubMagnitude, Zero,
 };
 pub use model::{
+    AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
+    BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
+    CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
+    DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
+    FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
+    MachNumberSemantics, NapierianMolarAttenuationSemantics, PecletNumberSemantics,
+    PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
+    PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
+    SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
+    TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
+    WallDistancePlusSemantics, WallVelocityPlusSemantics, WeberNumberSemantics,
+    WomersleyNumberSemantics,
+};
+pub use model::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, BaseSemantics, DecayConstantSemantics, Dimension, DoseEquivalentRateSemantics,
     DoseEquivalentSemantics, FlexuralRigiditySemantics, MassDiffusivitySemantics,
@@ -27,13 +41,9 @@ pub use model::{
     InformationSemantics, LuminanceSemantics, LuminousFluxSemantics, RadianceSemantics,
     RadiantIntensitySemantics, ReactivePowerSemantics, SolidAngleSemantics, TorqueSemantics,
 };
-pub use model::{
-    AngularWavenumberSemantics, ApparentPowerSemantics, ElasticModulusSemantics,
-    FirstOrderRateConstantSemantics,
-};
 pub use pow::PowDimension;
 pub use root::{CbrtDimension, SqrtDimension};
 pub(crate) use semantics::AdditiveSemantics;
-pub use semantics::{SemanticTag, TaggedSemantics};
+pub use semantics::{ScalableSemantics, SemanticTag, TaggedSemantics};
 
 pub use wire::WireDimension;

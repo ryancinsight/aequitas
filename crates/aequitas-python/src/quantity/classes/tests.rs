@@ -42,10 +42,10 @@ fn there_is_one_class_per_distinct_named_dimension() {
 
 #[test]
 fn aliases_of_one_rust_type_share_its_class() {
-    let class = class_for(<dimensions::KinematicViscosity as TaggedDimension>::TAG)
-        .expect("kinematic viscosity is named");
-    assert_eq!(class.name, "AreaPerTime");
-    assert_eq!(class.aliases, ["ThermalDiffusivity", "KinematicViscosity"]);
+    let class =
+        class_for(<dimensions::AbsorbedDose as TaggedDimension>::TAG).expect("dose is named");
+    assert_eq!(class.name, "AbsorbedDose");
+    assert_eq!(class.aliases, ["SpecificEnergy"]);
 }
 
 #[test]
