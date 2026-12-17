@@ -26,7 +26,8 @@ no_unit: aq.Quantity = aq.length(1.0)
 raw: float = aq.base_value_of(radius, "length")
 symbols: List[str] = aq.unit_symbols("pressure")
 typed_length: aq.Length = aq.length(1.0)
-one_class: aq.ThermalDiffusivity = aq.kinematic_viscosity(1.0)
+diffusivity: aq.ThermalDiffusivity = aq.thermal_diffusivity(1.0)
+viscosity: aq.KinematicViscosity = aq.kinematic_viscosity(1.0)
 widened: aq.Quantity = aq.length(1.0)
 product: aq.Area = aq.length(1.0) * aq.length(2.0)
 speed: aq.Velocity = aq.length(1.0) / aq.time(1.0)
@@ -48,6 +49,15 @@ dynamic: aq.Quantity = aq.Quantity.from_base_of(300.0, "thermodynamic_temperatur
 if isinstance(dynamic, aq.ThermodynamicTemperature):
     narrowed_interval: aq.TemperatureDifference = dynamic - absolute
 
+origin = aq.position(1.0, "mm")
+moved: aq.Position = origin + aq.length(2.0, "mm")
+span: aq.Length = aq.position(3.0) - aq.position(1.0)
+also_moved: aq.Position = aq.length(1.0) + origin
+reading = aq.absolute_pressure(200_000.0, "Pa")
+reference = aq.absolute_pressure(101_325.0, "Pa")
+gauge: aq.PressureDifference = reading - reference
+back: aq.AbsolutePressure = reference + gauge
+
 # --- MUST FAIL BELOW ---
 
 aq.length("two", "mm")  # arg-type
@@ -64,3 +74,7 @@ absolute + absolute  # operator
 interval - absolute  # operator
 wrong_interval: aq.ThermodynamicTemperature = absolute - absolute  # assignment
 dynamic + dynamic  # operator
+origin + origin  # operator
+aq.length(1.0) - origin  # operator
+reading + reference  # operator
+aq.pressure_difference(1.0) - reading  # operator

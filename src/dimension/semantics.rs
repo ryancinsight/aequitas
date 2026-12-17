@@ -1,6 +1,20 @@
 //! Runtime discriminant for the Aequitas semantic markers.
 
 use super::{
+    AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
+    BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
+    CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
+    DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
+    FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
+    MachNumberSemantics, NapierianMolarAttenuationSemantics, PecletNumberSemantics,
+    PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
+    PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
+    SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
+    TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
+    WallDistancePlusSemantics, WallVelocityPlusSemantics, WeberNumberSemantics,
+    WomersleyNumberSemantics,
+};
+use super::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
     AngleSemantics, AngularAccelerationSemantics, AngularMomentumSemantics,
     AngularVelocitySemantics, BaseSemantics, DecayConstantSemantics, DoseEquivalentRateSemantics,
@@ -11,10 +25,6 @@ use super::{
     ReactivePowerSemantics, ReciprocalVolumeSemantics, SolidAngleSemantics,
     SpringStiffnessSemantics, StressSemantics, SurfaceTensionSemantics,
     TemperatureDifferenceSemantics, TorqueSemantics, TurnoverRateSemantics,
-};
-use super::{
-    AngularWavenumberSemantics, ApparentPowerSemantics, ElasticModulusSemantics,
-    FirstOrderRateConstantSemantics,
 };
 
 macro_rules! semantic_tags {
@@ -139,8 +149,7 @@ semantic_tags! {
     ShiftedCtNumber => "shifted_ct_number",
     /// Catalytic turnover per active site.
     TurnoverRate => "turnover_rate",
-    /// First-order rate constant. At 25 bytes this is now the longest wire
-    /// name; the framed coordinate-record bound follows the vocabulary.
+    /// First-order rate constant.
     FirstOrderRateConstant => "first_order_rate_constant",
     /// Apparent power in volt amperes.
     ApparentPower => "apparent_power",
@@ -148,6 +157,66 @@ semantic_tags! {
     AngularWavenumber => "angular_wavenumber",
     /// Elastic modulus of a material.
     ElasticModulus => "elastic_modulus",
+    /// Absolute length coordinate along one axis.
+    Position => "position",
+    /// Volume fraction on the closed unit interval.
+    VolumeFraction => "volume_fraction",
+    /// Reynolds number.
+    ReynoldsNumber => "reynolds_number",
+    /// Dean number.
+    DeanNumber => "dean_number",
+    /// Womersley number.
+    WomersleyNumber => "womersley_number",
+    /// Mach number.
+    MachNumber => "mach_number",
+    /// Cavitation number.
+    CavitationNumber => "cavitation_number",
+    /// Pressure coefficient.
+    PressureCoefficient => "pressure_coefficient",
+    /// Courant number.
+    CourantNumber => "courant_number",
+    /// Prandtl number.
+    PrandtlNumber => "prandtl_number",
+    /// Péclet number.
+    PecletNumber => "peclet_number",
+    /// Strouhal number.
+    StrouhalNumber => "strouhal_number",
+    /// Weber number.
+    WeberNumber => "weber_number",
+    /// Deborah number.
+    DeborahNumber => "deborah_number",
+    /// Capillary number.
+    CapillaryNumber => "capillary_number",
+    /// Wall distance in viscous units, y⁺.
+    WallDistancePlus => "wall_distance_plus",
+    /// Velocity in friction units, u⁺.
+    WallVelocityPlus => "wall_velocity_plus",
+    /// Equivalent sand-grain roughness in viscous units, kₛ⁺.
+    RoughnessPlus => "roughness_plus",
+    /// Absolute pressure.
+    AbsolutePressure => "absolute_pressure",
+    /// Gauge pressure or a pressure difference.
+    PressureDifference => "pressure_difference",
+    /// Shear rate or strain rate.
+    ShearRate => "shear_rate",
+    /// Kinematic viscosity.
+    KinematicViscosity => "kinematic_viscosity",
+    /// Turbulent kinetic energy per mass.
+    TurbulentKineticEnergy => "turbulent_kinetic_energy",
+    /// Kinematic pressure, p/ρ.
+    KinematicPressure => "kinematic_pressure",
+    /// Turbulent dissipation rate.
+    TurbulentDissipationRate => "turbulent_dissipation_rate",
+    /// Energy per volume, distinct from pressure.
+    EnergyDensity => "energy_density",
+    /// Samples per time, distinct from a spectral frequency.
+    SampleRate => "sample_rate",
+    /// Decadic molar attenuation coefficient.
+    DecadicMolarAttenuation => "decadic_molar_attenuation",
+    /// Napierian molar attenuation coefficient.
+    NapierianMolarAttenuation => "napierian_molar_attenuation",
+    /// Drug mass per body mass per time.
+    BodyMassSpecificDoseRate => "body_mass_specific_dose_rate",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -167,18 +236,31 @@ pub trait TaggedSemantics {
 /// their mixed addition rules live in the affine arithmetic, not here.
 pub(crate) trait AdditiveSemantics {}
 
+/// Semantic markers that may be multiplied or divided by a bare scalar.
+///
+/// A length position is a point on an affine line: scaling it by a number is
+/// not a displacement, so [`PositionSemantics`](super::PositionSemantics) does
+/// not implement this. Every other marker does, including absolute
+/// temperature, whose 0.11 scaling behavior stays available.
+pub trait ScalableSemantics {}
+
 macro_rules! tagged_semantics {
-    ($($marker:ty => $tag:ident $(, $additive:ident)?);+ $(;)?) => {
+    ($($marker:ty => $tag:ident $(, $flag:ident)?);+ $(;)?) => {
         $(
             impl TaggedSemantics for $marker {
                 const TAG: SemanticTag = SemanticTag::$tag;
             }
-            $(tagged_semantics!(@$additive $marker);)?
+            tagged_semantics!(@flag $marker $(, $flag)?);
         )+
     };
-    (@additive $marker:ty) => {
-        impl AdditiveSemantics for $marker {}
+    (@flag $marker:ty) => {
+        impl ScalableSemantics for $marker {}
     };
+    (@flag $marker:ty, additive) => {
+        impl AdditiveSemantics for $marker {}
+        impl ScalableSemantics for $marker {}
+    };
+    (@flag $marker:ty, point) => {};
 }
 
 tagged_semantics! {
@@ -218,6 +300,36 @@ tagged_semantics! {
     ApparentPowerSemantics => ApparentPower, additive;
     AngularWavenumberSemantics => AngularWavenumber, additive;
     ElasticModulusSemantics => ElasticModulus, additive;
+    PositionSemantics => Position, point;
+    VolumeFractionSemantics => VolumeFraction, additive;
+    ReynoldsNumberSemantics => ReynoldsNumber, additive;
+    DeanNumberSemantics => DeanNumber, additive;
+    WomersleyNumberSemantics => WomersleyNumber, additive;
+    MachNumberSemantics => MachNumber, additive;
+    CavitationNumberSemantics => CavitationNumber, additive;
+    PressureCoefficientSemantics => PressureCoefficient, additive;
+    CourantNumberSemantics => CourantNumber, additive;
+    PrandtlNumberSemantics => PrandtlNumber, additive;
+    PecletNumberSemantics => PecletNumber, additive;
+    StrouhalNumberSemantics => StrouhalNumber, additive;
+    WeberNumberSemantics => WeberNumber, additive;
+    DeborahNumberSemantics => DeborahNumber, additive;
+    CapillaryNumberSemantics => CapillaryNumber, additive;
+    WallDistancePlusSemantics => WallDistancePlus, additive;
+    WallVelocityPlusSemantics => WallVelocityPlus, additive;
+    RoughnessPlusSemantics => RoughnessPlus, additive;
+    AbsolutePressureSemantics => AbsolutePressure;
+    PressureDifferenceSemantics => PressureDifference, additive;
+    ShearRateSemantics => ShearRate, additive;
+    KinematicViscositySemantics => KinematicViscosity, additive;
+    TurbulentKineticEnergySemantics => TurbulentKineticEnergy, additive;
+    KinematicPressureSemantics => KinematicPressure, additive;
+    TurbulentDissipationRateSemantics => TurbulentDissipationRate, additive;
+    EnergyDensitySemantics => EnergyDensity, additive;
+    SampleRateSemantics => SampleRate, additive;
+    DecadicMolarAttenuationSemantics => DecadicMolarAttenuation, additive;
+    NapierianMolarAttenuationSemantics => NapierianMolarAttenuation, additive;
+    BodyMassSpecificDoseRateSemantics => BodyMassSpecificDoseRate, additive;
 }
 
 impl SemanticTag {
@@ -267,6 +379,36 @@ impl SemanticTag {
             Self::ApparentPower => 36,
             Self::AngularWavenumber => 37,
             Self::ElasticModulus => 38,
+            Self::Position => 39,
+            Self::VolumeFraction => 40,
+            Self::ReynoldsNumber => 41,
+            Self::DeanNumber => 42,
+            Self::WomersleyNumber => 43,
+            Self::MachNumber => 44,
+            Self::CavitationNumber => 45,
+            Self::PressureCoefficient => 46,
+            Self::CourantNumber => 47,
+            Self::PrandtlNumber => 48,
+            Self::PecletNumber => 49,
+            Self::StrouhalNumber => 50,
+            Self::WeberNumber => 51,
+            Self::DeborahNumber => 52,
+            Self::CapillaryNumber => 53,
+            Self::WallDistancePlus => 54,
+            Self::WallVelocityPlus => 55,
+            Self::RoughnessPlus => 56,
+            Self::AbsolutePressure => 57,
+            Self::PressureDifference => 58,
+            Self::ShearRate => 59,
+            Self::KinematicViscosity => 60,
+            Self::TurbulentKineticEnergy => 61,
+            Self::KinematicPressure => 62,
+            Self::TurbulentDissipationRate => 63,
+            Self::EnergyDensity => 64,
+            Self::SampleRate => 65,
+            Self::DecadicMolarAttenuation => 66,
+            Self::NapierianMolarAttenuation => 67,
+            Self::BodyMassSpecificDoseRate => 68,
         }
     }
 }

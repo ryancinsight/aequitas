@@ -1,5 +1,65 @@
 # Changelog
 
+## 0.12.0
+
+Additive semantic quantities, one breaking alias split, and the dimension
+pieces horae uses for an instant. This change is not published and is not tagged.
+
+### Changed
+- [minor, breaking] `KinematicViscosity` is no longer an alias of
+  `ThermalDiffusivity` or `AreaPerTime`. The bare quotient
+  `DynamicViscosity / MassDensity` is still area per time.
+  `DynamicViscosity::kinematic_viscosity` and
+  `KinematicViscosity::from_diffusivity` / `into_diffusivity` are the bridges
+  (#231).
+- [minor, breaking] Scalar multiplication and division apply to an SI
+  `Dimension` whose marker is scalable. Every 0.11 quantity still scales.
+  `Position` does not: a coordinate is not a displacement (#212).
+
+### Added
+- [minor] `Position`, an affine length coordinate. `Position + Length` is a
+  position, `Position − Position` is a length, two positions do not add, and a
+  bare scalar does not scale a position. Metre-family units convert by scale
+  alone. A `D`-dimensional point is `[Position<T>; D]` (Leto owns the vector).
+  See ADR 0024 (#212).
+- [minor] Tagged dimensionless groups and a bounded `VolumeFraction`:
+  Reynolds (including `pipe` from mean speed and hydraulic diameter), Dean,
+  Womersley, Mach, cavitation, pressure coefficient, Courant, Prandtl, Péclet,
+  Strouhal, Weber, Deborah, capillary, and wall units `y⁺`, `u⁺`, `kₛ⁺`.
+  `VolumeFraction::try_new` and `try_from_percent` reject NaN and values
+  outside `[0, 1]` (#232).
+- [minor] `LogRatioPerLength` / `AttenuationCoefficient`, with `NeperPerMeter`,
+  `DecibelPerMeter` and `DecibelPerCentimeter`. The amplitude and power kinds
+  stay distinct. `square_law_amplitude` then `as_reciprocal_length` is the
+  neper-per-metre coefficient of `exp(−αx)` (#246).
+- [minor] `AbsolutePressure` and `PressureDifference` (`GaugePressure`).
+  Absolute minus absolute is a difference; a difference converts to absolute
+  only through `to_absolute(reference)`. Untagged `Pressure` is unchanged
+  (#230).
+- [minor] `ShearRate`, `TurbulentKineticEnergy`, `KinematicPressure`,
+  `TurbulentDissipationRate` and `EnergyDensity`, with the products
+  `μ·γ̇ → Stress`, `p/ρ → KinematicPressure`, `k/ν → ShearRate` and
+  `k²/ε → KinematicViscosity` (#231).
+- [minor] Calendar elapsed time (`elapsed_seconds`, `elapsed_time`) and
+  `Calibration` (`stored * scale + offset`). A day is 86400 s on every
+  calendar. `month` and `year` follow cftime: `360_day` has a 30-day month
+  and a 360-day year, `noleap`/`365_day` has a 365-day year and no month,
+  and the other calendars reject both units. horae keeps `Instant`.
+  `SampleRate` is distinct from `Frequency`. See ADR 0024 (#248).
+- [minor] `Byte` on `Information`, with decimal and binary prefixes, and
+  `Quantity<u64>::try_from_unit` / `Quantity<usize>::try_from_unit` for scales
+  that are positive integers. `1 KiB = 8192 bit`, and `2^53 + 1` bytes
+  round-trips in `u64` (#223).
+- [minor] Decadic and napierian molar attenuation coefficients, with
+  `SquareMeterPerMole` and `LiterPerMoleCentimeter` (`0.1 m²/mol`).
+  `napierian()` multiplies by `ln 10`, and the napierian coefficient times a
+  molar concentration is a reciprocal length (#247).
+- [minor] `BodyMassSpecificDoseRate`, with `µg/(kg·min)` and `mg/(kg·h)`.
+  `MassFlowRate::per_body_mass` and `mass_flow` are the laws (#242).
+- [minor] `AmplitudeSpectralDensity` for voltage, current, length and
+  pressure. `VoltageNoisePsd::sqrt` squares back to the PSD, and
+  `rms_over(bandwidth)` multiplies by `√Hz` (#256).
+
 ## 0.11.0
 
 Breaking (pre-1.0 minor): Aequitas moves to Eunomia 0.13, whose scalar

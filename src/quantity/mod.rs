@@ -4,6 +4,7 @@ mod absminmax;
 mod arithmetic;
 mod construction;
 mod display;
+mod integer;
 mod model;
 mod pow;
 mod precision;
@@ -13,4 +14,5 @@ mod root;
 mod serde_impl;
 
 pub use display::UnitDisplay;
+pub use integer::IntegerUnitError;
 pub use model::Quantity;

@@ -94,7 +94,6 @@ def test_a_dimension_does_not_identify_a_quantity() -> None:
     assert diffusivity.quantities == [
         "area_per_time",
         "thermal_diffusivity",
-        "kinematic_viscosity",
     ]
     assert diffusivity.quantity == "area_per_time"
     assert aq.absorbed_dose(1.0).quantities == ["absorbed_dose", "specific_energy"]
@@ -141,6 +140,64 @@ def test_absolute_temperature_and_interval_obey_affine_laws() -> None:
         point + point
     with pytest.raises(ValueError, match="absolute temperature"):
         interval - point
+
+
+def test_position_and_length_obey_affine_laws() -> None:
+    start = aq.position(1.0, "m")
+    end = aq.position(4.0, "m")
+    span = end - start
+    assert type(span) is aq.Length
+    assert span.in_unit("m") == 3.0
+    moved = start + aq.length(2.0, "m")
+    assert type(moved) is aq.Position
+    assert moved.base == 3.0
+    assert type(aq.length(2.0) + start) is aq.Position
+    assert (aq.length(2.0) - aq.length(1.0)).base == 1.0
+    with pytest.raises(ValueError, match="positions"):
+        start + end
+    with pytest.raises(ValueError, match="position"):
+        aq.length(1.0) - start
+    with pytest.raises(ValueError, match="position"):
+        start * 2.0
+    with pytest.raises(ValueError, match="position"):
+        2.0 * start
+    with pytest.raises(ValueError, match="position"):
+        start / 2.0
+
+
+def test_absolute_pressure_and_difference_obey_affine_laws() -> None:
+    high = aq.absolute_pressure(300_000.0, "Pa")
+    low = aq.absolute_pressure(100_000.0, "Pa")
+    gap = high - low
+    assert type(gap) is aq.PressureDifference
+    assert gap.in_unit("kPa") == pytest.approx(200.0)
+    restored = low + gap
+    assert type(restored) is aq.AbsolutePressure
+    assert restored.base == pytest.approx(300_000.0)
+    assert type(gap + low) is aq.AbsolutePressure
+    assert type(high * 2.0) is aq.AbsolutePressure
+    assert (high * 2.0).base == pytest.approx(600_000.0)
+    with pytest.raises(ValueError, match="absolute pressures"):
+        high + low
+    with pytest.raises(ValueError, match="absolute pressure"):
+        gap - high
+
+
+def test_shared_scale_units_construct_named_quantities() -> None:
+    assert aq.position(5.0, "mm").base == pytest.approx(0.005)
+    assert aq.absolute_pressure(101.3, "kPa").base == pytest.approx(101_300.0)
+    assert aq.absolute_pressure(1.0, "bar").base == pytest.approx(1.0e5)
+    assert aq.pressure_difference(1.0, "atm").base == pytest.approx(101_325.0)
+    assert aq.gauge_pressure(1.0, "mmHg").base == pytest.approx(13_595.1 * 9.80665 / 1000.0)
+    assert aq.absolute_pressure(1.0, "psi").base == pytest.approx(
+        (0.453_592_37 * 9.806_65) / (0.0254**2)
+    )
+    assert aq.kinematic_viscosity(1.0e-6, "m²/s").base == pytest.approx(1.0e-6)
+    assert aq.shear_rate(3.0, "s⁻¹").base == pytest.approx(3.0)
+    assert aq.turbulent_kinetic_energy(2.0, "J/kg").base == pytest.approx(2.0)
+    assert aq.kinematic_pressure(2.0, "J/kg").base == pytest.approx(2.0)
+    assert aq.energy_density(4.0, "J/m³").base == pytest.approx(4.0)
+    assert aq.volume_fraction(25.0, "%").base == pytest.approx(0.25)
 
 
 def test_an_angle_is_dimensionless_without_being_a_bare_scalar() -> None:

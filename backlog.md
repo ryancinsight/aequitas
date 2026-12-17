@@ -1,5 +1,21 @@
 # Aequitas backlog
 
+## Core 0.12.0 · unit typing
+
+- [x] [minor] Affine `Position` versus `Length` (#212).
+- [x] [minor] Tagged dimensionless groups and bounded `VolumeFraction` (#232).
+- [x] [minor] Attenuation coefficient, Np/m and dB/cm (#246).
+- [x] [minor] Absolute and gauge pressure (#230).
+- [x] [minor, breaking] Tagged `KinematicViscosity`, `ShearRate`, turbulent
+  kinetic energy, kinematic pressure and dissipation (#231).
+- [x] [minor] Calendar elapsed time, `Calibration`, `SampleRate`. Instant stays
+  in horae (#248).
+- [x] [minor] `Byte` and exact integer information counts (#223).
+- [x] [minor] Decadic and napierian molar attenuation (#247).
+- [x] [minor] Body-mass-normalised dose rate (#242).
+- [x] [minor] Amplitude spectral density of a power spectral density (#256).
+- [ ] Publish 0.12.0 and retag downstream issues. Not part of this change.
+
 ## Core 0.10.1 · semantic quantities
 
 - [x] [patch] `FirstOrderRateConstant`, with a lossless bridge to

@@ -22,12 +22,11 @@ pub fn by_name(name: &str) -> Option<&'static Quantity> {
 
 /// Find the first named quantity carrying `tag`.
 ///
-/// A dimension does not identify a quantity. Seven dimensions in the SI
-/// inventory carry more than one alias -- `m^2/s` is `AreaPerTime`,
-/// `ThermalDiffusivity` and `KinematicViscosity`; `J/kg` is both
-/// `AbsorbedDose` and `SpecificEnergy` -- so this answers "what may this be
-/// called", never "what is this". Use [`names_for_tag`] where the full set
-/// matters, and never treat this result as identity.
+/// A dimension does not identify a quantity. Some dimensions carry more than
+/// one alias -- `J/kg` is both `AbsorbedDose` and `SpecificEnergy` -- so this
+/// answers "what may this be called", never "what is this". Use
+/// [`names_for_tag`] where the full set matters, and never treat this result
+/// as identity.
 #[must_use]
 pub fn by_tag(tag: DimensionTag) -> Option<&'static Quantity> {
     all().iter().find(|quantity| quantity.tag == tag)

@@ -1,16 +1,18 @@
-//! Affine arithmetic: the one place where addition and subtraction relate two
-//! dimensions instead of preserving one.
+//! Affine arithmetic: addition and subtraction that relate a point to its interval.
 //!
-//! Absolute temperature and a temperature difference share a unit but are
-//! distinct dimensions, so these operations are the only ones the
+//! Absolute temperature and a temperature difference, a length position and a
+//! length, and absolute pressure and a pressure difference each share a unit
+//! but are distinct dimensions. These operations are the ones the
 //! dimension-generic kernel in `additive` cannot express:
 //!
-//! * absolute + difference = absolute
-//! * difference + absolute = absolute
-//! * absolute - absolute = difference
+//! * point + interval = point
+//! * interval + point = point
+//! * point − point = interval
+//! * point − interval = point
 //!
-//! A difference plus or minus a difference is ordinary same-tag addition, so
-//! it comes from the additive kernel like every other additive tag.
+//! An interval plus or minus an interval is ordinary same-tag addition, so it
+//! comes from the additive kernel. A point is not an additive marker, so
+//! point + point does not compile.
 //!
 //! Each value is read through `into_base`, which for these units is a plain
 //! value conversion rather than a scale, so the laws stay allocation-free.
@@ -19,64 +21,71 @@ use core::ops::{Add, AddAssign, Sub};
 
 use crate::{quantity::Quantity, systems::si::dimensions};
 
-impl<T> Add<Quantity<T, dimensions::TemperatureDifference>>
-    for Quantity<T, dimensions::ThermodynamicTemperature>
-where
-    T: Add<Output = T>,
-{
-    type Output = Self;
+macro_rules! affine_pair {
+    ($point:ty, $interval:ty) => {
+        impl<T> Add<Quantity<T, $interval>> for Quantity<T, $point>
+        where
+            T: Add<Output = T>,
+        {
+            type Output = Self;
 
-    #[inline]
-    fn add(self, rhs: Quantity<T, dimensions::TemperatureDifference>) -> Self::Output {
-        Self::from_base(self.value + rhs.into_base())
-    }
+            #[inline]
+            fn add(self, rhs: Quantity<T, $interval>) -> Self::Output {
+                Self::from_base(self.value + rhs.into_base())
+            }
+        }
+
+        impl<T> Add<Quantity<T, $point>> for Quantity<T, $interval>
+        where
+            T: Add<Output = T>,
+        {
+            type Output = Quantity<T, $point>;
+
+            #[inline]
+            fn add(self, rhs: Quantity<T, $point>) -> Self::Output {
+                Quantity::from_base(self.value + rhs.into_base())
+            }
+        }
+
+        impl<T> AddAssign<Quantity<T, $interval>> for Quantity<T, $point>
+        where
+            T: AddAssign,
+        {
+            #[inline]
+            fn add_assign(&mut self, rhs: Quantity<T, $interval>) {
+                self.value += rhs.into_base();
+            }
+        }
+
+        impl<T> Sub for Quantity<T, $point>
+        where
+            T: Sub<Output = T>,
+        {
+            type Output = Quantity<T, $interval>;
+
+            #[inline]
+            fn sub(self, rhs: Self) -> Self::Output {
+                Quantity::from_base(self.value - rhs.value)
+            }
+        }
+
+        impl<T> Sub<Quantity<T, $interval>> for Quantity<T, $point>
+        where
+            T: Sub<Output = T>,
+        {
+            type Output = Self;
+
+            #[inline]
+            fn sub(self, rhs: Quantity<T, $interval>) -> Self::Output {
+                Self::from_base(self.value - rhs.into_base())
+            }
+        }
+    };
 }
 
-impl<T> Add<Quantity<T, dimensions::ThermodynamicTemperature>>
-    for Quantity<T, dimensions::TemperatureDifference>
-where
-    T: Add<Output = T>,
-{
-    type Output = Quantity<T, dimensions::ThermodynamicTemperature>;
-
-    #[inline]
-    fn add(self, rhs: Quantity<T, dimensions::ThermodynamicTemperature>) -> Self::Output {
-        Quantity::from_base(self.value + rhs.into_base())
-    }
-}
-
-impl<T> AddAssign<Quantity<T, dimensions::TemperatureDifference>>
-    for Quantity<T, dimensions::ThermodynamicTemperature>
-where
-    T: AddAssign,
-{
-    #[inline]
-    fn add_assign(&mut self, rhs: Quantity<T, dimensions::TemperatureDifference>) {
-        self.value += rhs.into_base();
-    }
-}
-
-impl<T> Sub for Quantity<T, dimensions::ThermodynamicTemperature>
-where
-    T: Sub<Output = T>,
-{
-    type Output = Quantity<T, dimensions::TemperatureDifference>;
-
-    #[inline]
-    fn sub(self, rhs: Self) -> Self::Output {
-        Quantity::from_base(self.value - rhs.value)
-    }
-}
-
-impl<T> Sub<Quantity<T, dimensions::TemperatureDifference>>
-    for Quantity<T, dimensions::ThermodynamicTemperature>
-where
-    T: Sub<Output = T>,
-{
-    type Output = Self;
-
-    #[inline]
-    fn sub(self, rhs: Quantity<T, dimensions::TemperatureDifference>) -> Self::Output {
-        Self::from_base(self.value - rhs.into_base())
-    }
-}
+affine_pair!(
+    dimensions::ThermodynamicTemperature,
+    dimensions::TemperatureDifference
+);
+affine_pair!(dimensions::Position, dimensions::Length);
+affine_pair!(dimensions::AbsolutePressure, dimensions::PressureDifference);

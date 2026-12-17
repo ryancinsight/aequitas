@@ -65,7 +65,12 @@ def test_every_class_instantiates_concurrently() -> None:
     names = aq.quantity_names()
 
     def build(name: str) -> type:
-        return type(getattr(aq, name)(1.0) * 2.0)
+        value = getattr(aq, name)(1.0)
+        # A position is a coordinate. Scaling it by a number is rejected, so
+        # the concurrent check constructs it and translates it by a length.
+        if name == "position":
+            return type(value + aq.length(1.0))
+        return type(value * 2.0)
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         concurrent = list(pool.map(build, names))

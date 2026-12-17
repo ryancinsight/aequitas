@@ -347,7 +347,9 @@ impl crate::unit::UnitDimension for PoundPerSquareInch {
 
 impl LinearUnit<dimensions::Pressure> for PoundPerSquareInch {
     const SYMBOL: &'static str = "psi";
-    const SCALE: f64 = (0.453_592_37 * 9.806_65) / (Inch::SCALE * Inch::SCALE);
+    const SCALE: f64 = (0.453_592_37 * 9.806_65)
+        / (<Inch as LinearUnit<dimensions::Length>>::SCALE
+            * <Inch as LinearUnit<dimensions::Length>>::SCALE);
 }
 
 impl LinearUnit<dimensions::Stress> for PoundPerSquareInch {

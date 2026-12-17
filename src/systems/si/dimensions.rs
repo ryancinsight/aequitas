@@ -1,6 +1,6 @@
 //! Canonical SI dimension aliases.
 
-use typenum::{N1, N2, N3, N4, N7, P1, P2, P3, P4, P6, Z0};
+use typenum::{N1, N2, N3, N4, N5, N7, P1, P2, P3, P4, P6, Z0};
 
 use crate::dimension::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
@@ -19,16 +19,31 @@ use crate::dimension::{
 };
 
 use crate::dimension::{
-    AngularWavenumberSemantics, ApparentPowerSemantics, ElasticModulusSemantics,
-    FirstOrderRateConstantSemantics,
+    AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
+    BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
+    CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
+    DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
+    FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
+    MachNumberSemantics, NapierianMolarAttenuationSemantics, PecletNumberSemantics,
+    PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
+    PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
+    SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
+    TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
+    WallDistancePlusSemantics, WallVelocityPlusSemantics, WeberNumberSemantics,
+    WomersleyNumberSemantics,
 };
 
 /// Dimensionless quantity.
 pub type Dimensionless = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0>;
 /// Plane or rotational angle, stored in radians.
 pub type Angle = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, AngleSemantics>;
-/// Length.
+/// Length, a displacement or extent.
 pub type Length = Dimension<P1, Z0, Z0, Z0, Z0, Z0, Z0>;
+/// Absolute position along one axis, sharing the metre with [`Length`].
+///
+/// A position is not a displacement: it adds a length and the difference of
+/// two positions is a length. It is not scaled by a bare scalar.
+pub type Position = Dimension<P1, Z0, Z0, Z0, Z0, Z0, Z0, PositionSemantics>;
 /// Reciprocal length.
 pub type ReciprocalLength = Dimension<N1, Z0, Z0, Z0, Z0, Z0, Z0>;
 /// Mass.
@@ -118,10 +133,21 @@ pub type Acceleration = Dimension<P1, Z0, N2, Z0, Z0, Z0, Z0>;
 pub type Frequency = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0>;
 /// Reciprocal time.
 pub type ReciprocalTime = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0>;
+/// Shear rate or strain rate, sharing the reciprocal-time exponents with frequency.
+pub type ShearRate = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, ShearRateSemantics>;
+/// Counting rate of samples, sharing the reciprocal-time exponents with frequency.
+pub type SampleRate = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, SampleRateSemantics>;
+/// Drug mass per body mass per time. The mass exponents cancel, leaving reciprocal time.
+pub type BodyMassSpecificDoseRate =
+    Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, BodyMassSpecificDoseRateSemantics>;
 /// Reciprocal time squared, used by vorticity-squared metrics.
 pub type ReciprocalTimeSquared = Dimension<Z0, Z0, N2, Z0, Z0, Z0, Z0>;
-/// Pressure.
+/// Pressure, the untagged scalar used where absolute and gauge are not distinguished.
 pub type Pressure = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0>;
+/// Absolute pressure, a point on the pressure axis.
+pub type AbsolutePressure = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, AbsolutePressureSemantics>;
+/// Gauge pressure or any pressure difference.
+pub type PressureDifference = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, PressureDifferenceSemantics>;
 /// Mechanical stress: internal force per unit area on an oriented surface.
 ///
 /// Dimensionally pressure, semantically distinct. See [`StressSemantics`].
@@ -184,14 +210,22 @@ pub type EnergyPerArea = Dimension<Z0, P1, N2, Z0, Z0, Z0, Z0>;
 pub type SurfaceTension = Dimension<Z0, P1, N2, Z0, Z0, Z0, Z0, SurfaceTensionSemantics>;
 /// Absorbed dose or specific energy.
 pub type AbsorbedDose = Dimension<P2, Z0, N2, Z0, Z0, Z0, Z0>;
-/// Specific energy, including turbulent kinetic energy per unit mass.
+/// Specific energy.
 ///
-/// This is a semantic alias of the absorbed-dose dimension because both are
-/// coherent SI `J/kg` quantities; the distinct name keeps a mechanical-energy
-/// contract from being confused with radiation dose at public boundaries.
+/// This names the absorbed-dose dimension because both are coherent SI `J/kg`
+/// quantities. Turbulent kinetic energy and kinematic pressure are separate
+/// markers on the same exponents; use those types where the distinction matters.
 pub type SpecificEnergy = AbsorbedDose;
+/// Turbulent kinetic energy per unit mass.
+pub type TurbulentKineticEnergy =
+    Dimension<P2, Z0, N2, Z0, Z0, Z0, Z0, TurbulentKineticEnergySemantics>;
+/// Kinematic pressure `p/ρ`.
+pub type KinematicPressure = Dimension<P2, Z0, N2, Z0, Z0, Z0, Z0, KinematicPressureSemantics>;
 /// Absorbed dose rate, equivalently power per mass.
 pub type AbsorbedDoseRate = Dimension<P2, Z0, N3, Z0, Z0, Z0, Z0>;
+/// Turbulent dissipation rate ε, distinct from an absorbed dose rate.
+pub type TurbulentDissipationRate =
+    Dimension<P2, Z0, N3, Z0, Z0, Z0, Z0, TurbulentDissipationRateSemantics>;
 /// Specific absorption rate, the radiofrequency-dosimetry name for absorbed
 /// dose rate. `W/kg` and `Gy/s` are the same coherent SI dimension, so this is
 /// an alias rather than a distinct axis.
@@ -225,8 +259,9 @@ pub type MassDensityPerTemperature = Dimension<N3, P1, Z0, Z0, N1, Z0, Z0>;
 pub type MassDensityRate = Dimension<N3, P1, N1, Z0, Z0, Z0, Z0>;
 /// Dynamic viscosity.
 pub type DynamicViscosity = Dimension<N1, P1, N1, Z0, Z0, Z0, Z0>;
-/// Kinematic viscosity, dimensionally identical to thermal diffusivity.
-pub type KinematicViscosity = ThermalDiffusivity;
+/// Kinematic viscosity, sharing the `m²/s` exponents with thermal diffusivity
+/// under its own marker. Convert with `KinematicViscosity::from_diffusivity`.
+pub type KinematicViscosity = Dimension<P2, Z0, N1, Z0, Z0, Z0, Z0, KinematicViscositySemantics>;
 /// Mass diffusivity, sharing the `m²/s` exponents with thermal diffusivity
 /// under a distinct semantic marker.
 pub type MassDiffusivity = Dimension<P2, Z0, N1, Z0, Z0, Z0, Z0, MassDiffusivitySemantics>;
@@ -244,8 +279,13 @@ pub type VolumetricPowerDensity = Dimension<N1, P1, N3, Z0, Z0, Z0, Z0>;
 /// Spatial gradient of volumetric power density, expressed as power per metre
 /// to the fourth power.
 pub type VolumetricPowerDensityGradient = Dimension<N2, P1, N3, Z0, Z0, Z0, Z0>;
-/// Energy per volume.
+/// Energy per volume, the historical untagged alias of [`Pressure`].
+///
+/// [`EnergyDensity`] is the tagged energy-per-volume quantity. This alias
+/// stays interchangeable with pressure so existing 0.11 code keeps compiling.
 pub type EnergyPerVolume = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0>;
+/// Energy per volume, distinct from pressure.
+pub type EnergyDensity = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, EnergyDensitySemantics>;
 /// Temperature derivative of reciprocal length, expressed as inverse
 /// metre-kelvin.
 pub type ReciprocalLengthPerTemperature = Dimension<N1, Z0, Z0, Z0, N1, Z0, Z0>;
@@ -360,3 +400,54 @@ pub type ElectricDisplacement = SurfaceChargeDensity;
 
 /// Ratio of radiant exitance to the fourth power of absolute temperature.
 pub type StefanBoltzmannCoefficient = Dimension<Z0, P1, N3, Z0, N4, Z0, Z0>;
+
+/// Volume fraction, a dimensionless quantity restricted to the unit interval at construction.
+pub type VolumeFraction = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, VolumeFractionSemantics>;
+/// Reynolds number.
+pub type ReynoldsNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, ReynoldsNumberSemantics>;
+/// Dean number.
+pub type DeanNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, DeanNumberSemantics>;
+/// Womersley number.
+pub type WomersleyNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, WomersleyNumberSemantics>;
+/// Mach number.
+pub type MachNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, MachNumberSemantics>;
+/// Cavitation number.
+pub type CavitationNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, CavitationNumberSemantics>;
+/// Pressure coefficient.
+pub type PressureCoefficient = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, PressureCoefficientSemantics>;
+/// Courant number.
+pub type CourantNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, CourantNumberSemantics>;
+/// Prandtl number.
+pub type PrandtlNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, PrandtlNumberSemantics>;
+/// Péclet number.
+pub type PecletNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, PecletNumberSemantics>;
+/// Strouhal number.
+pub type StrouhalNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, StrouhalNumberSemantics>;
+/// Weber number.
+pub type WeberNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, WeberNumberSemantics>;
+/// Deborah number.
+pub type DeborahNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, DeborahNumberSemantics>;
+/// Capillary number.
+pub type CapillaryNumber = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, CapillaryNumberSemantics>;
+/// Wall distance y⁺.
+pub type WallDistancePlus = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, WallDistancePlusSemantics>;
+/// Friction velocity units u⁺.
+pub type WallVelocityPlus = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, WallVelocityPlusSemantics>;
+/// Roughness Reynolds number kₛ⁺.
+pub type RoughnessPlus = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, RoughnessPlusSemantics>;
+
+/// Decadic molar attenuation coefficient, L²·N⁻¹.
+pub type DecadicMolarAttenuation =
+    Dimension<P2, Z0, Z0, Z0, Z0, N1, Z0, DecadicMolarAttenuationSemantics>;
+/// Napierian molar attenuation coefficient, L²·N⁻¹.
+pub type NapierianMolarAttenuation =
+    Dimension<P2, Z0, Z0, Z0, Z0, N1, Z0, NapierianMolarAttenuationSemantics>;
+
+/// Voltage power spectral density, V²/Hz.
+pub type VoltageNoisePsd = Dimension<P4, P2, N5, N2, Z0, Z0, Z0>;
+/// Current power spectral density, A²/Hz.
+pub type CurrentNoisePsd = Dimension<Z0, Z0, P1, P2, Z0, Z0, Z0>;
+/// Length power spectral density, m²/Hz.
+pub type LengthNoisePsd = Dimension<P2, Z0, P1, Z0, Z0, Z0, Z0>;
+/// Pressure power spectral density, Pa²/Hz.
+pub type PressureNoisePsd = Dimension<N2, P2, N3, Z0, Z0, Z0, Z0>;

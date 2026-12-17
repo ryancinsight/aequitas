@@ -34,6 +34,7 @@ pub use scaled_electrical::{
 };
 
 mod physical_constants;
+mod typing;
 pub use physical_constants::{
     FaradPerMeter, HenryPerMeter, JouleSecond, PerMole, WattPerSquareMeterKelvinToFourth,
 };
@@ -53,3 +54,7 @@ pub use non_si::{
 
 mod power_products;
 pub use power_products::{MilliwattMegahertz, MilliwattPerCentimeter, WattHertz, WattPerMeter};
+pub use typing::{
+    Byte, LiterPerMoleCentimeter, MicrogramPerKilogramMinute, MilligramPerKilogramHour,
+    SamplePerSecond, SquareMeterPerMole, SquareMeterPerSecondCubed,
+};

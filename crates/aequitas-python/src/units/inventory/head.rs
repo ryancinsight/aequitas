@@ -36,6 +36,16 @@ crate::quantity_inventory! {
         NauticalMile: units::NauticalMile,
         @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    position => Position, dimensions::Position {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
     reciprocal_length => ReciprocalLength, dimensions::ReciprocalLength {
         PerCentimeter: units::PerCentimeter,
         PerMeter: units::PerMeter,
@@ -223,12 +233,59 @@ crate::quantity_inventory! {
         Megahertz: units::Megahertz,
         @prefixed Hertz: units::Hertz => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
+    shear_rate => ShearRate, dimensions::ShearRate {
+        PerSecond: units::PerSecond,
+    },
+    sample_rate => SampleRate, dimensions::SampleRate {
+        Hertz: units::Hertz,
+        PerSecond: units::PerSecond,
+        SamplePerSecond: units::SamplePerSecond,
+        @prefixed Hertz: units::Hertz => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    body_mass_specific_dose_rate => BodyMassSpecificDoseRate, dimensions::BodyMassSpecificDoseRate {
+        MicrogramPerKilogramMinute: units::MicrogramPerKilogramMinute,
+        MilligramPerKilogramHour: units::MilligramPerKilogramHour,
+        PerSecond: units::PerSecond,
+    },
     reciprocal_time => ReciprocalTime, dimensions::ReciprocalTime {
         PerSecond: units::PerSecond,
     },
     reciprocal_time_squared => ReciprocalTimeSquared, dimensions::ReciprocalTimeSquared {
     },
     pressure => Pressure, dimensions::Pressure {
+        Bar: units::Bar,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    absolute_pressure => AbsolutePressure, dimensions::AbsolutePressure {
+        Bar: units::Bar,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    pressure_difference => PressureDifference, dimensions::PressureDifference {
+        Bar: units::Bar,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    gauge_pressure => GaugePressure, dimensions::PressureDifference {
         Bar: units::Bar,
         Kilopascal: units::Kilopascal,
         Megapascal: units::Megapascal,
@@ -341,5 +398,39 @@ crate::quantity_inventory! {
     },
     specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
         JoulePerKilogram: units::JoulePerKilogram,
+    },
+    absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
+        GrayPerSecond: units::GrayPerSecond,
+    },
+    specific_absorption_rate => SpecificAbsorptionRate, dimensions::SpecificAbsorptionRate {
+        WattPerKilogram: units::WattPerKilogram,
+    },
+    molar_energy => MolarEnergy, dimensions::MolarEnergy {
+        JoulePerMole: units::JoulePerMole,
+    },
+    molar_heat_capacity => MolarHeatCapacity, dimensions::MolarHeatCapacity {
+        JoulePerMoleKelvin: units::JoulePerMoleKelvin,
+    },
+    power => Power, dimensions::Power {
+        Milliwatt: units::Milliwatt,
+        Watt: units::Watt,
+        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    power_per_length => PowerPerLength, dimensions::PowerPerLength {
+        MilliwattPerCentimeter: units::MilliwattPerCentimeter,
+        WattPerMeter: units::WattPerMeter,
+    },
+    power_frequency => PowerFrequency, dimensions::PowerFrequency {
+        MilliwattMegahertz: units::MilliwattMegahertz,
+        WattHertz: units::WattHertz,
+    },
+    heat_capacity => HeatCapacity, dimensions::HeatCapacity {
+        JoulePerKelvin: units::JoulePerKelvin,
+    },
+    specific_heat_capacity => SpecificHeatCapacity, dimensions::SpecificHeatCapacity {
+        JoulePerKilogramKelvin: units::JoulePerKilogramKelvin,
+    },
+    thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
+        WattPerMeterKelvin: units::WattPerMeterKelvin,
     },
 }
