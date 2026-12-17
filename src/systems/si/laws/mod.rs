@@ -24,6 +24,7 @@ pub mod quantum;
 pub mod radiation;
 pub mod radiation_thermal;
 mod rates;
+mod rejection;
 pub mod relativity;
 pub mod rotation;
 pub mod statistical;

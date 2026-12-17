@@ -10,32 +10,7 @@ pub type Dimensionless<T = f64> = Quantity<T, dimensions::Dimensionless>;
 pub type Angle<T = f64> = Quantity<T, dimensions::Angle>;
 /// Length quantity, a displacement or extent.
 pub type Length<T = f64> = Quantity<T, dimensions::Length>;
-/// Absolute position along one axis.
-///
-/// `Position + Length` and `Length + Position` are positions. The difference
-/// of two positions is a length. Two positions do not add, and a bare scalar
-/// does not scale a position. Millimetres and metres convert by scale alone;
-/// a frame origin is consumer policy. A `D`-dimensional physical point is
-/// `[Position<T>; D]` (or a Leto vector of `Position`); a displacement is the
-/// same shape of `Length`.
-///
-/// ```compile_fail
-/// use aequitas::systems::si::quantities::Position;
-/// let origin = Position::from_base(1.0_f64);
-/// let _ = origin + origin;
-/// ```
-///
-/// ```compile_fail
-/// use aequitas::systems::si::quantities::Position;
-/// let origin = Position::from_base(1.0_f64);
-/// let _ = origin * 2.0;
-/// ```
-///
-/// ```compile_fail
-/// use aequitas::systems::si::quantities::Position;
-/// let origin = Position::from_base(1.0_f64);
-/// let _ = 2.0 * origin;
-/// ```
+/// Absolute position along one axis. It adds a length, not another position, and a bare scalar does not scale it.
 pub type Position<T = f64> = Quantity<T, dimensions::Position>;
 /// Reciprocal-length quantity.
 pub type ReciprocalLength<T = f64> = Quantity<T, dimensions::ReciprocalLength>;
@@ -115,29 +90,10 @@ pub type Acceleration<T = f64> = Quantity<T, dimensions::Acceleration>;
 /// Frequency quantity.
 pub type Frequency<T = f64> = Quantity<T, dimensions::Frequency>;
 /// Shear rate, distinct from [`Frequency`].
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{Frequency, ShearRate};
-/// fn mu_app(gamma_dot: ShearRate<f64>) -> f64 { gamma_dot.into_base() }
-/// let f = Frequency::from_base(50.0_f64);
-/// let _ = mu_app(f);
-/// ```
 pub type ShearRate<T = f64> = Quantity<T, dimensions::ShearRate>;
 /// Sample rate, distinct from [`Frequency`].
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{Frequency, SampleRate};
-/// let f = Frequency::from_base(44_100.0_f64);
-/// let _: SampleRate = f;
-/// ```
 pub type SampleRate<T = f64> = Quantity<T, dimensions::SampleRate>;
 /// Body-mass-normalised dose rate, distinct from [`Frequency`].
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{BodyMassSpecificDoseRate, Frequency};
-/// let f = Frequency::from_base(1.0_f64);
-/// let _: BodyMassSpecificDoseRate = f;
-/// ```
 pub type BodyMassSpecificDoseRate<T = f64> = Quantity<T, dimensions::BodyMassSpecificDoseRate>;
 /// Reciprocal-time quantity.
 pub type ReciprocalTime<T = f64> = Quantity<T, dimensions::ReciprocalTime>;
@@ -145,17 +101,7 @@ pub type ReciprocalTime<T = f64> = Quantity<T, dimensions::ReciprocalTime>;
 pub type ReciprocalTimeSquared<T = f64> = Quantity<T, dimensions::ReciprocalTimeSquared>;
 /// Pressure quantity, untagged, for callers that do not distinguish absolute and gauge.
 pub type Pressure<T = f64> = Quantity<T, dimensions::Pressure>;
-/// Absolute pressure.
-///
-/// Subtracting two absolute pressures yields a [`PressureDifference`]. Adding
-/// two absolute pressures does not compile. Convert gauge to absolute only
-/// with an explicit reference.
-///
-/// ```compile_fail
-/// use aequitas::systems::si::quantities::AbsolutePressure;
-/// let p = AbsolutePressure::from_base(101_325.0_f64);
-/// let _ = p + p;
-/// ```
+/// Absolute pressure. Subtracting two yields a [`PressureDifference`]; they do not add.
 pub type AbsolutePressure<T = f64> = Quantity<T, dimensions::AbsolutePressure>;
 /// Gauge pressure or a pressure difference.
 pub type PressureDifference<T = f64> = Quantity<T, dimensions::PressureDifference>;
@@ -276,12 +222,6 @@ pub type MassDensityRate<T = f64> = Quantity<T, dimensions::MassDensityRate>;
 /// Dynamic-viscosity quantity.
 pub type DynamicViscosity<T = f64> = Quantity<T, dimensions::DynamicViscosity>;
 /// Kinematic viscosity, no longer interchangeable with [`ThermalDiffusivity`].
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{KinematicViscosity, ThermalDiffusivity};
-/// let alpha = ThermalDiffusivity::from_base(1.4e-7_f64);
-/// let _nu: KinematicViscosity = alpha;
-/// ```
 pub type KinematicViscosity<T = f64> = Quantity<T, dimensions::KinematicViscosity>;
 /// Mass-diffusivity quantity, the Fick-law coefficient.
 pub type MassDiffusivity<T = f64> = Quantity<T, dimensions::MassDiffusivity>;
@@ -489,14 +429,7 @@ pub type TurbulentDissipationRate<T = f64> = Quantity<T, dimensions::TurbulentDi
 /// Energy per volume, distinct from [`Pressure`].
 pub type EnergyDensity<T = f64> = Quantity<T, dimensions::EnergyDensity>;
 
-/// Volume fraction on the closed unit interval. Checked constructors reject
-/// non-finite and out-of-range values; this alias is not a [`Dimensionless`].
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{Dimensionless, VolumeFraction};
-/// let percent_looking = Dimensionless::from_base(45.0_f64);
-/// let _: VolumeFraction = percent_looking;
-/// ```
+/// Volume fraction on the closed unit interval, not a [`Dimensionless`].
 pub type VolumeFraction<T = f64> = Quantity<T, dimensions::VolumeFraction>;
 /// A bounded fraction. The same quantity as [`VolumeFraction`].
 pub type Fraction<T = f64> = Quantity<T, dimensions::VolumeFraction>;

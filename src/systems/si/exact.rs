@@ -2,7 +2,7 @@
 
 /// `value` when it is an integer in `[-2^53, 2^53]`, where every integer is a
 /// binary64 number.
-pub(crate) fn exact_f64_integer(value: i128) -> Option<f64> {
+pub(crate) fn binary64_integer(value: i128) -> Option<f64> {
     const LIMIT: i128 = 1_i128 << 53;
     if !(-LIMIT..=LIMIT).contains(&value) {
         return None;

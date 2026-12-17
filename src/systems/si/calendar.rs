@@ -16,7 +16,7 @@ use core::fmt;
 
 use eunomia::RealField;
 
-use super::exact::exact_f64_integer;
+use super::exact::binary64_integer;
 use super::quantities::Time;
 
 /// CF `calendar` attribute.
@@ -194,6 +194,6 @@ pub fn elapsed_time<T: RealField>(
     calendar: Calendar,
 ) -> Result<Time<T>, CalendarError> {
     let seconds = elapsed_seconds(count, unit, calendar)?;
-    let exact = exact_f64_integer(seconds).ok_or(CalendarError::Inexact)?;
+    let exact = binary64_integer(seconds).ok_or(CalendarError::Inexact)?;
     Ok(Time::from_base(T::from_f64(exact)))
 }

@@ -13,7 +13,7 @@ use eunomia::{RealField, UnitScalar};
 use crate::quantity::Quantity;
 use crate::unit::Unit;
 
-use super::exact::exact_f64_integer;
+use super::exact::binary64_integer;
 
 /// A stored count could not be mapped to a finite quantity.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -108,7 +108,7 @@ impl<T: RealField, D> Calibration<T, D> {
     /// result is not finite.
     #[inline]
     pub fn apply_count(self, stored: i64) -> Result<Quantity<T, D>, CalibrationError> {
-        let exact = exact_f64_integer(i128::from(stored)).ok_or(CalibrationError::InexactCount)?;
+        let exact = binary64_integer(i128::from(stored)).ok_or(CalibrationError::InexactCount)?;
         self.apply(T::from_f64(exact))
     }
 
