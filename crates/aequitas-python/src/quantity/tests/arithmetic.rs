@@ -153,10 +153,19 @@ fn position_and_absolute_pressure_follow_the_affine_laws() {
             .__add__(&step.into_pyobject(py).expect("bind"))
             .expect("position plus length");
         assert_eq!(moved.tag(), origin.tag());
-        let rejected = origin.__add__(&place.into_pyobject(py).expect("bind"));
-        assert!(rejected.is_err(), "two positions do not add");
-        let scaled = origin.__mul__(&2.0_f64.into_pyobject(py).expect("bind"));
-        assert!(scaled.is_err(), "a number does not scale a position");
+        let rejected = origin
+            .__add__(&place.into_pyobject(py).expect("bind"))
+            .expect_err("two positions do not add")
+            .to_string();
+        assert!(rejected.contains("cannot add two positions"), "{rejected}");
+        let scaled = origin
+            .__mul__(&2.0_f64.into_pyobject(py).expect("bind"))
+            .expect_err("a number does not scale a position")
+            .to_string();
+        assert!(
+            scaled.contains("cannot scale a position by a number"),
+            "{scaled}"
+        );
 
         let high =
             PyQuantity::from_base(3.0, <dimensions::AbsolutePressure as TaggedDimension>::TAG);
@@ -169,8 +178,14 @@ fn position_and_absolute_pressure_follow_the_affine_laws() {
             gap.tag(),
             <dimensions::PressureDifference as TaggedDimension>::TAG
         );
-        let summed = high.__add__(&low.into_pyobject(py).expect("bind"));
-        assert!(summed.is_err(), "two absolute pressures do not add");
+        let summed = high
+            .__add__(&low.into_pyobject(py).expect("bind"))
+            .expect_err("two absolute pressures do not add")
+            .to_string();
+        assert!(
+            summed.contains("cannot add two absolute pressures"),
+            "{summed}"
+        );
         let doubled = high
             .__mul__(&2.0_f64.into_pyobject(py).expect("bind"))
             .expect("absolute pressure scales");
