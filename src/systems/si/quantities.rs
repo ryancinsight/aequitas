@@ -482,43 +482,11 @@ pub type LengthNoisePsd<T = f64> = Quantity<T, dimensions::LengthNoisePsd>;
 /// Power spectral density of pressure, Pa²/Hz.
 pub type PressureNoisePsd<T = f64> = Quantity<T, dimensions::PressureNoisePsd>;
 
-/// Force-per-length quantity (line load), aliasing [`EnergyPerArea`].
-///
-/// Type-identical to `Force / Length`. Distinct from tagged
-/// [`SurfaceTension`] and [`SpringStiffness`]:
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{ForcePerLength, SpringStiffness};
-/// let line_load = ForcePerLength::from_base(10.0_f64);
-/// let _: SpringStiffness = line_load;
-/// ```
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{ForcePerLength, SurfaceTension};
-/// let line_load = ForcePerLength::from_base(10.0_f64);
-/// let _: SurfaceTension = line_load;
-/// ```
+/// Force-per-length quantity (line load), aliasing [`EnergyPerArea`]; distinct from [`SurfaceTension`] and [`SpringStiffness`].
 pub type ForcePerLength<T = f64> = Quantity<T, dimensions::ForcePerLength>;
 /// Force-per-area quantity (traction or areal load), aliasing [`Pressure`].
 pub type ForcePerArea<T = f64> = Quantity<T, dimensions::ForcePerArea>;
 /// Force-per-volume quantity (3-D body-force density, `ρg`), aliasing [`PressureGradient`].
 pub type ForcePerVolume<T = f64> = Quantity<T, dimensions::ForcePerVolume>;
-
 /// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
-///
-/// Distinct from [`Frequency`] (hertz) and untagged [`Dimensionless`]. Use
-/// `try_from_sample_fraction`, `try_from_nyquist_fraction`, or `try_from_ratio`
-/// (`Frequency::normalized_by`) to enforce the convention and bounds:
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{Frequency, NormalizedFrequency};
-/// let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
-/// let _: Frequency = cutoff;
-/// ```
-///
-/// ```compile_fail,E0308
-/// use aequitas::systems::si::quantities::{Dimensionless, NormalizedFrequency};
-/// let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
-/// let _: Dimensionless = cutoff;
-/// ```
 pub type NormalizedFrequency<T = f64> = Quantity<T, dimensions::NormalizedFrequency>;

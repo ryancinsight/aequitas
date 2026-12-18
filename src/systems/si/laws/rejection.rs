@@ -41,3 +41,27 @@
 //! let ratio = Dimensionless::from_base(45.0_f64);
 //! let _: VolumeFraction = ratio;
 //! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ForcePerLength, SpringStiffness};
+//! let line_load = ForcePerLength::from_base(10.0_f64);
+//! let _: SpringStiffness = line_load;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ForcePerLength, SurfaceTension};
+//! let line_load = ForcePerLength::from_base(10.0_f64);
+//! let _: SurfaceTension = line_load;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{Frequency, NormalizedFrequency};
+//! let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
+//! let _: Frequency = cutoff;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{Dimensionless, NormalizedFrequency};
+//! let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
+//! let _: Dimensionless = cutoff;
+//! ```
