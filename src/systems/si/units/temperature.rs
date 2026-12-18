@@ -114,3 +114,9 @@ impl LinearUnit<dimensions::ThermodynamicTemperature> for Rankine {
     const SYMBOL: &'static str = "degR";
     const SCALE: f64 = 5.0 / 9.0;
 }
+
+/// A Rankine *difference* carries the Fahrenheit-degree size with no offset.
+impl LinearUnit<dimensions::TemperatureDifference> for Rankine {
+    const SYMBOL: &'static str = "degR";
+    const SCALE: f64 = 5.0 / 9.0;
+}

@@ -11,6 +11,9 @@ mod acoustics;
 #[path = "quantity_laws/chemistry.rs"]
 mod chemistry;
 
+#[path = "quantity_laws/elasticity.rs"]
+mod elasticity;
+
 #[path = "quantity_laws/electromagnetism.rs"]
 mod electromagnetism;
 

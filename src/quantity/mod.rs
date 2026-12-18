@@ -13,6 +13,6 @@ mod root;
 #[cfg(feature = "serde")]
 mod serde_impl;
 
-pub use display::UnitDisplay;
+pub use display::{AffineDisplay, UnitDisplay};
 pub use integer::IntegerUnitError;
 pub use model::Quantity;

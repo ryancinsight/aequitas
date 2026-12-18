@@ -139,6 +139,7 @@ crate::quantity_inventory! {
         DegreeFahrenheit: units::DegreeFahrenheit,
         Fahrenheit: units::Fahrenheit,
         Kelvin: units::Kelvin,
+        Rankine: units::Rankine,
         @prefixed Celsius: units::Celsius => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
         @prefixed Kelvin: units::Kelvin => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },

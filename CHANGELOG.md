@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- [minor] Hooke's law methods `ElasticModulus::stress_from_strain` and
+  `Stress::strain_from_modulus`, landing directly on `Stress` without manual
+  re-tagging through `Pressure` (#269).
+- [minor] `Rankine` implements `LinearUnit<TemperatureDifference>` (and is
+  registered for `temperature_difference` in `aequitas-python`) (#220).
+- [minor] `AffineDisplay` formats quantities in affine units such as `Celsius`
+  and `DegreeFahrenheit` alongside `UnitDisplay` (#220).
+- [minor] `HuDifference::checked_add`, `HuDifference::checked_sub`, and `Neg`
+  for `HuDifference`, preserving its finiteness invariant (#220).
+
+### Changed
+- [minor] Relax `ElasticModulus::from_pressure` and `ElasticModulus::pressure`
+  from `T: UnitScalar` to unconstrained `T`, since both only change the
+  semantic marker (#269).
+
 ## 0.12.0
 
 Additive semantic quantities, one breaking alias split, and the dimension
