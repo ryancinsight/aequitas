@@ -64,6 +64,7 @@ crate::quantity_classes! {
     ReciprocalTimeSquared: dimensions::ReciprocalTimeSquared,
     Pressure: dimensions::Pressure {
         EnergyPerVolume: dimensions::EnergyPerVolume,
+        ForcePerArea: dimensions::ForcePerArea,
     },
     AbsolutePressure: dimensions::AbsolutePressure,
     PressureDifference: dimensions::PressureDifference {
@@ -92,14 +93,18 @@ crate::quantity_classes! {
     DampingCoefficient: dimensions::DampingCoefficient,
     MechanicalImpedance: dimensions::MechanicalImpedance,
     FlexuralRigidity: dimensions::FlexuralRigidity,
-    PressureGradient: dimensions::PressureGradient,
+    PressureGradient: dimensions::PressureGradient {
+        ForcePerVolume: dimensions::ForcePerVolume,
+    },
     HydraulicResistance: dimensions::HydraulicResistance,
     HydraulicInertance: dimensions::HydraulicInertance,
     Compliance: dimensions::Compliance,
     QuadraticHydraulicResistance: dimensions::QuadraticHydraulicResistance,
     HydraulicConductance: dimensions::HydraulicConductance,
     Energy: dimensions::Energy,
-    EnergyPerArea: dimensions::EnergyPerArea,
+    EnergyPerArea: dimensions::EnergyPerArea {
+        ForcePerLength: dimensions::ForcePerLength,
+    },
     SurfaceTension: dimensions::SurfaceTension,
     AbsorbedDose: dimensions::AbsorbedDose {
         SpecificEnergy: dimensions::SpecificEnergy,
@@ -209,4 +214,5 @@ crate::quantity_classes! {
     CurrentNoisePsd: dimensions::CurrentNoisePsd,
     LengthNoisePsd: dimensions::LengthNoisePsd,
     PressureNoisePsd: dimensions::PressureNoisePsd,
+    NormalizedFrequency: dimensions::NormalizedFrequency,
 }
