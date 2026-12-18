@@ -451,3 +451,19 @@ pub type CurrentNoisePsd = Dimension<Z0, Z0, P1, P2, Z0, Z0, Z0>;
 pub type LengthNoisePsd = Dimension<P2, Z0, P1, Z0, Z0, Z0, Z0>;
 /// Pressure power spectral density, Pa²/Hz.
 pub type PressureNoisePsd = Dimension<N2, P2, N3, Z0, Z0, Z0, Z0>;
+
+/// Force per length (line load), aliasing [`EnergyPerArea`].
+///
+/// Matches `Force / Length`. Distinct from tagged [`SurfaceTension`] and
+/// [`SpringStiffness`].
+pub type ForcePerLength = EnergyPerArea;
+/// Force per area (traction or areal load), aliasing [`Pressure`].
+///
+/// Matches `Force / Area`. Distinct from tagged [`Stress`] and
+/// [`ElasticModulus`].
+pub type ForcePerArea = Pressure;
+/// Force per volume (3-D body-force density, `ρg`), aliasing [`PressureGradient`].
+///
+/// Matches `Force / Volume`. Shares [`PressureGradient`] so `f − ∇p` adds
+/// directly in momentum equations.
+pub type ForcePerVolume = PressureGradient;
