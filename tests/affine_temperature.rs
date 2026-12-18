@@ -9,7 +9,7 @@
 
 use aequitas::systems::si::{
     quantities::{TemperatureDifference, ThermodynamicTemperature},
-    units::{DegreeCelsius, DegreeFahrenheit, Kelvin},
+    units::{DegreeCelsius, DegreeFahrenheit, Kelvin, Rankine},
 };
 
 /// Absolute tolerance for a single conversion, at a base-unit magnitude.
@@ -133,6 +133,22 @@ fn a_fahrenheit_difference_carries_the_degree_size_and_no_offset() {
         (warmer.in_unit::<Kelvin>() - expected).abs() <= bound(expected),
         "nine Fahrenheit degrees are five kelvin, got {}",
         warmer.in_unit::<Kelvin>()
+    );
+}
+
+#[test]
+fn a_rankine_difference_carries_the_fahrenheit_degree_size_and_no_offset() {
+    let warmer = TemperatureDifference::<f64>::from_unit::<Rankine>(9.0);
+    let expected = 5.0;
+    assert!(
+        (warmer.in_unit::<Kelvin>() - expected).abs() <= bound(expected),
+        "nine Rankine degrees are five kelvin, got {}",
+        warmer.in_unit::<Kelvin>()
+    );
+    let back = warmer.in_unit::<Rankine>();
+    assert!(
+        (back - 9.0).abs() <= bound(9.0),
+        "round trip through kelvin lost 9 degR, got {back}"
     );
 }
 

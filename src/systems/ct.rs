@@ -170,11 +170,34 @@ impl<T: RealField> HuDifference<T> {
         ratio.is_finite().then(|| Dimensionless::from_base(ratio))
     }
 
+    /// Add two intervals, rejecting nonfinite results.
+    #[inline]
+    #[must_use]
+    pub fn checked_add(self, other: Self) -> Option<Self> {
+        Self::try_from_hu(self.0 + other.0)
+    }
+
+    /// Subtract two intervals, rejecting nonfinite results.
+    #[inline]
+    #[must_use]
+    pub fn checked_sub(self, other: Self) -> Option<Self> {
+        Self::try_from_hu(self.0 - other.0)
+    }
+
     /// Scale an interval by a dimensionless quantity, rejecting nonfinite results.
     #[inline]
     #[must_use]
     pub fn checked_scale(self, factor: Dimensionless<T>) -> Option<Self> {
         Self::try_from_hu(self.0 * factor.into_base())
+    }
+}
+
+impl<T: RealField> core::ops::Neg for HuDifference<T> {
+    type Output = Self;
+
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
     }
 }
 
@@ -210,6 +233,28 @@ mod tests {
     }
 
     #[test]
+    fn hu_difference_add_sub_neg() {
+        let width = HuDifference::try_from_hu(400.0_f64).expect("finite");
+        let shift = HuDifference::try_from_hu(-50.0_f64).expect("finite");
+        let offset = HuDifference::try_from_hu(150.0_f64).expect("finite");
+        assert_eq!(width.checked_add(shift), HuDifference::try_from_hu(350.0));
+        assert_eq!(width.checked_sub(offset), HuDifference::try_from_hu(250.0));
+        assert_eq!(-shift, HuDifference::try_from_hu(50.0).expect("finite"));
+        assert_eq!(-(-width), width);
+
+        let width_f32 = HuDifference::try_from_hu(400.0_f32).expect("finite");
+        let shift_f32 = HuDifference::try_from_hu(-50.0_f32).expect("finite");
+        assert_eq!(
+            width_f32.checked_add(shift_f32),
+            HuDifference::try_from_hu(350.0_f32)
+        );
+        assert_eq!(
+            -shift_f32,
+            HuDifference::try_from_hu(50.0_f32).expect("finite")
+        );
+    }
+
+    #[test]
     fn invalid_inputs_and_overflow_are_rejected() {
         for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             assert!(StandardHu::try_from_hu(value).is_none());
@@ -219,9 +264,12 @@ mod tests {
         let high = StandardHu::try_from_hu(f64::MAX).expect("finite");
         let low = StandardHu::try_from_hu(-f64::MAX).expect("finite");
         let width = HuDifference::try_from_hu(f64::MAX).expect("finite");
+        let neg_width = HuDifference::try_from_hu(f64::MIN).expect("finite");
         let zero = HuDifference::try_from_hu(0.0).expect("finite");
         assert!(high.checked_difference(low).is_none());
         assert!(high.checked_translate(width).is_none());
+        assert!(width.checked_add(width).is_none());
+        assert!(neg_width.checked_sub(width).is_none());
         assert!(width.checked_ratio(zero).is_none());
         assert!(width.checked_scale(Dimensionless::from_base(2.0)).is_none());
     }

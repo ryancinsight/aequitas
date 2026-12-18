@@ -1,9 +1,9 @@
 //! Value-semantic checks for [`UnitDisplay`] formatting.
 
-use aequitas::quantity::UnitDisplay;
+use aequitas::quantity::{AffineDisplay, UnitDisplay};
 use aequitas::systems::si::{
-    quantities::{Energy, Length, Velocity},
-    units::{Joule, Kilometer, MeterPerSecond},
+    quantities::{Energy, Length, ThermodynamicTemperature, Velocity},
+    units::{Celsius, DegreeCelsius, DegreeFahrenheit, Joule, Kilometer, MeterPerSecond},
 };
 
 #[test]
@@ -40,4 +40,29 @@ fn unit_display_does_not_mutate_the_quantity() {
     let _ = format!("{}", UnitDisplay::new(&v, MeterPerSecond));
     // The quantity still holds its canonical base value.
     assert!((*v.as_base() - 2.5_f64).abs() < f64::EPSILON);
+}
+
+#[test]
+fn affine_display_formats_celsius_and_fahrenheit() {
+    let body = ThermodynamicTemperature::from_base(310.15_f64);
+    assert_eq!(format!("{}", AffineDisplay::new(&body, Celsius)), "37 °C");
+    assert_eq!(
+        format!("{}", AffineDisplay::new(&body, DegreeCelsius)),
+        "37 degC"
+    );
+    let freezing = ThermodynamicTemperature::from_base(273.15_f64);
+    let expected_f = freezing.in_affine_unit::<DegreeFahrenheit>();
+    assert!((expected_f - 32.0).abs() <= 8.0 * f64::EPSILON * 32.0);
+    assert_eq!(
+        format!("{}", AffineDisplay::new(&freezing, DegreeFahrenheit)),
+        format!("{expected_f} degF")
+    );
+    let body_f32 = ThermodynamicTemperature::from_base(310.15_f32);
+    assert_eq!(
+        format!("{}", AffineDisplay::new(&body_f32, Celsius)),
+        "37 °C"
+    );
+    let wrapper = AffineDisplay::new(&body, Celsius);
+    assert_eq!(format!("{wrapper}"), format!("{wrapper:?}"));
+    assert!((*body.as_base() - 310.15_f64).abs() < f64::EPSILON);
 }

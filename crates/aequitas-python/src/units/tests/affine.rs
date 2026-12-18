@@ -37,6 +37,15 @@ fn celsius_means_an_offset_for_a_temperature_and_none_for_a_difference() {
     );
     assert_exact(absolute_celsius.to_base(0.0), 273.15);
     assert_exact(difference_celsius.to_base(10.0), 10.0);
+
+    let difference_rankine = difference
+        .unit("degR")
+        .expect("linear degR is registered for temperature_difference");
+    assert!(
+        difference_rankine.offset.is_none(),
+        "a Rankine difference must carry no offset"
+    );
+    assert_exact(difference_rankine.to_base(9.0), 5.0);
 }
 
 /// Assert the registry's affine conversions equal Aequitas's, both directions.
