@@ -503,3 +503,22 @@ pub type ForcePerLength<T = f64> = Quantity<T, dimensions::ForcePerLength>;
 pub type ForcePerArea<T = f64> = Quantity<T, dimensions::ForcePerArea>;
 /// Force-per-volume quantity (3-D body-force density, `ρg`), aliasing [`PressureGradient`].
 pub type ForcePerVolume<T = f64> = Quantity<T, dimensions::ForcePerVolume>;
+
+/// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
+///
+/// Distinct from [`Frequency`] (hertz) and untagged [`Dimensionless`]. Use
+/// `try_from_sample_fraction`, `try_from_nyquist_fraction`, or `try_from_ratio`
+/// (`Frequency::normalized_by`) to enforce the convention and bounds:
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Frequency, NormalizedFrequency};
+/// let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
+/// let _: Frequency = cutoff;
+/// ```
+///
+/// ```compile_fail,E0308
+/// use aequitas::systems::si::quantities::{Dimensionless, NormalizedFrequency};
+/// let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
+/// let _: Dimensionless = cutoff;
+/// ```
+pub type NormalizedFrequency<T = f64> = Quantity<T, dimensions::NormalizedFrequency>;

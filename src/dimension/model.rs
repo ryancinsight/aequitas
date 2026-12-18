@@ -300,4 +300,6 @@ semantic_marker! {
     NapierianMolarAttenuationSemantics,
     /// Mass of drug per mass of patient per time.
     BodyMassSpecificDoseRateSemantics,
+    /// Normalized frequency in cycles per sample (`f / f_s`), bounded to `[0, 0.5]` at construction.
+    NormalizedFrequencySemantics,
 }

@@ -24,8 +24,8 @@ use crate::dimension::{
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
     DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
     FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
-    MachNumberSemantics, NapierianMolarAttenuationSemantics, PecletNumberSemantics,
-    PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
+    MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
+    PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
     PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
     SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
     TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
@@ -467,3 +467,6 @@ pub type ForcePerArea = Pressure;
 /// Matches `Force / Volume`. Shares [`PressureGradient`] so `f − ∇p` adds
 /// directly in momentum equations.
 pub type ForcePerVolume = PressureGradient;
+
+/// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
+pub type NormalizedFrequency = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, NormalizedFrequencySemantics>;
