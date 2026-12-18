@@ -2,6 +2,7 @@
 
 mod per_length;
 mod ratio;
+mod slope;
 mod units;
 
 pub use per_length::{
@@ -9,4 +10,8 @@ pub use per_length::{
     LogarithmicDensityUnit, NeperPerMeter,
 };
 pub use ratio::{AmplitudeLevel, LogRatio, PowerLevel};
+pub use slope::{
+    AttenuationSlope, DecibelPerCentimeterMegahertz, DecibelPerMeterMegahertz,
+    LogRatioPerLengthPerFrequency, LogarithmicSlopeUnit, NeperPerMeterHertz,
+};
 pub use units::{AmplitudeRatio, Bel, Decibel, LogarithmicUnit, Neper, PowerRatio};

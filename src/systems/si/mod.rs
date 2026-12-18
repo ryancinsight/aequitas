@@ -12,3 +12,4 @@ pub mod spectral;
 pub mod units;
 
 pub use laws::groups::FractionError;
+pub use laws::rates::NormalizedFrequencyError;

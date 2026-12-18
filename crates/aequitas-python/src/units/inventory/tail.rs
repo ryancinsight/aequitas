@@ -9,11 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    area_per_time => AreaPerTime, dimensions::AreaPerTime {
-    },
-    thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
-        SquareMeterPerSecond: units::SquareMeterPerSecond,
-    },
     mass_density => MassDensity, dimensions::MassDensity {
         GramPerCubicCentimeter: units::GramPerCubicCentimeter,
         KilogramPerCubicMeter: units::KilogramPerCubicMeter,
@@ -304,5 +299,17 @@ crate::quantity_inventory! {
     length_noise_psd => LengthNoisePsd, dimensions::LengthNoisePsd {
     },
     pressure_noise_psd => PressureNoisePsd, dimensions::PressureNoisePsd {
+    },
+    force_per_length => ForcePerLength, dimensions::ForcePerLength {
+        KilonewtonPerMeter: units::KilonewtonPerMeter,
+        NewtonPerMeter: units::NewtonPerMeter,
+    },
+    force_per_area => ForcePerArea, dimensions::ForcePerArea {
+    },
+    force_per_volume => ForcePerVolume, dimensions::ForcePerVolume {
+        KilonewtonPerCubicMeter: units::KilonewtonPerCubicMeter,
+        NewtonPerCubicMeter: units::NewtonPerCubicMeter,
+    },
+    normalized_frequency => NormalizedFrequency, dimensions::NormalizedFrequency {
     },
 }

@@ -23,7 +23,7 @@ mod pressure_kind;
 pub mod quantum;
 pub mod radiation;
 pub mod radiation_thermal;
-mod rates;
+pub mod rates;
 mod rejection;
 pub mod relativity;
 pub mod rotation;

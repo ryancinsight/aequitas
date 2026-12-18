@@ -155,6 +155,53 @@ impl LinearUnit<dimensions::SpringStiffness> for NewtonPerMeter {
     const SCALE: f64 = 1.0;
 }
 
+impl LinearUnit<dimensions::ForcePerLength> for NewtonPerMeter {
+    const SYMBOL: &'static str = "N/m";
+    const SCALE: f64 = 1.0;
+}
+
+/// Kilonewton per metre, one thousand newtons per metre (line load).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct KilonewtonPerMeter;
+impl Sealed for KilonewtonPerMeter {}
+impl crate::unit::private::Named for KilonewtonPerMeter {}
+impl crate::unit::UnitDimension for KilonewtonPerMeter {
+    type Dimension = dimensions::ForcePerLength;
+}
+
+impl LinearUnit<dimensions::ForcePerLength> for KilonewtonPerMeter {
+    const SYMBOL: &'static str = "kN/m";
+    const SCALE: f64 = 1_000.0;
+}
+
+/// Newton per cubic metre, the coherent SI unit of body-force density.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NewtonPerCubicMeter;
+impl Sealed for NewtonPerCubicMeter {}
+impl crate::unit::private::Named for NewtonPerCubicMeter {}
+impl crate::unit::UnitDimension for NewtonPerCubicMeter {
+    type Dimension = dimensions::ForcePerVolume;
+}
+
+impl LinearUnit<dimensions::ForcePerVolume> for NewtonPerCubicMeter {
+    const SYMBOL: &'static str = "N/m³";
+    const SCALE: f64 = 1.0;
+}
+
+/// Kilonewton per cubic metre, one thousand newtons per cubic metre.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct KilonewtonPerCubicMeter;
+impl Sealed for KilonewtonPerCubicMeter {}
+impl crate::unit::private::Named for KilonewtonPerCubicMeter {}
+impl crate::unit::UnitDimension for KilonewtonPerCubicMeter {
+    type Dimension = dimensions::ForcePerVolume;
+}
+
+impl LinearUnit<dimensions::ForcePerVolume> for KilonewtonPerCubicMeter {
+    const SYMBOL: &'static str = "kN/m³";
+    const SCALE: f64 = 1_000.0;
+}
+
 impl LinearUnit<dimensions::FlexuralRigidity> for Joule {
     const SYMBOL: &'static str = "J";
     const SCALE: f64 = 1.0;

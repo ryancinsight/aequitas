@@ -23,7 +23,7 @@ use super::{AmplitudeLevel, AmplitudeRatio, LogRatio, PowerLevel, PowerRatio};
 #[repr(transparent)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LogRatioPerLength<T, Kind> {
-    per_metre: T,
+    pub(super) per_metre: T,
     kind: PhantomData<Kind>,
 }
 

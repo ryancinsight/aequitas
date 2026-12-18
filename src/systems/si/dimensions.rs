@@ -24,8 +24,8 @@ use crate::dimension::{
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
     DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
     FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
-    MachNumberSemantics, NapierianMolarAttenuationSemantics, PecletNumberSemantics,
-    PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
+    MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
+    PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
     PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
     SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
     TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
@@ -451,3 +451,22 @@ pub type CurrentNoisePsd = Dimension<Z0, Z0, P1, P2, Z0, Z0, Z0>;
 pub type LengthNoisePsd = Dimension<P2, Z0, P1, Z0, Z0, Z0, Z0>;
 /// Pressure power spectral density, Pa²/Hz.
 pub type PressureNoisePsd = Dimension<N2, P2, N3, Z0, Z0, Z0, Z0>;
+
+/// Force per length (line load), aliasing [`EnergyPerArea`].
+///
+/// Matches `Force / Length`. Distinct from tagged [`SurfaceTension`] and
+/// [`SpringStiffness`].
+pub type ForcePerLength = EnergyPerArea;
+/// Force per area (traction or areal load), aliasing [`Pressure`].
+///
+/// Matches `Force / Area`. Distinct from tagged [`Stress`] and
+/// [`ElasticModulus`].
+pub type ForcePerArea = Pressure;
+/// Force per volume (3-D body-force density, `ρg`), aliasing [`PressureGradient`].
+///
+/// Matches `Force / Volume`. Shares [`PressureGradient`] so `f − ∇p` adds
+/// directly in momentum equations.
+pub type ForcePerVolume = PressureGradient;
+
+/// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
+pub type NormalizedFrequency = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, NormalizedFrequencySemantics>;

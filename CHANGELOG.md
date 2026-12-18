@@ -12,6 +12,21 @@
   and `DegreeFahrenheit` alongside `UnitDisplay` (#220).
 - [minor] `HuDifference::checked_add`, `HuDifference::checked_sub`, and `Neg`
   for `HuDifference`, preserving its finiteness invariant (#220).
+- [minor] Untagged force-density aliases `ForcePerLength` (`EnergyPerArea`),
+  `ForcePerArea` (`Pressure`), and `ForcePerVolume` (`PressureGradient`), with
+  `LinearUnit<ForcePerLength>` for `NewtonPerMeter` and new units
+  `KilonewtonPerMeter`, `NewtonPerCubicMeter`, and `KilonewtonPerCubicMeter`
+  (#268).
+- [minor] Bounded tagged `NormalizedFrequency` (cycles per sample, `f / f_s`,
+  in `[0, 0.5]`) with `NormalizedFrequencyError`,
+  `try_from_sample_fraction`, `try_from_nyquist_fraction`, `try_from_ratio`,
+  `as_sample_fraction`, `as_nyquist_fraction`, `to_frequency`, `value`, and
+  `Frequency::normalized_by` (#271).
+- [minor] Typed linear `LogRatioPerLengthPerFrequency` / `AttenuationSlope`
+  with sealed `LogarithmicSlopeUnit`, units `NeperPerMeterHertz`,
+  `DecibelPerMeterMegahertz`, and `DecibelPerCentimeterMegahertz`, explicit
+  `square_law_amplitude`/`square_law_power` bridges, `at_frequency`, and
+  `LogRatioPerLength::per_frequency` (#272).
 
 ### Changed
 - [minor] Relax `ElasticModulus::from_pressure` and `ElasticModulus::pressure`

@@ -434,4 +434,9 @@ crate::quantity_inventory! {
     thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
         WattPerMeterKelvin: units::WattPerMeterKelvin,
     },
+    area_per_time => AreaPerTime, dimensions::AreaPerTime {
+    },
+    thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+    },
 }

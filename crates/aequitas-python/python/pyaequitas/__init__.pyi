@@ -203,6 +203,10 @@ from ._pyaequitas import (
     CurrentNoisePsd as CurrentNoisePsd,
     LengthNoisePsd as LengthNoisePsd,
     PressureNoisePsd as PressureNoisePsd,
+    ForcePerLength as ForcePerLength,
+    ForcePerArea as ForcePerArea,
+    ForcePerVolume as ForcePerVolume,
+    NormalizedFrequency as NormalizedFrequency,
 )
 
 __all__: List[str]
@@ -569,3 +573,11 @@ def current_noise_psd(value: float, unit: Optional[str] = ...) -> CurrentNoisePs
 def length_noise_psd(value: float, unit: Optional[str] = ...) -> LengthNoisePsd: ...
 # PressureNoisePsd: base units only
 def pressure_noise_psd(value: float, unit: Optional[str] = ...) -> PressureNoisePsd: ...
+# ForcePerLength: KilonewtonPerMeter, NewtonPerMeter
+def force_per_length(value: float, unit: Optional[str] = ...) -> ForcePerLength: ...
+# ForcePerArea: base units only
+def force_per_area(value: float, unit: Optional[str] = ...) -> ForcePerArea: ...
+# ForcePerVolume: KilonewtonPerCubicMeter, NewtonPerCubicMeter
+def force_per_volume(value: float, unit: Optional[str] = ...) -> ForcePerVolume: ...
+# NormalizedFrequency: base units only
+def normalized_frequency(value: float, unit: Optional[str] = ...) -> NormalizedFrequency: ...

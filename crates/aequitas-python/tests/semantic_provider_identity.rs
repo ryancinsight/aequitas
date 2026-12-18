@@ -96,6 +96,7 @@ fn prior_wire_vocabulary_and_new_ct_names_are_stable() {
         "decadic_molar_attenuation",
         "napierian_molar_attenuation",
         "body_mass_specific_dose_rate",
+        "normalized_frequency",
     ];
     assert_eq!(SemanticTag::ALL.len(), names.len());
     for (&tag, name) in SemanticTag::ALL.iter().zip(names) {

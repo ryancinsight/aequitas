@@ -6,8 +6,8 @@ use super::{
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
     DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
     FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
-    MachNumberSemantics, NapierianMolarAttenuationSemantics, PecletNumberSemantics,
-    PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
+    MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
+    PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
     PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
     SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
     TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
@@ -217,6 +217,8 @@ semantic_tags! {
     NapierianMolarAttenuation => "napierian_molar_attenuation",
     /// Drug mass per body mass per time.
     BodyMassSpecificDoseRate => "body_mass_specific_dose_rate",
+    /// Normalized frequency in cycles per sample (`f / f_s`).
+    NormalizedFrequency => "normalized_frequency",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -330,6 +332,7 @@ tagged_semantics! {
     DecadicMolarAttenuationSemantics => DecadicMolarAttenuation, additive;
     NapierianMolarAttenuationSemantics => NapierianMolarAttenuation, additive;
     BodyMassSpecificDoseRateSemantics => BodyMassSpecificDoseRate, additive;
+    NormalizedFrequencySemantics => NormalizedFrequency, additive;
 }
 
 impl SemanticTag {
@@ -409,6 +412,7 @@ impl SemanticTag {
             Self::DecadicMolarAttenuation => 66,
             Self::NapierianMolarAttenuation => 67,
             Self::BodyMassSpecificDoseRate => 68,
+            Self::NormalizedFrequency => 69,
         }
     }
 }
