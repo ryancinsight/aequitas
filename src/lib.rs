@@ -10,7 +10,7 @@
 #![doc = include_str!("../README.md")]
 #![no_std]
 #![cfg_attr(test, recursion_limit = "512")]
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![deny(missing_docs)]
 
 pub mod dimension;

@@ -12,6 +12,7 @@ mod reciprocal;
 mod root;
 #[cfg(feature = "serde")]
 mod serde_impl;
+mod slice;
 
 pub use display::{AffineDisplay, UnitDisplay};
 pub use integer::IntegerUnitError;
