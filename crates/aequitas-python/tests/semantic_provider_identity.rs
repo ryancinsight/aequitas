@@ -97,6 +97,9 @@ fn prior_wire_vocabulary_and_new_ct_names_are_stable() {
         "napierian_molar_attenuation",
         "body_mass_specific_dose_rate",
         "normalized_frequency",
+        "index_position",
+        "index_offset",
+        "grid_spacing",
     ];
     assert_eq!(SemanticTag::ALL.len(), names.len());
     for (&tag, name) in SemanticTag::ALL.iter().zip(names) {

@@ -55,6 +55,8 @@ pub use non_si::{
 mod power_products;
 pub use power_products::{MilliwattMegahertz, MilliwattPerCentimeter, WattHertz, WattPerMeter};
 pub use typing::{
-    Byte, LiterPerMoleCentimeter, MicrogramPerKilogramMinute, MilligramPerKilogramHour,
-    SamplePerSecond, SquareMeterPerMole, SquareMeterPerSecondCubed,
+    Byte, LiterPerMoleCentimeter, MeterToFourth, MicrogramPerKilogramMinute,
+    MilligramPerKilogramHour, NewtonSquareMeter, PerGram, PerKilogram, SamplePerSecond,
+    SecondPerSquareMeter, SecondPerSquareMillimeter, SquareMeterPerMole, SquareMeterPerSecondCubed,
+    SquareMillimeterPerSecond, WattPerSquareCentimeter,
 };

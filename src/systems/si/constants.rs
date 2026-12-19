@@ -6,10 +6,10 @@
 use super::{
     dimensions,
     quantities::{
-        Acceleration, Action, ElectricCharge, ElectricalImpedance, Frequency,
-        GravitationalConstant, HeatCapacity, LuminousEfficacy, MagneticPermeability, Mass,
-        MolarHeatCapacity, Permittivity, Pressure, ReciprocalAmountOfSubstance,
-        StefanBoltzmannCoefficient, Velocity,
+        Acceleration, Action, Dimensionless, ElectricCharge, ElectricalImpedance, Energy,
+        Frequency, GravitationalConstant, HeatCapacity, Length, LuminousEfficacy,
+        MagneticPermeability, Mass, MolarHeatCapacity, Permittivity, Pressure,
+        ReciprocalAmountOfSubstance, StefanBoltzmannCoefficient, Velocity,
     },
     units::StandardAtmosphere,
 };
@@ -73,6 +73,24 @@ pub const VACUUM_IMPEDANCE: ElectricalImpedance = ElectricalImpedance::from_base
 
 /// Electron rest mass (CODATA 2022 central value).
 pub const ELECTRON_MASS: Mass = Mass::from_base(9.109_383_713_9e-31);
+
+/// Classical electron radius `r_e = e² / (4π ε₀ mₑ c²)` (CODATA 2022 central value).
+pub const CLASSICAL_ELECTRON_RADIUS: Length = Length::from_base(2.817_940_320_5e-15);
+
+/// Electron rest energy `mₑ c²` (CODATA 2022 central value).
+pub const ELECTRON_REST_ENERGY: Energy = Energy::from_base(8.187_105_788_0e-14);
+
+/// Proton rest mass (CODATA 2022 central value).
+pub const PROTON_MASS: Mass = Mass::from_base(1.672_621_925_95e-27);
+
+/// Unified atomic mass constant `m_u = 1 Da` (CODATA 2022 central value).
+pub const ATOMIC_MASS_CONSTANT: Mass = Mass::from_base(1.660_539_068_92e-27);
+
+/// Fine-structure constant `α = e² / (4π ε₀ ℏ c)` (CODATA 2022 central value).
+pub const FINE_STRUCTURE_CONSTANT: Dimensionless = Dimensionless::from_base(7.297_352_564_3e-3);
+
+/// Bohr radius `a₀ = ℏ / (mₑ c α)` (CODATA 2022 central value).
+pub const BOHR_RADIUS: Length = Length::from_base(5.291_772_105_44e-11);
 
 /// Newtonian constant of gravitation (CODATA 2022 central value,
 /// relative uncertainty 2.2e-5 — a measured constant, not an exact

@@ -182,13 +182,48 @@ impl LinearUnit<dimensions::BodyMassSpecificDoseRate> for MilligramPerKilogramHo
     const SCALE: f64 = 1.0e-6 / HOUR_IN_SECONDS;
 }
 
-share_scale!(Meter, dimensions::Length, dimensions::Position);
-share_scale!(Millimeter, dimensions::Length, dimensions::Position);
-share_scale!(Centimeter, dimensions::Length, dimensions::Position);
-share_scale!(Kilometer, dimensions::Length, dimensions::Position);
-share_scale!(Nanometer, dimensions::Length, dimensions::Position);
-share_scale!(Inch, dimensions::Length, dimensions::Position);
-share_scale!(Angstrom, dimensions::Length, dimensions::Position);
+share_scale!(
+    Meter,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Millimeter,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Centimeter,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Kilometer,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Nanometer,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Inch,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Angstrom,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
 
 share_scale!(
     PerSecond,
@@ -219,4 +254,36 @@ share_scale!(
     dimensions::Dimensionless,
     dimensions::VolumeFraction
 );
-share_scale!(One, dimensions::Dimensionless, dimensions::VolumeFraction);
+share_scale!(
+    One,
+    dimensions::Dimensionless,
+    dimensions::VolumeFraction,
+    dimensions::IndexPosition,
+    dimensions::IndexOffset,
+);
+
+linear_units! {
+    /// Reciprocal kilogram, the coherent SI unit of reciprocal mass.
+    PerKilogram, ReciprocalMass, "1/kg", 1.0;
+    /// Reciprocal gram, equal to `1000 / kg`.
+    PerGram, ReciprocalMass, "1/g", 1.0e3;
+    /// Second per square metre, the coherent SI unit of time per area.
+    SecondPerSquareMeter, TimePerArea, "s/m²", 1.0;
+    /// Second per square millimetre, equal to `10⁶ s/m²`.
+    SecondPerSquareMillimeter, TimePerArea, "s/mm²", 1.0e6;
+    /// Square millimetre per second, equal to `10⁻⁶ m²/s`.
+    SquareMillimeterPerSecond, AreaPerTime, "mm²/s", 1.0e-6;
+    /// Watt per square centimetre, equal to `10⁴ W/m²`.
+    WattPerSquareCentimeter, Intensity, "W/cm²", 1.0e4;
+    /// Metre to the fourth power, the coherent SI unit of second moment of area.
+    MeterToFourth, SecondMomentOfArea, "m⁴", 1.0;
+    /// Newton square metre, the coherent SI unit of beam flexural rigidity `EI`.
+    NewtonSquareMeter, BeamFlexuralRigidity, "N·m²", 1.0;
+}
+
+share_scale!(
+    SquareMillimeterPerSecond,
+    dimensions::AreaPerTime,
+    dimensions::MassDiffusivity,
+    dimensions::KinematicViscosity,
+);

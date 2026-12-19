@@ -171,3 +171,17 @@ fn unicode_fahrenheit_retains_absolute_and_interval_behavior() {
         18.0,
     );
 }
+
+#[test]
+fn diffusivity_aliases_share_area_per_time_units() {
+    let diffusivity = PyQuantity::from_unit(1.0, "mm²/s", "thermal_diffusivity")
+        .expect("thermal_diffusivity accepts mm²/s");
+    let area_rate =
+        PyQuantity::from_unit(1.0, "m²/s", "area_per_time").expect("area_per_time accepts m²/s");
+    assert_exact(
+        diffusivity.in_unit("m²/s").expect("m²/s reads back"),
+        1.0e-6,
+    );
+    assert_exact(area_rate.in_unit("mm²/s").expect("mm²/s reads back"), 1.0e6);
+    assert_eq!(diffusivity.tag(), area_rate.tag());
+}

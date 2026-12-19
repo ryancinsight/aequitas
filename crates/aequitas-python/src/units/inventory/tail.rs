@@ -9,25 +9,9 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    mass_density => MassDensity, dimensions::MassDensity {
-        GramPerCubicCentimeter: units::GramPerCubicCentimeter,
-        KilogramPerCubicMeter: units::KilogramPerCubicMeter,
-    },
-    mass_density_per_temperature => MassDensityPerTemperature, dimensions::MassDensityPerTemperature {
-        KilogramPerCubicMeterKelvin: units::KilogramPerCubicMeterKelvin,
-    },
-    mass_density_rate => MassDensityRate, dimensions::MassDensityRate {
-        KilogramPerCubicMeterSecond: units::KilogramPerCubicMeterSecond,
-    },
-    dynamic_viscosity => DynamicViscosity, dimensions::DynamicViscosity {
-        MillipascalSecond: units::MillipascalSecond,
-        PascalSecond: units::PascalSecond,
-    },
-    kinematic_viscosity => KinematicViscosity, dimensions::KinematicViscosity {
-        SquareMeterPerSecond: units::SquareMeterPerSecond,
-    },
     mass_diffusivity => MassDiffusivity, dimensions::MassDiffusivity {
         SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
     },
     optical_power => OpticalPower, dimensions::OpticalPower {
         Dioptre: units::Dioptre,
@@ -40,17 +24,28 @@ crate::quantity_inventory! {
     },
     intensity => Intensity, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
+        WattPerSquareCentimeter: units::WattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     volumetric_power_density => VolumetricPowerDensity, dimensions::VolumetricPowerDensity {
+        PascalPerSecond: units::PascalPerSecond,
         WattPerCubicMeter: units::WattPerCubicMeter,
     },
     volumetric_power_density_gradient => VolumetricPowerDensityGradient, dimensions::VolumetricPowerDensityGradient {
         WattPerMeterFourth: units::WattPerMeterFourth,
     },
     energy_per_volume => EnergyPerVolume, dimensions::EnergyPerVolume {
+        Bar: units::Bar,
         JoulePerCubicMeter: units::JoulePerCubicMeter,
         JoulePerMilliliter: units::JoulePerMilliliter,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     reciprocal_length_per_temperature => ReciprocalLengthPerTemperature, dimensions::ReciprocalLengthPerTemperature {
         PerMeterKelvin: units::PerMeterKelvin,
@@ -175,6 +170,7 @@ crate::quantity_inventory! {
     },
     catalytic_activity_concentration => CatalyticActivityConcentration, dimensions::CatalyticActivityConcentration {
         KatalPerCubicMeter: units::KatalPerCubicMeter,
+        MolePerCubicMeterSecond: units::MolePerCubicMeterSecond,
     },
     reactive_power => ReactivePower, dimensions::ReactivePower {
         Var: units::Var,
@@ -211,10 +207,12 @@ crate::quantity_inventory! {
     },
     heat_flux_density => HeatFluxDensity, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
+        WattPerSquareCentimeter: units::WattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     irradiance => Irradiance, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
+        WattPerSquareCentimeter: units::WattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     entropy => Entropy, dimensions::HeatCapacity {
@@ -301,15 +299,82 @@ crate::quantity_inventory! {
     pressure_noise_psd => PressureNoisePsd, dimensions::PressureNoisePsd {
     },
     force_per_length => ForcePerLength, dimensions::ForcePerLength {
+        JoulePerSquareMeter: units::JoulePerSquareMeter,
         KilonewtonPerMeter: units::KilonewtonPerMeter,
+        MillijoulePerSquareCentimeter: units::MillijoulePerSquareCentimeter,
         NewtonPerMeter: units::NewtonPerMeter,
     },
     force_per_area => ForcePerArea, dimensions::ForcePerArea {
+        Bar: units::Bar,
+        JoulePerCubicMeter: units::JoulePerCubicMeter,
+        JoulePerMilliliter: units::JoulePerMilliliter,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     force_per_volume => ForcePerVolume, dimensions::ForcePerVolume {
         KilonewtonPerCubicMeter: units::KilonewtonPerCubicMeter,
         NewtonPerCubicMeter: units::NewtonPerCubicMeter,
     },
     normalized_frequency => NormalizedFrequency, dimensions::NormalizedFrequency {
+    },
+    index_position => IndexPosition, dimensions::IndexPosition {
+        One: units::One,
+    },
+    index_offset => IndexOffset, dimensions::IndexOffset {
+        One: units::One,
+    },
+    grid_spacing => GridSpacing, dimensions::GridSpacing {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    pixel_spacing => PixelSpacing, dimensions::GridSpacing {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    voxel_spacing => VoxelSpacing, dimensions::GridSpacing {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    reciprocal_mass => ReciprocalMass, dimensions::ReciprocalMass {
+        PerGram: units::PerGram,
+        PerKilogram: units::PerKilogram,
+    },
+    time_per_area => TimePerArea, dimensions::TimePerArea {
+        SecondPerSquareMeter: units::SecondPerSquareMeter,
+        SecondPerSquareMillimeter: units::SecondPerSquareMillimeter,
+    },
+    diffusion_weighting => DiffusionWeighting, dimensions::TimePerArea {
+        SecondPerSquareMeter: units::SecondPerSquareMeter,
+        SecondPerSquareMillimeter: units::SecondPerSquareMillimeter,
+    },
+    second_moment_of_area => SecondMomentOfArea, dimensions::SecondMomentOfArea {
+        MeterToFourth: units::MeterToFourth,
+    },
+    beam_flexural_rigidity => BeamFlexuralRigidity, dimensions::BeamFlexuralRigidity {
+        NewtonSquareMeter: units::NewtonSquareMeter,
     },
 }

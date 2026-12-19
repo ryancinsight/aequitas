@@ -27,6 +27,32 @@
   `DecibelPerMeterMegahertz`, and `DecibelPerCentimeterMegahertz`, explicit
   `square_law_amplitude`/`square_law_power` bridges, `at_frequency`, and
   `LogRatioPerLength::per_frequency` (#272).
+- [minor] Zero-copy `const` slice views `Quantity::from_base_slice`,
+  `from_base_slice_mut`, `as_base_slice`, and `as_base_slice_mut` inside
+  `src/quantity/slice.rs`, guarded by per-site `#[expect(unsafe_code)]` and a
+  hard-fail Miri CI job (#267).
+- [minor] Affine index-space coordinate `IndexPosition`, interval `IndexOffset`,
+  and `GridSpacing` (aliased as `PixelSpacing` and `VoxelSpacing`) with
+  `IndexPosition::to_position`, `Position::to_index`, `MultiplyDimension` /
+  `DivideDimension` laws preserving index tags, wire kinds, and Python affine
+  parity (#270).
+- [minor] CODATA 2022 derived constants (`CLASSICAL_ELECTRON_RADIUS`,
+  `ELECTRON_REST_ENERGY`, `PROTON_MASS`, `ATOMIC_MASS_CONSTANT`,
+  `FINE_STRUCTURE_CONSTANT`, `BOHR_RADIUS`), `ReciprocalMass` (`1/kg`, `1/g`),
+  `TimePerArea` / `DiffusionWeighting` (`s/m²`, `s/mm²`),
+  `SquareMillimeterPerSecond` (`mm²/s`), `WattPerSquareCentimeter` (`W/cm²`),
+  `SecondMomentOfArea` (`m⁴`), `BeamFlexuralRigidity` (`N·m²`), and
+  `ElasticModulus::beam_flexural_rigidity` (#275).
+
+### Breaking
+- [major, breaking] Blanket `MultiplyDimension` and `DivideDimension` impls
+  in `src/dimension/algebra.rs` now require `NormalizingSemantics` on both
+  markers so index-space types (`IndexPosition`, `IndexOffset`, `GridSpacing`)
+  can preserve tags across `Length` division and reject affine-point products.
+  External custom semantic markers or generic `Dimension<..., S>` bounds no
+  longer satisfy `MultiplyDimension`/`DivideDimension` automatically; the next
+  release requires `0.13.0` (matching the `0.12.0` `AdditiveSemantics`
+  convention) (#270).
 
 ### Changed
 - [minor] Relax `ElasticModulus::from_pressure` and `ElasticModulus::pressure`

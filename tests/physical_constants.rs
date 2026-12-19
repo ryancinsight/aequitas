@@ -123,3 +123,37 @@ fn materializing_a_constant_keeps_its_dimension() {
         101_325.0_f32.to_bits()
     );
 }
+
+#[test]
+fn codata_2022_constants_satisfy_defining_relations() {
+    use aequitas::systems::si::constants::{
+        ATOMIC_MASS_CONSTANT, BOHR_RADIUS, CLASSICAL_ELECTRON_RADIUS, ELECTRON_REST_ENERGY,
+        FINE_STRUCTURE_CONSTANT, PROTON_MASS,
+    };
+    use aequitas::systems::si::quantities::{Dimensionless, Length};
+    use aequitas::systems::si::units::Dalton;
+    use core::f64::consts::TAU;
+
+    let four_pi_eps0 = (2.0 * TAU) * VACUUM_PERMITTIVITY;
+    let e_sq = ELEMENTARY_CHARGE * ELEMENTARY_CHARGE;
+    let c_sq = SPEED_OF_LIGHT * SPEED_OF_LIGHT;
+    let rest_energy: Energy = ELECTRON_MASS * c_sq;
+    let r_e: Length = e_sq / (four_pi_eps0 * rest_energy);
+    let alpha: Dimensionless = e_sq / (four_pi_eps0 * REDUCED_PLANCK_CONSTANT * SPEED_OF_LIGHT);
+    let a_0: Length =
+        REDUCED_PLANCK_CONSTANT / (ELECTRON_MASS * SPEED_OF_LIGHT * FINE_STRUCTURE_CONSTANT);
+
+    let rel_err = |got: f64, expected: f64| (got - expected).abs() / expected;
+    assert!(rel_err(rest_energy.into_base(), ELECTRON_REST_ENERGY.into_base()) < 1.0e-10);
+    assert!(rel_err(r_e.into_base(), CLASSICAL_ELECTRON_RADIUS.into_base()) < 1.0e-10);
+    assert!(rel_err(alpha.into_base(), FINE_STRUCTURE_CONSTANT.into_base()) < 1.0e-10);
+    assert!(rel_err(a_0.into_base(), BOHR_RADIUS.into_base()) < 1.0e-10);
+    assert_eq!(
+        PROTON_MASS.into_base().to_bits(),
+        1.672_621_925_95e-27_f64.to_bits()
+    );
+    assert_eq!(
+        ATOMIC_MASS_CONSTANT.in_unit::<Dalton>().to_bits(),
+        1.0_f64.to_bits()
+    );
+}

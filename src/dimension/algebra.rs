@@ -1,7 +1,10 @@
 use core::ops::{Add, Sub};
 use typenum::{Diff, Integer, Sum};
 
-use super::{AddExponent, BaseSemantics, Dimension, Negative, Positive, SubExponent, Zero};
+use super::{
+    AddExponent, BaseSemantics, Dimension, Negative, NormalizingSemantics, Positive, SubExponent,
+    Zero,
+};
 
 trait AddAxis<Rhs> {
     type Output;
@@ -109,6 +112,8 @@ impl<
 > MultiplyDimension<Dimension<Lr, Mr, Tr, Ir, Thr, Nr, Jr, RhsSemantics>>
     for Dimension<Ll, Ml, Tl, Il, Thl, Nl, Jl, LhsSemantics>
 where
+    LhsSemantics: NormalizingSemantics,
+    RhsSemantics: NormalizingSemantics,
     Ll: AddAxis<Lr, Output = Lo>,
     Ml: AddAxis<Mr, Output = Mo>,
     Tl: AddAxis<Tr, Output = To>,
@@ -147,6 +152,8 @@ impl<
 > DivideDimension<Dimension<Lr, Mr, Tr, Ir, Thr, Nr, Jr, RhsSemantics>>
     for Dimension<Ll, Ml, Tl, Il, Thl, Nl, Jl, LhsSemantics>
 where
+    LhsSemantics: NormalizingSemantics,
+    RhsSemantics: NormalizingSemantics,
     Ll: SubtractAxis<Lr, Output = Lo>,
     Ml: SubtractAxis<Mr, Output = Mo>,
     Tl: SubtractAxis<Tr, Output = To>,

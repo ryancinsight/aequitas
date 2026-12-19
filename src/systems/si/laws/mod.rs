@@ -16,6 +16,7 @@ pub mod first_order;
 pub mod fluid;
 pub mod gravitation;
 pub mod groups;
+pub mod index;
 pub mod mechanics;
 pub mod nuclear;
 pub mod optics;

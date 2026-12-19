@@ -215,4 +215,16 @@ crate::quantity_classes! {
     LengthNoisePsd: dimensions::LengthNoisePsd,
     PressureNoisePsd: dimensions::PressureNoisePsd,
     NormalizedFrequency: dimensions::NormalizedFrequency,
+    IndexPosition: dimensions::IndexPosition,
+    IndexOffset: dimensions::IndexOffset,
+    GridSpacing: dimensions::GridSpacing {
+        PixelSpacing: dimensions::GridSpacing,
+        VoxelSpacing: dimensions::GridSpacing,
+    },
+    ReciprocalMass: dimensions::ReciprocalMass,
+    TimePerArea: dimensions::TimePerArea {
+        DiffusionWeighting: dimensions::TimePerArea,
+    },
+    SecondMomentOfArea: dimensions::SecondMomentOfArea,
+    BeamFlexuralRigidity: dimensions::BeamFlexuralRigidity,
 }

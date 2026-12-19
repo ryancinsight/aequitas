@@ -100,7 +100,13 @@ def test_a_dimension_does_not_identify_a_quantity() -> None:
 
 
 def test_an_unnamed_dimension_reports_no_names() -> None:
-    exotic = aq.length(1.0) * aq.length(1.0) * aq.length(1.0) * aq.length(1.0)
+    exotic = (
+        aq.length(1.0)
+        * aq.length(1.0)
+        * aq.length(1.0)
+        * aq.length(1.0)
+        * aq.length(1.0)
+    )
     assert exotic.quantities == []
     assert exotic.quantity is None
 

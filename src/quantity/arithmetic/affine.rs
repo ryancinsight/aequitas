@@ -1,9 +1,10 @@
 //! Affine arithmetic: addition and subtraction that relate a point to its interval.
 //!
 //! Absolute temperature and a temperature difference, a length position and a
-//! length, and absolute pressure and a pressure difference each share a unit
-//! but are distinct dimensions. These operations are the ones the
-//! dimension-generic kernel in `additive` cannot express:
+//! length, absolute pressure and a pressure difference, and an index position
+//! and an index offset each share a unit but are distinct dimensions. These
+//! operations are the ones the dimension-generic kernel in `additive` cannot
+//! express:
 //!
 //! * point + interval = point
 //! * interval + point = point
@@ -89,3 +90,4 @@ affine_pair!(
 );
 affine_pair!(dimensions::Position, dimensions::Length);
 affine_pair!(dimensions::AbsolutePressure, dimensions::PressureDifference);
+affine_pair!(dimensions::IndexPosition, dimensions::IndexOffset);
