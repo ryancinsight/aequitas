@@ -247,6 +247,72 @@ fn index_position_follows_the_affine_laws() {
 }
 
 #[test]
+fn index_position_rejects_non_affine_operations() {
+    Python::attach(|py| {
+        let index = PyQuantity::from_base(4.0, <dimensions::IndexPosition as TaggedDimension>::TAG);
+        let metre = length(2.0).into_pyobject(py).expect("bind");
+        let two_f = 2.0_f64.into_pyobject(py).expect("bind");
+        let two_i = 2_i32.into_pyobject(py).expect("bind");
+        let index_py = index.into_pyobject(py).expect("bind");
+
+        assert!(index.__mul__(&metre).is_err());
+        assert!(length(2.0).__mul__(&index_py).is_err());
+        assert!(index.__truediv__(&metre).is_err());
+        assert!(length(2.0).__truediv__(&index_py).is_err());
+        assert!(index.__rtruediv__(&two_f).is_err());
+        assert!(index.__rtruediv__(&metre).is_err());
+        assert!(index.__pow__(&two_i, None).is_err());
+        assert!(index.sqrt().is_err());
+        assert!(index.cbrt().is_err());
+        assert!(index.reciprocal().is_err());
+    });
+}
+
+#[test]
+fn index_offset_and_grid_spacing_follow_index_laws() {
+    Python::attach(|py| {
+        let offset = PyQuantity::from_base(4.0, <dimensions::IndexOffset as TaggedDimension>::TAG);
+        let spacing = PyQuantity::from_base(0.5, <dimensions::GridSpacing as TaggedDimension>::TAG);
+        let span = length(2.0);
+        let offset_py = offset.into_pyobject(py).expect("bind");
+        let spacing_py = spacing.into_pyobject(py).expect("bind");
+        let span_py = span.into_pyobject(py).expect("bind");
+        let one_f = 1.0_f64.into_pyobject(py).expect("bind");
+
+        let prod_a = offset.__mul__(&spacing_py).expect("offset * spacing");
+        let prod_b = spacing.__mul__(&offset_py).expect("spacing * offset");
+        assert_exact(prod_a.base_value(), 2.0);
+        assert_exact(prod_b.base_value(), 2.0);
+        assert_eq!(prod_a.tag(), span.tag());
+        assert_eq!(prod_b.tag(), span.tag());
+
+        let quot_off = span.__truediv__(&spacing_py).expect("length / spacing");
+        let quot_sp = span.__truediv__(&offset_py).expect("length / offset");
+        assert_eq!(quot_off.tag(), offset.tag());
+        assert_eq!(quot_sp.tag(), spacing.tag());
+        assert_exact(quot_off.base_value(), 4.0);
+        assert_exact(quot_sp.base_value(), 0.5);
+
+        assert_eq!(
+            spacing.__rtruediv__(&span_py).expect("rtruediv").tag(),
+            offset.tag()
+        );
+        assert_eq!(
+            offset.__rtruediv__(&span_py).expect("rtruediv").tag(),
+            spacing.tag()
+        );
+
+        assert!(offset.__mul__(&offset_py).is_err());
+        assert!(span.__mul__(&spacing_py).is_err());
+        assert!(offset.__truediv__(&offset_py).is_err());
+        assert!(offset.__rtruediv__(&one_f).is_err());
+        assert!(spacing.__rtruediv__(&one_f).is_err());
+        assert!(offset.reciprocal().is_err());
+        assert!(spacing.reciprocal().is_err());
+    });
+}
+
+#[test]
 fn sqrt_halves_the_dimension_and_rejects_an_odd_one() {
     let area = PyQuantity::from_base(9.0, <dimensions::Area as TaggedDimension>::TAG);
     let side = area.sqrt().expect("area halves exactly");

@@ -66,10 +66,12 @@ def test_every_class_instantiates_concurrently() -> None:
 
     def build(name: str) -> type:
         value = getattr(aq, name)(1.0)
-        # A position is a coordinate. Scaling it by a number is rejected, so
-        # the concurrent check constructs it and translates it by a length.
+        # A position or index position is a coordinate. Scaling it by a number
+        # is rejected, so the concurrent check constructs and translates it.
         if name == "position":
             return type(value + aq.length(1.0))
+        if name == "index_position":
+            return type(value + aq.index_offset(1.0))
         return type(value * 2.0)
 
     with ThreadPoolExecutor(max_workers=8) as pool:

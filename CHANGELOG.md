@@ -44,6 +44,16 @@
   `SecondMomentOfArea` (`m⁴`), `BeamFlexuralRigidity` (`N·m²`), and
   `ElasticModulus::beam_flexural_rigidity` (#275).
 
+### Breaking
+- [major, breaking] Blanket `MultiplyDimension` and `DivideDimension` impls
+  in `src/dimension/algebra.rs` now require `NormalizingSemantics` on both
+  markers so index-space types (`IndexPosition`, `IndexOffset`, `GridSpacing`)
+  can preserve tags across `Length` division and reject affine-point products.
+  External custom semantic markers or generic `Dimension<..., S>` bounds no
+  longer satisfy `MultiplyDimension`/`DivideDimension` automatically; the next
+  release requires `0.13.0` (matching the `0.12.0` `AdditiveSemantics`
+  convention) (#270).
+
 ### Changed
 - [minor] Relax `ElasticModulus::from_pressure` and `ElasticModulus::pressure`
   from `T: UnitScalar` to unconstrained `T`, since both only change the

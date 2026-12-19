@@ -108,13 +108,20 @@ def test_every_named_product_and_quotient_is_declared() -> None:
         method: {cls for cls, declared_method, _, _ in declared_rows if declared_method == method}
         for method in ("__mul__", "__truediv__")
     }
+    index_space = {"IndexPosition", "IndexOffset", "GridSpacing"}
     classes = sorted(set(aq.CLASSES.values()), key=lambda cls: cls.__name__)
     wrong = []
     for left, right, method in itertools.product(classes, classes, ("__mul__", "__truediv__")):
         if left.__name__ not in precise[method]:
             continue
-        produced = type(getattr(SAMPLES[left], method)(SAMPLES[right]))
         key = (left.__name__, method, right.__name__)
+        try:
+            produced = type(getattr(SAMPLES[left], method)(SAMPLES[right]))
+        except ValueError:
+            if (left.__name__ in index_space or right.__name__ in index_space) and declared.get(key) is None:
+                continue
+            wrong.append(f"{key}: unexpected ValueError, stub {declared.get(key)}")
+            continue
         expected = None if produced is aq.Quantity else produced.__name__
         if declared.get(key) != expected:
             wrong.append(f"{key}: runtime {produced.__name__}, stub {declared.get(key)}")

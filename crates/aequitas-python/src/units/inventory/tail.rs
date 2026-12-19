@@ -28,14 +28,24 @@ crate::quantity_inventory! {
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     volumetric_power_density => VolumetricPowerDensity, dimensions::VolumetricPowerDensity {
+        PascalPerSecond: units::PascalPerSecond,
         WattPerCubicMeter: units::WattPerCubicMeter,
     },
     volumetric_power_density_gradient => VolumetricPowerDensityGradient, dimensions::VolumetricPowerDensityGradient {
         WattPerMeterFourth: units::WattPerMeterFourth,
     },
     energy_per_volume => EnergyPerVolume, dimensions::EnergyPerVolume {
+        Bar: units::Bar,
         JoulePerCubicMeter: units::JoulePerCubicMeter,
         JoulePerMilliliter: units::JoulePerMilliliter,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     reciprocal_length_per_temperature => ReciprocalLengthPerTemperature, dimensions::ReciprocalLengthPerTemperature {
         PerMeterKelvin: units::PerMeterKelvin,
@@ -160,6 +170,7 @@ crate::quantity_inventory! {
     },
     catalytic_activity_concentration => CatalyticActivityConcentration, dimensions::CatalyticActivityConcentration {
         KatalPerCubicMeter: units::KatalPerCubicMeter,
+        MolePerCubicMeterSecond: units::MolePerCubicMeterSecond,
     },
     reactive_power => ReactivePower, dimensions::ReactivePower {
         Var: units::Var,
@@ -288,10 +299,23 @@ crate::quantity_inventory! {
     pressure_noise_psd => PressureNoisePsd, dimensions::PressureNoisePsd {
     },
     force_per_length => ForcePerLength, dimensions::ForcePerLength {
+        JoulePerSquareMeter: units::JoulePerSquareMeter,
         KilonewtonPerMeter: units::KilonewtonPerMeter,
+        MillijoulePerSquareCentimeter: units::MillijoulePerSquareCentimeter,
         NewtonPerMeter: units::NewtonPerMeter,
     },
     force_per_area => ForcePerArea, dimensions::ForcePerArea {
+        Bar: units::Bar,
+        JoulePerCubicMeter: units::JoulePerCubicMeter,
+        JoulePerMilliliter: units::JoulePerMilliliter,
+        Kilopascal: units::Kilopascal,
+        Megapascal: units::Megapascal,
+        MillimeterOfMercury: units::MillimeterOfMercury,
+        Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
+        StandardAtmosphere: units::StandardAtmosphere,
+        @prefixed Bar: units::Bar => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     force_per_volume => ForcePerVolume, dimensions::ForcePerVolume {
         KilonewtonPerCubicMeter: units::KilonewtonPerCubicMeter,

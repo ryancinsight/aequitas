@@ -104,6 +104,23 @@ def collect_units(root: Path) -> dict[str, list[str]]:
     return units
 
 
+def resolve_units(
+    units: dict[str, list[str]],
+    covered: set[str],
+    dimension_types: dict[str, str],
+) -> dict[str, list[str]]:
+    """Share collected units across aliases that resolve to the same Rust dimension."""
+    by_type: dict[str, set[str]] = {}
+    for dimension, markers in units.items():
+        key = dimension_types.get(dimension)
+        if key is not None:
+            by_type.setdefault(key, set()).update(markers)
+    return {
+        dimension: sorted(by_type.get(dimension_types[dimension], ()))
+        for dimension in covered
+    }
+
+
 def collect_prefixes(root: Path) -> dict[str, list[str]]:
     """Read prefix eligibility and ordered prefix types from the Rust declarations."""
     pattern = re.compile(r"^    (?P<name>\w+)(?=,|;)", re.M)
@@ -405,6 +422,18 @@ def overloads(method: str, precise: list[tuple[str, str]]) -> list[str]:
     return lines
 
 
+INDEX_POINT = "IndexPosition"
+INDEX_PRODUCTS = {
+    ("IndexOffset", "GridSpacing"): "Length",
+    ("GridSpacing", "IndexOffset"): "Length",
+}
+INDEX_QUOTIENTS = {
+    ("Length", "GridSpacing"): "IndexOffset",
+    ("Length", "IndexOffset"): "GridSpacing",
+}
+INDEX_NON_NORMALIZING = frozenset({INDEX_POINT, "IndexOffset", "GridSpacing"})
+
+
 def render_extension_stub(
     classes: list[tuple[str, str, list[tuple[str, str]]]], dimension_types: dict[str, str]
 ) -> str:
@@ -420,13 +449,28 @@ def render_extension_stub(
     lines = [read(Path(__file__).parent / "surface" / "extension.pyi").rstrip("\n"), "", "CLASSES: Dict[str, Type[Quantity]]", ""]
     for name, _dimension, aliases in classes:
         tag = tags[name]
-        products = [(other, named[t]) for other in tags if (t := combine(tag, tags[other], 1)) in named]
-        quotients = [(other, named[t]) for other in tags if (t := combine(tag, tags[other], -1)) in named]
-        reciprocal = named.get(combine(DIMENSIONLESS, tag, -1))
-        powers = [(power, named[t]) for power in LITERAL_POWERS if (t := raise_to(tag, power)) in named]
+        if name in INDEX_NON_NORMALIZING:
+            products = [(rhs, res) for (lhs, rhs), res in INDEX_PRODUCTS.items() if lhs == name]
+            quotients = [(rhs, res) for (lhs, rhs), res in INDEX_QUOTIENTS.items() if lhs == name]
+            reciprocal = None
+            powers = [] if name == INDEX_POINT else [(power, named[t]) for power in LITERAL_POWERS if (t := raise_to(tag, power)) in named]
+        else:
+            products = [
+                (other, named[t])
+                for other in tags
+                if other not in INDEX_NON_NORMALIZING and (t := combine(tag, tags[other], 1)) in named
+            ]
+            quotients = [
+                (other, named[t])
+                for other in tags
+                if other not in INDEX_NON_NORMALIZING and (t := combine(tag, tags[other], -1)) in named
+            ]
+            quotients.extend((rhs, res) for (lhs, rhs), res in INDEX_QUOTIENTS.items() if lhs == name)
+            reciprocal = named.get(combine(DIMENSIONLESS, tag, -1))
+            powers = [(power, named[t]) for power in LITERAL_POWERS if (t := raise_to(tag, power)) in named]
 
         # Scaling by a bare number keeps the dimension, so it keeps the class.
-        # A position is a coordinate: Rust rejects `Position * 2.0`.
+        # A position or index position is a coordinate: Rust rejects `Position * 2.0`.
         scalable = name not in UNSCALABLE
         mul_pairs = [*products, ("float", name)] if scalable else products
         div_pairs = [*quotients, ("float", name)] if scalable else quotients
@@ -443,10 +487,11 @@ def render_extension_stub(
             ]
         if powers:
             body += ["    @overload", "    def __pow__(self, exponent: int, modulo: None = ...) -> Quantity: ..."]
-        for method, degree in (("sqrt", 2), ("cbrt", 3)):
-            root = root_of(tag, degree)
-            if root in named:
-                body.append(f"    def {method}(self) -> {named[root]}: ...")
+        if name != INDEX_POINT:
+            for method, degree in (("sqrt", 2), ("cbrt", 3)):
+                root = root_of(tag, degree)
+                if root in named:
+                    body.append(f"    def {method}(self) -> {named[root]}: ...")
         if reciprocal:
             body.append(f"    def reciprocal(self) -> {reciprocal}: ...")
 
@@ -563,6 +608,8 @@ def main() -> int:
             "these dimensions carry units but no quantity alias, so the binding "
             f"could not name them: {', '.join(orphans)}"
         )
+    units = resolve_units(units, covered, dimension_types)
+    affine = resolve_units(affine, covered, dimension_types)
     # Keep complete, ordered quantity rows in each generated leaf.
     midpoint = len(quantities) // 2
     if not midpoint:

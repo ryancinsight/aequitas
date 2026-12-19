@@ -198,6 +198,7 @@ crate::quantity_inventory! {
         KilogramPerMole: units::KilogramPerMole,
     },
     reaction_rate => ReactionRate, dimensions::ReactionRate {
+        KatalPerCubicMeter: units::KatalPerCubicMeter,
         MolePerCubicMeterSecond: units::MolePerCubicMeterSecond,
     },
     second_order_rate_coefficient => SecondOrderRateCoefficient, dimensions::SecondOrderRateCoefficient {
@@ -232,6 +233,7 @@ crate::quantity_inventory! {
         Hertz: units::Hertz,
         Kilohertz: units::Kilohertz,
         Megahertz: units::Megahertz,
+        PerSecond: units::PerSecond,
         @prefixed Hertz: units::Hertz => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     shear_rate => ShearRate, dimensions::ShearRate {
@@ -249,12 +251,18 @@ crate::quantity_inventory! {
         PerSecond: units::PerSecond,
     },
     reciprocal_time => ReciprocalTime, dimensions::ReciprocalTime {
+        Hertz: units::Hertz,
+        Kilohertz: units::Kilohertz,
+        Megahertz: units::Megahertz,
         PerSecond: units::PerSecond,
+        @prefixed Hertz: units::Hertz => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     reciprocal_time_squared => ReciprocalTimeSquared, dimensions::ReciprocalTimeSquared {
     },
     pressure => Pressure, dimensions::Pressure {
         Bar: units::Bar,
+        JoulePerCubicMeter: units::JoulePerCubicMeter,
+        JoulePerMilliliter: units::JoulePerMilliliter,
         Kilopascal: units::Kilopascal,
         Megapascal: units::Megapascal,
         MillimeterOfMercury: units::MillimeterOfMercury,
@@ -316,6 +324,7 @@ crate::quantity_inventory! {
     },
     pressure_rate => PressureRate, dimensions::PressureRate {
         PascalPerSecond: units::PascalPerSecond,
+        WattPerCubicMeter: units::WattPerCubicMeter,
     },
     force => Force, dimensions::Force {
         Newton: units::Newton,
@@ -336,6 +345,7 @@ crate::quantity_inventory! {
     pressure_per_electric_current => PressurePerElectricCurrent, dimensions::PressurePerElectricCurrent {
     },
     pressure_per_electric_potential => PressurePerElectricPotential, dimensions::PressurePerElectricPotential {
+        CoulombPerCubicMeter: units::CoulombPerCubicMeter,
         PascalPerVolt: units::PascalPerVolt,
     },
     electric_potential_per_pressure => ElectricPotentialPerPressure, dimensions::ElectricPotentialPerPressure {
@@ -349,6 +359,7 @@ crate::quantity_inventory! {
     },
     volume_charge_density => VolumeChargeDensity, dimensions::VolumeChargeDensity {
         CoulombPerCubicMeter: units::CoulombPerCubicMeter,
+        PascalPerVolt: units::PascalPerVolt,
     },
     spring_stiffness => SpringStiffness, dimensions::SpringStiffness {
         NewtonPerMeter: units::NewtonPerMeter,
@@ -364,6 +375,8 @@ crate::quantity_inventory! {
         @prefixed Joule: units::Joule => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     pressure_gradient => PressureGradient, dimensions::PressureGradient {
+        KilonewtonPerCubicMeter: units::KilonewtonPerCubicMeter,
+        NewtonPerCubicMeter: units::NewtonPerCubicMeter,
     },
     hydraulic_resistance => HydraulicResistance, dimensions::HydraulicResistance {
     },
@@ -384,7 +397,9 @@ crate::quantity_inventory! {
     },
     energy_per_area => EnergyPerArea, dimensions::EnergyPerArea {
         JoulePerSquareMeter: units::JoulePerSquareMeter,
+        KilonewtonPerMeter: units::KilonewtonPerMeter,
         MillijoulePerSquareCentimeter: units::MillijoulePerSquareCentimeter,
+        NewtonPerMeter: units::NewtonPerMeter,
     },
     surface_tension => SurfaceTension, dimensions::SurfaceTension {
         NewtonPerMeter: units::NewtonPerMeter,
@@ -392,18 +407,27 @@ crate::quantity_inventory! {
     absorbed_dose => AbsorbedDose, dimensions::AbsorbedDose {
         Centigray: units::Centigray,
         Gray: units::Gray,
+        JoulePerKilogram: units::JoulePerKilogram,
         Microgray: units::Microgray,
         Milligray: units::Milligray,
         Rad: units::Rad,
         @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     specific_energy => SpecificEnergy, dimensions::SpecificEnergy {
+        Centigray: units::Centigray,
+        Gray: units::Gray,
         JoulePerKilogram: units::JoulePerKilogram,
+        Microgray: units::Microgray,
+        Milligray: units::Milligray,
+        Rad: units::Rad,
+        @prefixed Gray: units::Gray => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     absorbed_dose_rate => AbsorbedDoseRate, dimensions::AbsorbedDoseRate {
         GrayPerSecond: units::GrayPerSecond,
+        WattPerKilogram: units::WattPerKilogram,
     },
     specific_absorption_rate => SpecificAbsorptionRate, dimensions::SpecificAbsorptionRate {
+        GrayPerSecond: units::GrayPerSecond,
         WattPerKilogram: units::WattPerKilogram,
     },
     molar_energy => MolarEnergy, dimensions::MolarEnergy {
@@ -435,10 +459,12 @@ crate::quantity_inventory! {
         WattPerMeterKelvin: units::WattPerMeterKelvin,
     },
     area_per_time => AreaPerTime, dimensions::AreaPerTime {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
         SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
     },
     thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
         SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
     },
     mass_density => MassDensity, dimensions::MassDensity {
         GramPerCubicCentimeter: units::GramPerCubicCentimeter,

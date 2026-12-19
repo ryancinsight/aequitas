@@ -6,7 +6,9 @@
 //! rules below drive `Quantity`'s `Mul` and `Div` implementations so that
 //! scaling an offset by spacing yields a [`Length`] and dividing a [`Length`]
 //! by spacing or offset recovers the index-space partner instead of erasing its
-//! semantic tag.
+//! semantic tag. All three types intentionally opt out of
+//! `NormalizingSemantics`; convert with [`IndexOffset::value`] or
+//! [`GridSpacing::length`] for general dimensionless or length algebra.
 
 use core::ops::{Add, Div, Mul, Sub};
 
