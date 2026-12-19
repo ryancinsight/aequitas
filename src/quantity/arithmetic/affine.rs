@@ -89,3 +89,4 @@ affine_pair!(
 );
 affine_pair!(dimensions::Position, dimensions::Length);
 affine_pair!(dimensions::AbsolutePressure, dimensions::PressureDifference);
+affine_pair!(dimensions::IndexPosition, dimensions::IndexOffset);

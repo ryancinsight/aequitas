@@ -402,3 +402,13 @@ pub type ForcePerArea<T = f64> = Quantity<T, dimensions::ForcePerArea>;
 pub type ForcePerVolume<T = f64> = Quantity<T, dimensions::ForcePerVolume>;
 /// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
 pub type NormalizedFrequency<T = f64> = Quantity<T, dimensions::NormalizedFrequency>;
+/// Affine pixel or voxel index coordinate; adds an [`IndexOffset`] and cannot be scaled by a bare scalar.
+pub type IndexPosition<T = f64> = Quantity<T, dimensions::IndexPosition>;
+/// Signed offset along a pixel or voxel index axis.
+pub type IndexOffset<T = f64> = Quantity<T, dimensions::IndexOffset>;
+/// Physical length per pixel or voxel index step.
+pub type GridSpacing<T = f64> = Quantity<T, dimensions::GridSpacing>;
+/// Pixel spacing, aliasing [`GridSpacing`].
+pub type PixelSpacing<T = f64> = Quantity<T, dimensions::GridSpacing>;
+/// Voxel spacing, aliasing [`GridSpacing`].
+pub type VoxelSpacing<T = f64> = Quantity<T, dimensions::GridSpacing>;

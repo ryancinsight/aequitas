@@ -182,13 +182,48 @@ impl LinearUnit<dimensions::BodyMassSpecificDoseRate> for MilligramPerKilogramHo
     const SCALE: f64 = 1.0e-6 / HOUR_IN_SECONDS;
 }
 
-share_scale!(Meter, dimensions::Length, dimensions::Position);
-share_scale!(Millimeter, dimensions::Length, dimensions::Position);
-share_scale!(Centimeter, dimensions::Length, dimensions::Position);
-share_scale!(Kilometer, dimensions::Length, dimensions::Position);
-share_scale!(Nanometer, dimensions::Length, dimensions::Position);
-share_scale!(Inch, dimensions::Length, dimensions::Position);
-share_scale!(Angstrom, dimensions::Length, dimensions::Position);
+share_scale!(
+    Meter,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Millimeter,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Centimeter,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Kilometer,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Nanometer,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Inch,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
+share_scale!(
+    Angstrom,
+    dimensions::Length,
+    dimensions::Position,
+    dimensions::GridSpacing
+);
 
 share_scale!(
     PerSecond,
@@ -219,4 +254,10 @@ share_scale!(
     dimensions::Dimensionless,
     dimensions::VolumeFraction
 );
-share_scale!(One, dimensions::Dimensionless, dimensions::VolumeFraction);
+share_scale!(
+    One,
+    dimensions::Dimensionless,
+    dimensions::VolumeFraction,
+    dimensions::IndexPosition,
+    dimensions::IndexOffset,
+);

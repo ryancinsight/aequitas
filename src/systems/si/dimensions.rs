@@ -23,7 +23,8 @@ use crate::dimension::{
     BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
     DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
-    FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
+    FirstOrderRateConstantSemantics, GridSpacingSemantics, IndexOffsetSemantics,
+    IndexPositionSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
     MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
     PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
     PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
@@ -470,3 +471,9 @@ pub type ForcePerVolume = PressureGradient;
 
 /// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
 pub type NormalizedFrequency = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, NormalizedFrequencySemantics>;
+/// Affine pixel or voxel index coordinate; adds an [`IndexOffset`] and cannot be scaled by a bare scalar.
+pub type IndexPosition = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, IndexPositionSemantics>;
+/// Signed offset in pixel or voxel index units.
+pub type IndexOffset = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, IndexOffsetSemantics>;
+/// Physical length per pixel or voxel index step.
+pub type GridSpacing = Dimension<P1, Z0, Z0, Z0, Z0, Z0, Z0, GridSpacingSemantics>;

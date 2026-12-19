@@ -18,7 +18,8 @@ pub use model::{
     BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
     DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
-    FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
+    FirstOrderRateConstantSemantics, GridSpacingSemantics, IndexOffsetSemantics,
+    IndexPositionSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
     MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
     PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
     PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
@@ -43,7 +44,7 @@ pub use model::{
 };
 pub use pow::PowDimension;
 pub use root::{CbrtDimension, SqrtDimension};
-pub(crate) use semantics::AdditiveSemantics;
+pub(crate) use semantics::{AdditiveSemantics, NormalizingSemantics};
 pub use semantics::{ScalableSemantics, SemanticTag, TaggedSemantics};
 
 pub use wire::WireDimension;

@@ -5,7 +5,8 @@ use super::{
     BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
     DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
-    FirstOrderRateConstantSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
+    FirstOrderRateConstantSemantics, GridSpacingSemantics, IndexOffsetSemantics,
+    IndexPositionSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
     MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
     PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
     PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
@@ -219,6 +220,12 @@ semantic_tags! {
     BodyMassSpecificDoseRate => "body_mass_specific_dose_rate",
     /// Normalized frequency in cycles per sample (`f / f_s`).
     NormalizedFrequency => "normalized_frequency",
+    /// Affine coordinate along a pixel or voxel index axis.
+    IndexPosition => "index_position",
+    /// Signed offset in pixel or voxel index units.
+    IndexOffset => "index_offset",
+    /// Physical length per pixel or voxel index step.
+    GridSpacing => "grid_spacing",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -246,6 +253,13 @@ pub(crate) trait AdditiveSemantics {}
 /// temperature, whose 0.11 scaling behavior stays available.
 pub trait ScalableSemantics {}
 
+/// Semantic markers whose products and quotients normalize to `BaseSemantics`.
+///
+/// Index-space markers opt out so `systems::si::laws::index` can preserve
+/// `IndexOffset` and `GridSpacing` across division with `Length` and forbid
+/// multiplying or dividing affine `IndexPosition` points.
+pub(crate) trait NormalizingSemantics {}
+
 macro_rules! tagged_semantics {
     ($($marker:ty => $tag:ident $(, $flag:ident)?);+ $(;)?) => {
         $(
@@ -257,12 +271,21 @@ macro_rules! tagged_semantics {
     };
     (@flag $marker:ty) => {
         impl ScalableSemantics for $marker {}
+        impl NormalizingSemantics for $marker {}
     };
     (@flag $marker:ty, additive) => {
         impl AdditiveSemantics for $marker {}
         impl ScalableSemantics for $marker {}
+        impl NormalizingSemantics for $marker {}
     };
-    (@flag $marker:ty, point) => {};
+    (@flag $marker:ty, point) => {
+        impl NormalizingSemantics for $marker {}
+    };
+    (@flag $marker:ty, index_additive) => {
+        impl AdditiveSemantics for $marker {}
+        impl ScalableSemantics for $marker {}
+    };
+    (@flag $marker:ty, index_point) => {};
 }
 
 tagged_semantics! {
@@ -333,6 +356,9 @@ tagged_semantics! {
     NapierianMolarAttenuationSemantics => NapierianMolarAttenuation, additive;
     BodyMassSpecificDoseRateSemantics => BodyMassSpecificDoseRate, additive;
     NormalizedFrequencySemantics => NormalizedFrequency, additive;
+    IndexPositionSemantics => IndexPosition, index_point;
+    IndexOffsetSemantics => IndexOffset, index_additive;
+    GridSpacingSemantics => GridSpacing, index_additive;
 }
 
 impl SemanticTag {
@@ -413,6 +439,9 @@ impl SemanticTag {
             Self::NapierianMolarAttenuation => 67,
             Self::BodyMassSpecificDoseRate => 68,
             Self::NormalizedFrequency => 69,
+            Self::IndexPosition => 70,
+            Self::IndexOffset => 71,
+            Self::GridSpacing => 72,
         }
     }
 }

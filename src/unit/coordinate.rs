@@ -21,7 +21,10 @@ const HEADER: usize = 33;
 const fn is_affine_point(tag: SemanticTag) -> bool {
     matches!(
         tag,
-        SemanticTag::AbsoluteTemperature | SemanticTag::Position | SemanticTag::AbsolutePressure
+        SemanticTag::AbsoluteTemperature
+            | SemanticTag::Position
+            | SemanticTag::AbsolutePressure
+            | SemanticTag::IndexPosition
     )
 }
 
@@ -263,11 +266,15 @@ impl CoordinateDescriptor {
             SemanticTag::AbsoluteTemperature
             | SemanticTag::Position
             | SemanticTag::AbsolutePressure
+            | SemanticTag::IndexPosition
                 if offset_bits.is_none() =>
             {
                 return Err(CoordinateWireError::Kind);
             }
-            SemanticTag::TemperatureDifference | SemanticTag::PressureDifference
+            SemanticTag::TemperatureDifference
+            | SemanticTag::PressureDifference
+            | SemanticTag::IndexOffset
+            | SemanticTag::GridSpacing
                 if offset_bits.is_some() =>
             {
                 return Err(CoordinateWireError::Kind);

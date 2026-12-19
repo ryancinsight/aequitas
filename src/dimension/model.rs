@@ -71,7 +71,8 @@ pub struct OpticalPowerSemantics;
 /// The type parameters are type-level integer exponents in this order:
 /// length, mass, time, electric current, thermodynamic temperature, amount of
 /// substance, and luminous intensity. The semantic marker occupies no storage
-/// and is normalized by dimensional multiplication and division.
+/// and is normalized by dimensional multiplication and division (except
+/// index-space markers, whose rules live in `systems::si::laws::index`).
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct Dimension<
     Length,
@@ -302,4 +303,10 @@ semantic_marker! {
     BodyMassSpecificDoseRateSemantics,
     /// Normalized frequency in cycles per sample (`f / f_s`), bounded to `[0, 0.5]` at construction.
     NormalizedFrequencySemantics,
+    /// Affine coordinate along a pixel or voxel index axis; not additive and not scalable.
+    IndexPositionSemantics,
+    /// Signed displacement or extent in pixel or voxel index units.
+    IndexOffsetSemantics,
+    /// Physical length per pixel or voxel index step.
+    GridSpacingSemantics,
 }
