@@ -21,7 +21,9 @@
 
 use core::ops::{Div, Mul};
 
-use super::super::quantities::{Dimensionless, ElasticModulus, Pressure, Stress};
+use super::super::quantities::{
+    BeamFlexuralRigidity, Dimensionless, ElasticModulus, Pressure, SecondMomentOfArea, Stress,
+};
 
 impl<T> ElasticModulus<T> {
     /// The modulus with the value of `pressure`, such as a bulk modulus
@@ -50,6 +52,17 @@ impl<T: Mul<Output = T>> ElasticModulus<T> {
     #[must_use]
     pub fn stress_from_strain(self, strain: Dimensionless<T>) -> Stress<T> {
         Stress::from_base(self.into_base() * strain.into_base())
+    }
+
+    /// Beam flexural rigidity `EI` for a cross-section with second moment of
+    /// area `second_moment`.
+    #[inline]
+    #[must_use]
+    pub fn beam_flexural_rigidity(
+        self,
+        second_moment: SecondMomentOfArea<T>,
+    ) -> BeamFlexuralRigidity<T> {
+        BeamFlexuralRigidity::from_base(self.into_base() * second_moment.into_base())
     }
 }
 

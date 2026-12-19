@@ -477,3 +477,13 @@ pub type IndexPosition = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, IndexPositionSema
 pub type IndexOffset = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, IndexOffsetSemantics>;
 /// Physical length per pixel or voxel index step.
 pub type GridSpacing = Dimension<P1, Z0, Z0, Z0, Z0, Z0, Z0, GridSpacingSemantics>;
+/// Reciprocal mass (`M⁻¹`).
+pub type ReciprocalMass = Dimension<Z0, N1, Z0, Z0, Z0, Z0, Z0>;
+/// Time per area (`T L⁻²`), such as diffusion-weighting b-value.
+pub type TimePerArea = Dimension<N2, Z0, P1, Z0, Z0, Z0, Z0>;
+/// Diffusion-weighting b-factor, aliasing [`TimePerArea`].
+pub type DiffusionWeighting = TimePerArea;
+/// Second moment of area (`L⁴`).
+pub type SecondMomentOfArea = Dimension<P4, Z0, Z0, Z0, Z0, Z0, Z0>;
+/// Beam flexural rigidity `EI` (`M L³ T⁻²`, coherent unit `N·m²`).
+pub type BeamFlexuralRigidity = Dimension<P3, P1, N2, Z0, Z0, Z0, Z0>;

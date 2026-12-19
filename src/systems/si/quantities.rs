@@ -412,3 +412,13 @@ pub type GridSpacing<T = f64> = Quantity<T, dimensions::GridSpacing>;
 pub type PixelSpacing<T = f64> = Quantity<T, dimensions::GridSpacing>;
 /// Voxel spacing, aliasing [`GridSpacing`].
 pub type VoxelSpacing<T = f64> = Quantity<T, dimensions::GridSpacing>;
+/// Reciprocal mass (`M⁻¹`).
+pub type ReciprocalMass<T = f64> = Quantity<T, dimensions::ReciprocalMass>;
+/// Time per area (`T L⁻²`).
+pub type TimePerArea<T = f64> = Quantity<T, dimensions::TimePerArea>;
+/// Diffusion-weighting b-value, aliasing [`TimePerArea`].
+pub type DiffusionWeighting<T = f64> = Quantity<T, dimensions::TimePerArea>;
+/// Second moment of area (`L⁴`).
+pub type SecondMomentOfArea<T = f64> = Quantity<T, dimensions::SecondMomentOfArea>;
+/// Beam flexural rigidity `EI` (`M L³ T⁻²`, coherent unit `N·m²`).
+pub type BeamFlexuralRigidity<T = f64> = Quantity<T, dimensions::BeamFlexuralRigidity>;
