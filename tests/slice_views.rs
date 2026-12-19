@@ -9,6 +9,8 @@ const CONST_RAW: [f64; 3] = [1.0, 2.5, -4.0];
 const CONST_VIEW: &[Length<f64>] = Length::from_base_slice(&CONST_RAW);
 const CONST_BACK: &[f64] = Length::as_base_slice(CONST_VIEW);
 
+static STATIC_RAW: [f64; 3] = [1.0, 2.5, -4.0];
+
 #[test]
 fn const_slice_views_preserve_values_and_pointers() {
     assert_eq!(CONST_VIEW.len(), 3);
@@ -16,8 +18,11 @@ fn const_slice_views_preserve_values_and_pointers() {
     assert_eq!(CONST_VIEW[1].into_base().to_bits(), 2.5_f64.to_bits());
     assert_eq!(CONST_VIEW[2].into_base().to_bits(), (-4.0_f64).to_bits());
     assert_eq!(CONST_BACK, &CONST_RAW);
-    assert_eq!(CONST_VIEW.as_ptr().cast::<f64>(), CONST_RAW.as_ptr());
-    assert_eq!(CONST_BACK.as_ptr(), CONST_RAW.as_ptr());
+
+    let view: &[Length<f64>] = Length::from_base_slice(&STATIC_RAW);
+    let back: &[f64] = Length::as_base_slice(view);
+    assert_eq!(view.as_ptr().cast::<f64>(), STATIC_RAW.as_ptr());
+    assert_eq!(back.as_ptr(), STATIC_RAW.as_ptr());
 }
 
 fn check_scalar_shapes<T: Copy + core::fmt::Debug + PartialEq>(samples: [T; 4]) {

@@ -474,10 +474,13 @@ def render_extension_stub(
         scalable = name not in UNSCALABLE
         mul_pairs = [*products, ("float", name)] if scalable else products
         div_pairs = [*quotients, ("float", name)] if scalable else quotients
-        body = overloads("__mul__", mul_pairs)
+        body: list[str] = []
+        if mul_pairs:
+            body += overloads("__mul__", mul_pairs)
         if scalable:
             body += overloads("__rmul__", [("float", name)])
-        body += overloads("__truediv__", div_pairs)
+        if div_pairs:
+            body += overloads("__truediv__", div_pairs)
         if reciprocal:
             body += overloads("__rtruediv__", [("float", reciprocal)])
         for power, result in powers:
