@@ -65,3 +65,78 @@
 //! let cutoff = NormalizedFrequency::try_from_sample_fraction(0.05_f64).expect("valid");
 //! let _: Dimensionless = cutoff;
 //! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ElasticModulus, Pressure};
+//! let gauge = Pressure::from_base(2.0e5_f64);
+//! let _: ElasticModulus = gauge;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ElasticModulus, Stress};
+//! let shear = ElasticModulus::from_base(8.0e10_f64);
+//! let _: Stress = shear;
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::{quantities::PowerPerLength, units::MilliwattPerSquareCentimeter};
+//! let _ = PowerPerLength::<f64>::from_unit::<MilliwattPerSquareCentimeter>(50.0);
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::{quantities::Frequency, units::Becquerel};
+//! let _ = Frequency::from_unit::<Becquerel>(800.0_f64);
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{Frequency, TurnoverRate};
+//! let sampling = Frequency::from_base(2.0_f64);
+//! let _: TurnoverRate = sampling;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{FirstOrderRateConstant, Frequency};
+//! let transducer = Frequency::from_base(1.0e6_f64);
+//! let _: FirstOrderRateConstant = transducer;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{DecayConstant, FirstOrderRateConstant};
+//! let lambda = DecayConstant::from_base(1.0e-3_f64);
+//! let _: FirstOrderRateConstant = lambda;
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::{quantities::AbsorbedDose, units::Sievert};
+//! let _ = AbsorbedDose::from_unit::<Sievert>(1.0_f64);
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ApparentPower, ReactivePower};
+//! let q = ReactivePower::from_base(600.0_f64);
+//! let _: ApparentPower = q;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ApparentPower, Power};
+//! let p = Power::from_base(800.0_f64);
+//! let _: ApparentPower = p;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{ApparentPower, ReactivePower};
+//! let s = ApparentPower::from_base(1_000.0_f64);
+//! let _ = s + ReactivePower::from_base(600.0_f64);
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{AngularWavenumber, Wavenumber};
+//! let sigma = Wavenumber::from_base(1.0e3_f64);
+//! let _: AngularWavenumber = sigma;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{AngularWavenumber, Wavenumber};
+//! let k = AngularWavenumber::from_base(1.0e3_f64);
+//! let _: Wavenumber = k;
+//! ```
