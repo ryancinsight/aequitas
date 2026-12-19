@@ -140,3 +140,39 @@
 //! let k = AngularWavenumber::from_base(1.0e3_f64);
 //! let _: Wavenumber = k;
 //! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let idx = IndexPosition::from_base(4.0_f64);
+//! let _ = idx + idx;
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let idx = IndexPosition::from_base(4.0_f64);
+//! let _ = idx * 2.0;
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let idx = IndexPosition::from_base(4.0_f64);
+//! let _ = 2.0_f64 * idx;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{IndexPosition, Position};
+//! let pos = Position::from_base(1.0_f64);
+//! let _: IndexPosition = pos;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{IndexOffset, Length};
+//! let len = Length::from_base(1.0_f64);
+//! let _: IndexOffset = len;
+//! ```
+//!
+//! ```compile_fail,E0308
+//! use aequitas::systems::si::quantities::{GridSpacing, Length};
+//! let len = Length::from_base(1.0_f64);
+//! let _: GridSpacing = len;
+//! ```
