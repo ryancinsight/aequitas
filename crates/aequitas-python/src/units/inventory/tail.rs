@@ -9,25 +9,9 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    mass_density => MassDensity, dimensions::MassDensity {
-        GramPerCubicCentimeter: units::GramPerCubicCentimeter,
-        KilogramPerCubicMeter: units::KilogramPerCubicMeter,
-    },
-    mass_density_per_temperature => MassDensityPerTemperature, dimensions::MassDensityPerTemperature {
-        KilogramPerCubicMeterKelvin: units::KilogramPerCubicMeterKelvin,
-    },
-    mass_density_rate => MassDensityRate, dimensions::MassDensityRate {
-        KilogramPerCubicMeterSecond: units::KilogramPerCubicMeterSecond,
-    },
-    dynamic_viscosity => DynamicViscosity, dimensions::DynamicViscosity {
-        MillipascalSecond: units::MillipascalSecond,
-        PascalSecond: units::PascalSecond,
-    },
-    kinematic_viscosity => KinematicViscosity, dimensions::KinematicViscosity {
-        SquareMeterPerSecond: units::SquareMeterPerSecond,
-    },
     mass_diffusivity => MassDiffusivity, dimensions::MassDiffusivity {
         SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
     },
     optical_power => OpticalPower, dimensions::OpticalPower {
         Dioptre: units::Dioptre,
@@ -40,6 +24,7 @@ crate::quantity_inventory! {
     },
     intensity => Intensity, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
+        WattPerSquareCentimeter: units::WattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     volumetric_power_density => VolumetricPowerDensity, dimensions::VolumetricPowerDensity {
@@ -211,10 +196,12 @@ crate::quantity_inventory! {
     },
     heat_flux_density => HeatFluxDensity, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
+        WattPerSquareCentimeter: units::WattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     irradiance => Irradiance, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
+        WattPerSquareCentimeter: units::WattPerSquareCentimeter,
         WattPerSquareMeter: units::WattPerSquareMeter,
     },
     entropy => Entropy, dimensions::HeatCapacity {
@@ -311,5 +298,59 @@ crate::quantity_inventory! {
         NewtonPerCubicMeter: units::NewtonPerCubicMeter,
     },
     normalized_frequency => NormalizedFrequency, dimensions::NormalizedFrequency {
+    },
+    index_position => IndexPosition, dimensions::IndexPosition {
+        One: units::One,
+    },
+    index_offset => IndexOffset, dimensions::IndexOffset {
+        One: units::One,
+    },
+    grid_spacing => GridSpacing, dimensions::GridSpacing {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    pixel_spacing => PixelSpacing, dimensions::GridSpacing {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    voxel_spacing => VoxelSpacing, dimensions::GridSpacing {
+        Angstrom: units::Angstrom,
+        Centimeter: units::Centimeter,
+        Inch: units::Inch,
+        Kilometer: units::Kilometer,
+        Meter: units::Meter,
+        Millimeter: units::Millimeter,
+        Nanometer: units::Nanometer,
+        @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    reciprocal_mass => ReciprocalMass, dimensions::ReciprocalMass {
+        PerGram: units::PerGram,
+        PerKilogram: units::PerKilogram,
+    },
+    time_per_area => TimePerArea, dimensions::TimePerArea {
+        SecondPerSquareMeter: units::SecondPerSquareMeter,
+        SecondPerSquareMillimeter: units::SecondPerSquareMillimeter,
+    },
+    diffusion_weighting => DiffusionWeighting, dimensions::TimePerArea {
+        SecondPerSquareMeter: units::SecondPerSquareMeter,
+        SecondPerSquareMillimeter: units::SecondPerSquareMillimeter,
+    },
+    second_moment_of_area => SecondMomentOfArea, dimensions::SecondMomentOfArea {
+        MeterToFourth: units::MeterToFourth,
+    },
+    beam_flexural_rigidity => BeamFlexuralRigidity, dimensions::BeamFlexuralRigidity {
+        NewtonSquareMeter: units::NewtonSquareMeter,
     },
 }

@@ -435,8 +435,27 @@ crate::quantity_inventory! {
         WattPerMeterKelvin: units::WattPerMeterKelvin,
     },
     area_per_time => AreaPerTime, dimensions::AreaPerTime {
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
     },
     thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
         SquareMeterPerSecond: units::SquareMeterPerSecond,
+    },
+    mass_density => MassDensity, dimensions::MassDensity {
+        GramPerCubicCentimeter: units::GramPerCubicCentimeter,
+        KilogramPerCubicMeter: units::KilogramPerCubicMeter,
+    },
+    mass_density_per_temperature => MassDensityPerTemperature, dimensions::MassDensityPerTemperature {
+        KilogramPerCubicMeterKelvin: units::KilogramPerCubicMeterKelvin,
+    },
+    mass_density_rate => MassDensityRate, dimensions::MassDensityRate {
+        KilogramPerCubicMeterSecond: units::KilogramPerCubicMeterSecond,
+    },
+    dynamic_viscosity => DynamicViscosity, dimensions::DynamicViscosity {
+        MillipascalSecond: units::MillipascalSecond,
+        PascalSecond: units::PascalSecond,
+    },
+    kinematic_viscosity => KinematicViscosity, dimensions::KinematicViscosity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
     },
 }

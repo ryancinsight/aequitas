@@ -54,6 +54,13 @@ const AFFINE: &[AffineAxes] = &[
         point_singular: "an absolute pressure",
         interval_phrase: "a pressure difference",
     },
+    AffineAxes {
+        point: dimensions::IndexPosition::TAG,
+        interval: dimensions::IndexOffset::TAG,
+        point_plural: "index positions",
+        point_singular: "an index position",
+        interval_phrase: "an index offset",
+    },
 ];
 
 fn affine_axes(left: DimensionTag, right: DimensionTag) -> Option<&'static AffineAxes> {
@@ -189,6 +196,11 @@ impl PyQuantity {
                 if self.tag() == dimensions::Position::TAG {
                     return Err(PyValueError::new_err("cannot scale a position by a number"));
                 }
+                if self.tag() == dimensions::IndexPosition::TAG {
+                    return Err(PyValueError::new_err(
+                        "cannot scale an index position by a number",
+                    ));
+                }
                 (scalar, self.tag())
             }
             Operand::Quantity(rhs) => (
@@ -213,6 +225,11 @@ impl PyQuantity {
             Operand::Scalar(scalar) => {
                 if self.tag() == dimensions::Position::TAG {
                     return Err(PyValueError::new_err("cannot scale a position by a number"));
+                }
+                if self.tag() == dimensions::IndexPosition::TAG {
+                    return Err(PyValueError::new_err(
+                        "cannot scale an index position by a number",
+                    ));
                 }
                 (scalar, self.tag())
             }

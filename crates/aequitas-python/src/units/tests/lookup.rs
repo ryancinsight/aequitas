@@ -84,7 +84,7 @@ fn a_dimension_may_carry_several_names() {
 #[test]
 fn an_unnamed_dimension_carries_no_names() {
     let exotic =
-        crate::tag::DimensionTag::new([4, 0, 0, 0, 0, 0, 0], crate::tag::SemanticTag::Base);
+        crate::tag::DimensionTag::new([5, 0, 0, 0, 0, 0, 0], crate::tag::SemanticTag::Base);
     assert_eq!(names_for_tag(exotic).count(), 0);
     assert!(by_tag(exotic).is_none());
 }

@@ -195,6 +195,58 @@ fn position_and_absolute_pressure_follow_the_affine_laws() {
 }
 
 #[test]
+fn index_position_follows_the_affine_laws() {
+    Python::attach(|py| {
+        let start =
+            PyQuantity::from_base(10.0, <dimensions::IndexPosition as TaggedDimension>::TAG);
+        let end = PyQuantity::from_base(14.0, <dimensions::IndexPosition as TaggedDimension>::TAG);
+        let offset = PyQuantity::from_base(2.5, <dimensions::IndexOffset as TaggedDimension>::TAG);
+        let gap = end
+            .__sub__(&start.into_pyobject(py).expect("bind"))
+            .expect("index minus index");
+        assert_exact(gap.base_value(), 4.0);
+        assert_eq!(gap.tag(), <dimensions::IndexOffset as TaggedDimension>::TAG);
+        let moved = start
+            .__add__(&offset.into_pyobject(py).expect("bind"))
+            .expect("index plus offset");
+        assert_exact(moved.base_value(), 12.5);
+        assert_eq!(moved.tag(), start.tag());
+        let sum_error = start
+            .__add__(&end.into_pyobject(py).expect("bind"))
+            .expect_err("two index positions do not add")
+            .to_string();
+        assert!(
+            sum_error.contains("cannot add two index positions"),
+            "{sum_error}"
+        );
+        let reverse_error = offset
+            .__sub__(&start.into_pyobject(py).expect("bind"))
+            .expect_err("cannot subtract index position from offset")
+            .to_string();
+        assert!(
+            reverse_error.contains("cannot subtract an index position from an index offset"),
+            "{reverse_error}"
+        );
+        let mul_error = start
+            .__mul__(&2.0_f64.into_pyobject(py).expect("bind"))
+            .expect_err("a number does not scale an index position")
+            .to_string();
+        assert!(
+            mul_error.contains("cannot scale an index position by a number"),
+            "{mul_error}"
+        );
+        let div_error = start
+            .__truediv__(&2.0_f64.into_pyobject(py).expect("bind"))
+            .expect_err("a number does not divide an index position")
+            .to_string();
+        assert!(
+            div_error.contains("cannot scale an index position by a number"),
+            "{div_error}"
+        );
+    });
+}
+
+#[test]
 fn sqrt_halves_the_dimension_and_rejects_an_odd_one() {
     let area = PyQuantity::from_base(9.0, <dimensions::Area as TaggedDimension>::TAG);
     let side = area.sqrt().expect("area halves exactly");

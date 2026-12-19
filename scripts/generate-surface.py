@@ -348,8 +348,9 @@ AFFINE_PAIRS = (
     ("ThermodynamicTemperature", "TemperatureDifference"),
     ("Position", "Length"),
     ("AbsolutePressure", "PressureDifference"),
+    ("IndexPosition", "IndexOffset"),
 )
-UNSCALABLE = frozenset({"Position"})
+UNSCALABLE = frozenset({"Position", "IndexPosition"})
 
 
 def grouped_overloads(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
