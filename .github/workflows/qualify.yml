@@ -1,0 +1,77 @@
+name: Unit metadata qualification
+on:
+  push:
+    branches: [ci/279-unit-metadata]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@a5f673d0ba8626c3977bb416a1612774bc82181b
+        with:
+          components: clippy, rustfmt
+      - name: Compare all qualified scale bits and symbols against the original catalog
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/original" 2e6f94ccd397cbd24a68ca7422f2d985f2662034
+          python3 - <<'PY'
+          import os, runpy
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "original"
+          def collect(path):
+              return runpy.run_path(str(path / "scripts/generate-surface.py"))["collect_units"](path)
+          prior = collect(root)
+          assert prior == collect(Path.cwd())
+          rows = ["use aequitas::{systems::si::{units::*, dimensions as d}, unit::LinearUnit};", "fn main() {"]
+          for dimension in sorted(prior):
+              for unit in prior[dimension]:
+                  qualified = f"<{unit} as LinearUnit<d::{dimension}>>"
+                  rows.append(f'println!("{unit} {dimension} {{}} {{}}", {qualified}::SCALE.to_bits(), {qualified}::SYMBOL);')
+          for location in [root, Path.cwd()]:
+              (location / "examples/metadata_probe.rs").write_text("\n".join(rows + ["}"]))
+          PY
+          (cd "$RUNNER_TEMP/original" && cargo run --quiet --locked --no-default-features --example metadata_probe) > "$RUNNER_TEMP/before"
+          cargo run --quiet --locked --no-default-features --example metadata_probe > "$RUNNER_TEMP/after"
+          diff -u "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
+          wc -l "$RUNNER_TEMP/after"
+          rm examples/metadata_probe.rs
+      - name: Test unqualified and qualified downstream calls with default features disabled
+        run: cargo test --locked --no-default-features --test unit_metadata
+      - name: Compile a fresh no_std consumer
+        run: |
+          cargo new --lib "$RUNNER_TEMP/consumer"
+          echo "aequitas = { path = \"$GITHUB_WORKSPACE\", default-features = false }" >> "$RUNNER_TEMP/consumer/Cargo.toml"
+          cat > "$RUNNER_TEMP/consumer/src/lib.rs" <<'RS'
+          #![no_std]
+          use aequitas::systems::si::{quantities::Length, units::{Millimeter, Centimeter}};
+          pub const CHANNEL: Length = Length::from_base(10.0 * Millimeter::SCALE);
+          pub const CM: f64 = Centimeter::SCALE;
+          RS
+          cargo check --manifest-path "$RUNNER_TEMP/consumer/Cargo.toml"
+  gaia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: aequitas
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: ryancinsight/gaia
+          ref: 5ca5abbbec4bb2b00703ff74a53d407652b488d0
+          path: gaia
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@a5f673d0ba8626c3977bb416a1612774bc82181b
+        with:
+          toolchain: 1.97.0
+      - name: Compile Gaia at merged PR 397 and test its constants with the local provider
+        working-directory: gaia
+        run: |
+          cargo test --config "patch.crates-io.aequitas.path=\"$GITHUB_WORKSPACE/aequitas\"" -p gaia-mesh --lib domain::core::constants -- --nocapture
+          cargo tree --config "patch.crates-io.aequitas.path=\"$GITHUB_WORKSPACE/aequitas\"" -p gaia-mesh --depth 1 | grep -F "$GITHUB_WORKSPACE/aequitas"
