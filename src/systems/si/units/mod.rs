@@ -2,6 +2,21 @@
 //!
 //! [`Celsius`], [`DegreeCelsius`], [`DegreeFahrenheit`] and [`Fahrenheit`] use affine
 //! conversions for absolute temperatures and linear conversions for intervals.
+//!
+//! Named units expose their symbol and scale without a trait import. Conversion
+//! still requires a unit declared for the quantity's dimension.
+//!
+//! ```
+//! use aequitas::systems::si::units::Millimeter;
+//! const MM: f64 = Millimeter::SCALE;
+//! assert_eq!(MM.to_bits(), 1.0e-3_f64.to_bits());
+//! assert_eq!(Millimeter::SYMBOL, "mm");
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::{quantities::Time, units::Millimeter};
+//! let _ = Time::from_unit::<Millimeter>(1.0_f64);
+//! ```
 
 #[macro_use]
 mod linear_catalog;

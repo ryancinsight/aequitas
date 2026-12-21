@@ -57,23 +57,30 @@ use super::{Prefix, symbol::Symbol};
 pub struct Prefixed<P, U>(PhantomData<(P, U)>);
 
 impl<P: Prefix<U>, U: Named> Prefixed<P, U> {
-    const SYMBOL: Symbol = Symbol::new(P::SYMBOL, P::ROOT_SYMBOL);
+    const JOINED: Symbol = Symbol::new(P::SYMBOL, P::ROOT_SYMBOL);
+
+    /// Prefix and root symbol joined at compile time.
+    pub const SYMBOL: &'static str = Self::JOINED.as_str();
+    /// Scale of the prefixed token, excluding any affine offset.
+    pub const SCALE: f64 = checked_scale(product_scale(U::UNIT_SCALE, P::FACTOR));
 }
 
 impl<P: Prefix<U>, U: Named> Sealed for Prefixed<P, U> {}
-impl<P: Prefix<U>, U: Named> Named for Prefixed<P, U> {}
+impl<P: Prefix<U>, U: Named> Named for Prefixed<P, U> {
+    const UNIT_SCALE: f64 = Self::SCALE;
+}
 
 impl<P: Prefix<U>, U: Named> UnitDimension for Prefixed<P, U> {
     type Dimension = U::Dimension;
 }
 
 impl<D, P: Prefix<U>, U: LinearUnit<D>> LinearUnit<D> for Prefixed<P, U> {
-    const SYMBOL: &'static str = Self::SYMBOL.as_str();
-    const SCALE: f64 = checked_scale(product_scale(U::SCALE, P::FACTOR));
+    const SYMBOL: &'static str = Self::SYMBOL;
+    const SCALE: f64 = Self::SCALE;
 }
 
 impl<D, P: Prefix<U>, U: Named + AffineUnit<D>> AffineUnit<D> for Prefixed<P, U> {
-    const SYMBOL: &'static str = Self::SYMBOL.as_str();
-    const SCALE: f64 = checked_scale(product_scale(U::SCALE, P::FACTOR));
+    const SYMBOL: &'static str = Self::SYMBOL;
+    const SCALE: f64 = Self::SCALE;
     const OFFSET: f64 = U::OFFSET;
 }

@@ -21,7 +21,10 @@ pub use quotient::Quotient;
 
 pub(crate) mod private {
     pub trait Sealed {}
-    pub trait Named: Sealed + super::UnitDimension {}
+    pub trait Named: Sealed + super::UnitDimension {
+        // Prefix construction needs the magnitude without selecting a reading.
+        const UNIT_SCALE: f64;
+    }
     pub trait DecimalPrefixBase: Named {
         const SYMBOL: &'static str;
     }
