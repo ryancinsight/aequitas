@@ -3,7 +3,7 @@ run-name: CI · ${{ github.event.action || github.event_name }} · ${{ github.he
 
 on:
   push:
-    branches: [main, ci/279-unit-metadata]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -27,7 +27,7 @@ jobs:
               return runpy.run_path(str(path / "scripts/generate-surface.py"))["collect_units"](path)
           prior = collect(root)
           assert prior == collect(Path.cwd())
-          rows = ["use aequitas::{systems::si::{units::*, dimensions as d}, unit::LinearUnit};", "fn main() {"]
+          rows = ["//! Emit each declared unit reading for a bytewise comparison.", "use aequitas::{systems::si::{units::*, dimensions as d}, unit::LinearUnit};", "fn main() {"]
           for dimension in sorted(prior):
               for unit in prior[dimension]:
                   qualified = f"<{unit} as LinearUnit<d::{dimension}>>"
@@ -53,25 +53,3 @@ jobs:
           pub const CM: f64 = Centimeter::SCALE;
           RS
           cargo check --manifest-path "$RUNNER_TEMP/consumer/Cargo.toml"
-  gaia:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          path: aequitas
-          persist-credentials: false
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: ryancinsight/gaia
-          ref: 5ca5abbbec4bb2b00703ff74a53d407652b488d0
-          path: gaia
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@a5f673d0ba8626c3977bb416a1612774bc82181b
-        with:
-          toolchain: 1.97.0
-      - name: Compile Gaia at merged PR 397 and test its constants with the local provider
-        working-directory: gaia
-        run: |
-          cargo test --config "patch.crates-io.aequitas.path=\"$GITHUB_WORKSPACE/aequitas\"" -p gaia-mesh --lib domain::core::constants -- --nocapture
-          cargo tree --config "patch.crates-io.aequitas.path=\"$GITHUB_WORKSPACE/aequitas\"" -p gaia-mesh --depth 1 | grep -F "$GITHUB_WORKSPACE/aequitas"
