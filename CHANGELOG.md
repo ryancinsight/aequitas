@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.13.0
+
+Breaking (pre-1.0 minor): `aequitas` moves to `0.13.0` covering PRs #273,
+#274, #276, and #280 (including the `NormalizingSemantics` bound on blanket
+`MultiplyDimension`/`DivideDimension` impls). `aequitas-runtime` moves to
+`0.5.0` and `aequitas-python` moves to `0.6.0` to follow the `aequitas 0.13.0`
+provider line.
 
 ### Added
 - [minor] Hooke's law methods `ElasticModulus::stress_from_strain` and
