@@ -86,9 +86,10 @@ fn hash_native_dimension_display_clamp_and_sum() {
 
     let l = Length::from_base(1234.5_f64);
     let disp = l.display(Meter);
-    let copy = disp;
-    assert_eq!(format!("{copy:.1e}"), "1.2e3 m");
-    assert_eq!(format!("{copy:.1E}"), "1.2E3 m");
+    let cloned = disp.clone();
+    assert_eq!(format!("{disp:.1e}"), "1.2e3 m");
+    assert_eq!(format!("{cloned:.1e}"), "1.2e3 m");
+    assert_eq!(format!("{cloned:.1E}"), "1.2E3 m");
     let t = aequitas::systems::si::quantities::ThermodynamicTemperature::from_base(310.15_f64);
     assert_eq!(format!("{:.1}", t.display_affine(Celsius)), "37.0 °C");
 

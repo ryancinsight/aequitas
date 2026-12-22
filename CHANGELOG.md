@@ -15,8 +15,10 @@ hardening.
 - [patch] `Hash` on `Quantity<T, D>`, `CoordinateKind`, and
   `CoordinateDescriptor`; structural marker trait impls on `Dimension` and
   native exponent types (`Zero`, `Bit0`, `Bit1`, `Positive`, `Negative`).
-- [patch] `Clone`, `Copy`, `LowerExp`, and `UpperExp` on `UnitDisplay` and
-  `AffineDisplay`, plus `Quantity::{display, display_affine}`.
+- [patch] `Clone`, `LowerExp`, and `UpperExp` on `UnitDisplay` and
+  `AffineDisplay`, plus `Quantity::{display, display_affine}`. (`Copy` impls
+  are deferred to `0.14.0` to satisfy `cargo-semver-checks`'s
+  `copy_impl_added` lint.)
 - [patch] `Quantity::{clamp, is_finite, is_nan}` and `Sum` for additive
   `Quantity<T, D>`.
 - [patch] Missing `LinearUnit` registrations: `PerCubicMeter` on
