@@ -10,7 +10,7 @@ use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 use crate::quantity::extract_quantity;
 use crate::tag::SemanticTag;
 
-fn hash_scalar(value: f64) -> u64 {
+pub(crate) fn hash_scalar(value: f64) -> u64 {
     if value == 0.0 {
         0.0_f64.to_bits()
     } else {
@@ -18,18 +18,21 @@ fn hash_scalar(value: f64) -> u64 {
     }
 }
 
-fn equal_values(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
-    match op {
-        CompareOp::Eq => {
-            let eq = matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal));
-            Ok(eq.into_pyobject(py)?.to_owned().into())
-        }
-        CompareOp::Ne => {
-            let ne = !matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal));
-            Ok(ne.into_pyobject(py)?.to_owned().into())
-        }
-        _ => Ok(py.NotImplemented()),
-    }
+pub(crate) fn compare_values(
+    py: Python<'_>,
+    lhs: f64,
+    rhs: f64,
+    op: CompareOp,
+) -> PyResult<Py<PyAny>> {
+    let ordering = lhs.partial_cmp(&rhs);
+    let result = match op {
+        CompareOp::Eq => matches!(ordering, Some(core::cmp::Ordering::Equal)),
+        CompareOp::Ne => !matches!(ordering, Some(core::cmp::Ordering::Equal)),
+        _ => op.matches(
+            ordering.ok_or_else(|| PyValueError::new_err("comparison against NaN is undefined"))?,
+        ),
+    };
+    Ok(result.into_pyobject(py)?.to_owned().into())
 }
 
 #[pyclass(
@@ -75,6 +78,18 @@ impl PyAmplitudeLevel {
         PyPowerLevel(slf.get().0.square_law_power())
     }
 
+    fn __add__(slf: &Bound<'_, Self>, other: Self) -> Self {
+        Self(slf.get().0 + other.0)
+    }
+
+    fn __sub__(slf: &Bound<'_, Self>, other: Self) -> Self {
+        Self(slf.get().0 - other.0)
+    }
+
+    fn __neg__(slf: &Bound<'_, Self>) -> Self {
+        Self(-slf.get().0)
+    }
+
     fn __repr__(slf: &Bound<'_, Self>) -> String {
         format!("AmplitudeLevel({}, 'Np')", slf.get().0.in_unit::<Neper>())
     }
@@ -95,7 +110,7 @@ impl PyAmplitudeLevel {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        equal_values(
+        compare_values(
             other.py(),
             slf.get().0.in_unit::<Neper>(),
             rhs.0.in_unit::<Neper>(),
@@ -149,6 +164,18 @@ impl PyPowerLevel {
         PyAmplitudeLevel(slf.get().0.square_law_amplitude())
     }
 
+    fn __add__(slf: &Bound<'_, Self>, other: Self) -> Self {
+        Self(slf.get().0 + other.0)
+    }
+
+    fn __sub__(slf: &Bound<'_, Self>, other: Self) -> Self {
+        Self(slf.get().0 - other.0)
+    }
+
+    fn __neg__(slf: &Bound<'_, Self>) -> Self {
+        Self(-slf.get().0)
+    }
+
     fn __repr__(slf: &Bound<'_, Self>) -> String {
         format!("PowerLevel({}, 'dB')", slf.get().0.in_unit::<Decibel>())
     }
@@ -169,7 +196,7 @@ impl PyPowerLevel {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        equal_values(
+        compare_values(
             other.py(),
             slf.get().0.in_unit::<Decibel>(),
             rhs.0.in_unit::<Decibel>(),

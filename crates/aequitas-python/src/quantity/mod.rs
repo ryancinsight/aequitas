@@ -9,6 +9,7 @@
 mod arithmetic;
 pub(crate) mod classes;
 mod construct;
+mod index;
 mod inspect;
 mod model;
 mod wire;

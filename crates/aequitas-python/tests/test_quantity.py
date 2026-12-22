@@ -537,3 +537,60 @@ def test_soundness_bounds_for_position_index_space_and_neg() -> None:
     assert (-aq.temperature_difference(5.0)).base == -5.0
     assert (-aq.pressure_difference(5.0)).base == -5.0
     assert (-aq.index_offset(2.0)).base == -2.0
+
+
+def test_index_algebra_levels_attenuation_and_constants() -> None:
+    off = aq.index_offset(6.0)
+    sp = aq.grid_spacing(0.5, "m")
+    one = aq.dimensionless(2.0)
+
+    ratio_off = off / aq.index_offset(3.0)
+    assert type(ratio_off) is aq.Dimensionless and ratio_off.base == 2.0
+    ratio_sp = sp / aq.grid_spacing(0.25, "m")
+    assert type(ratio_sp) is aq.Dimensionless and ratio_sp.base == 2.0
+    assert type(off * one) is aq.IndexOffset and (off * one).base == 12.0
+    assert type(one * off) is aq.IndexOffset and (one * off).base == 12.0
+    assert type(off / one) is aq.IndexOffset and (off / one).base == 3.0
+    assert type(sp * one) is aq.GridSpacing and (sp * one).base == 1.0
+    assert type(one * sp) is aq.GridSpacing and (one * sp).base == 1.0
+    assert type(sp / one) is aq.GridSpacing and (sp / one).base == 0.25
+    pixel_area = sp * sp
+    assert type(pixel_area) is aq.Area and pixel_area.base == 0.25
+
+    a1 = aq.AmplitudeLevel(1.0, "Np")
+    a2 = aq.AmplitudeLevel(2.0, "Np")
+    assert (a1 + a2).in_unit("Np") == pytest.approx(3.0)
+    assert (a2 - a1).in_unit("Np") == pytest.approx(1.0)
+    assert (-a1).in_unit("Np") == pytest.approx(-1.0)
+    assert a1 < a2 and a2 >= a2
+    with pytest.raises(ValueError, match="NaN"):
+        _ = aq.AmplitudeLevel(math.nan, "Np") < a1
+
+    p1 = aq.PowerLevel(10.0, "dB")
+    p2 = aq.PowerLevel(3.0, "dB")
+    assert (p1 + p2).in_unit("dB") == pytest.approx(13.0)
+    assert (p1 - p2).in_unit("dB") == pytest.approx(7.0)
+    assert (-p2).in_unit("dB") == pytest.approx(-3.0)
+    assert p2 < p1 and p1 >= p1
+
+    coeff = aq.AttenuationCoefficient.from_reciprocal_length(aq.reciprocal_length(0.5))
+    assert coeff.in_unit("Np/m") == pytest.approx(0.5)
+    assert (coeff + coeff).in_unit("Np/m") == pytest.approx(1.0)
+    assert (-coeff).in_unit("Np/m") == pytest.approx(-0.5)
+    assert coeff == aq.AttenuationCoefficient(0.5, "Np/m")
+    assert hash(coeff) == hash(aq.AttenuationCoefficient(0.5, "Np/m"))
+    with pytest.raises(ValueError):
+        aq.AttenuationCoefficient.from_reciprocal_length(aq.length(1.0))
+
+    s1 = aq.AttenuationSlope(0.5, "dB/(cm·MHz)")
+    s2 = aq.AttenuationSlope(0.5, "dB/(cm*MHz)")
+    assert s1 == s2 and hash(s1) == hash(s2)
+    assert (s1 + s2).in_unit("dB/(cm·MHz)") == pytest.approx(1.0)
+    assert (s1 - s2).in_unit("dB/(cm·MHz)") == pytest.approx(0.0)
+    assert (-s1).in_unit("dB/(cm·MHz)") == pytest.approx(-0.5)
+    assert s1 < (s1 + s2)
+
+    assert type(aq.constants.SPEED_OF_LIGHT) is aq.Velocity
+    assert aq.constants.SPEED_OF_LIGHT.base == 299_792_458.0
+    assert type(aq.constants.BOLTZMANN_CONSTANT) is aq.HeatCapacity
+    assert type(aq.constants.FINE_STRUCTURE_CONSTANT) is aq.Dimensionless
