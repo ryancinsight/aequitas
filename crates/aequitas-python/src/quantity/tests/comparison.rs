@@ -41,14 +41,16 @@ fn equality_across_dimensions_is_false_not_an_error() {
 }
 
 #[test]
-fn equality_against_a_foreign_object_is_false() {
+fn equality_against_a_foreign_object_delegates_via_not_implemented() {
     Python::attach(|py| {
         let metre = length(1.0);
         let text = "not a quantity".into_pyobject(py).expect("bind");
         let equal = metre
             .__richcmp__(&text, pyo3::basic::CompareOp::Eq)
-            .expect("equality is total");
-        assert!(!equal.extract::<bool>(py).expect("bool"));
+            .expect("equality returns NotImplemented");
+        assert!(equal.is(py.NotImplemented()));
+        let bound = metre.into_pyobject(py).expect("bind quantity");
+        assert!(!bound.eq(&text).expect("python == evaluates to False"));
     });
 }
 

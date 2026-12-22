@@ -50,10 +50,17 @@ impl DimensionTag {
     ///
     /// Returns [`TagOverflow`] when an exponent product leaves `i8`.
     pub fn powi(self, exponent: i8) -> Result<Self, TagOverflow> {
+        self.powi_checked(i32::from(exponent))
+    }
+
+    pub(crate) fn powi_checked(self, exponent: i32) -> Result<Self, TagOverflow> {
         let axes = self.exponents();
         let mut scaled = [0_i8; AXES];
         for (axis, slot) in scaled.iter_mut().enumerate() {
-            *slot = axes[axis].checked_mul(exponent).ok_or(TagOverflow)?;
+            let product = i32::from(axes[axis])
+                .checked_mul(exponent)
+                .ok_or(TagOverflow)?;
+            *slot = i8::try_from(product).map_err(|_| TagOverflow)?;
         }
         // A power normalizes semantics for the same reason a product does: the
         // marker describes one quantity's role, not that of its powers.
@@ -75,7 +82,7 @@ impl DimensionTag {
         let mut divided = [0_i8; AXES];
         for (axis, slot) in divided.iter_mut().enumerate() {
             let exponent = axes[axis];
-            if root == 0 || exponent % root != 0 {
+            if root <= 0 || exponent % root != 0 {
                 return Err(TagNotDivisible {
                     tag: self,
                     root,

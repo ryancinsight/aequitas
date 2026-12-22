@@ -223,6 +223,10 @@ impl PyQuantity {
         }
     }
 
+    pub(crate) fn __radd__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
+        self.__add__(other)
+    }
+
     pub(crate) fn __sub__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let rhs = extract_quantity(other)?;
         let (left, right) = (self.base_value(), rhs.base_value());
@@ -234,6 +238,20 @@ impl PyQuantity {
             Ok(Self::from_base(left - right, lhs).into())
         } else {
             Err(mismatch("subtract", lhs, rhs_tag))
+        }
+    }
+
+    pub(crate) fn __rsub__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
+        let lhs = extract_quantity(other)?;
+        let (left, right) = (lhs.base_value(), self.base_value());
+        let (lhs_tag, rhs_tag) = (lhs.tag(), self.tag());
+        if let Some(combined) = affine_sub(lhs_tag, rhs_tag, left, right) {
+            return combined;
+        }
+        if lhs_tag == rhs_tag {
+            Ok(Self::from_base(left - right, lhs_tag).into())
+        } else {
+            Err(mismatch("subtract", lhs_tag, rhs_tag))
         }
     }
 
@@ -290,10 +308,10 @@ impl PyQuantity {
     /// quantity, so the dimension inverts.
     pub(crate) fn __rtruediv__(&self, other: &Bound<'_, PyAny>) -> PyResult<Classed> {
         let lhs = Operand::parse(other)?.as_quantity();
+        let tag = combine_quotient(lhs.tag(), self.tag())?;
         if self.base_value() == 0.0 {
             return Err(PyZeroDivisionError::new_err("division by a zero quantity"));
         }
-        let tag = combine_quotient(lhs.tag(), self.tag())?;
         Ok(Self::from_base(lhs.base_value() / self.base_value(), tag).into())
     }
 
@@ -329,18 +347,24 @@ impl PyQuantity {
                 "modular exponentiation is not defined for a physical quantity",
             ));
         }
-        let Ok(power) = exponent.extract::<i32>() else {
+        if !exponent.is_instance_of::<pyo3::types::PyInt>() {
             return Err(PyValueError::new_err(
                 "a quantity may be raised only to an integer power; use `sqrt` \
                  or `cbrt` for exact roots",
             ));
-        };
-        let narrowed = i8::try_from(power)
-            .map_err(|_| PyValueError::new_err(format!("exponent {power} is out of range")))?;
+        }
+        let power = exponent
+            .extract::<i32>()
+            .map_err(|_| PyValueError::new_err(format!("exponent {exponent} is out of range")))?;
         let tag = self
             .tag()
-            .powi(narrowed)
+            .powi_checked(power)
             .map_err(|error| PyValueError::new_err(error.to_string()))?;
+        if power < 0 && self.base_value() == 0.0 {
+            return Err(PyZeroDivisionError::new_err(
+                "zero quantity cannot be raised to a negative power",
+            ));
+        }
         Ok(Self::from_base(self.base_value().powi(power), tag).into())
     }
 
@@ -404,16 +428,8 @@ impl PyQuantity {
     ) -> PyResult<Py<PyAny>> {
         let py = other.py();
         let Ok(rhs) = extract_quantity(other) else {
-            // Equality against a foreign object is `False`, not an error, so a
-            // quantity behaves in a heterogeneous container. An ordering
-            // comparison against one stays an error.
-            return match op {
-                pyo3::basic::CompareOp::Eq => Ok(false.into_pyobject(py)?.to_owned().into()),
-                pyo3::basic::CompareOp::Ne => Ok(true.into_pyobject(py)?.to_owned().into()),
-                _ => Ok(py.NotImplemented()),
-            };
+            return Ok(py.NotImplemented());
         };
-
         if self.tag() != rhs.tag() {
             return match op {
                 pyo3::basic::CompareOp::Eq => Ok(false.into_pyobject(py)?.to_owned().into()),
@@ -421,12 +437,15 @@ impl PyQuantity {
                 _ => Err(mismatch("order", self.tag(), rhs.tag())),
             };
         }
-
-        let result = op.matches(
-            self.base_value()
-                .partial_cmp(&rhs.base_value())
-                .ok_or_else(|| PyValueError::new_err("comparison against NaN is undefined"))?,
-        );
+        let ordering = self.base_value().partial_cmp(&rhs.base_value());
+        let result = match op {
+            pyo3::basic::CompareOp::Eq => matches!(ordering, Some(core::cmp::Ordering::Equal)),
+            pyo3::basic::CompareOp::Ne => !matches!(ordering, Some(core::cmp::Ordering::Equal)),
+            _ => op.matches(
+                ordering
+                    .ok_or_else(|| PyValueError::new_err("comparison against NaN is undefined"))?,
+            ),
+        };
         Ok(result.into_pyobject(py)?.to_owned().into())
     }
 }

@@ -5,9 +5,32 @@ use aequitas::systems::si::{
     dimensions::Dimensionless,
     levels::{AmplitudeLevel, Bel, Decibel, LogarithmicUnit, Neper, PowerLevel},
 };
-use pyo3::{exceptions::PyValueError, prelude::*};
+use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 
-use crate::quantity::PyQuantity;
+use crate::quantity::extract_quantity;
+use crate::tag::SemanticTag;
+
+fn hash_scalar(value: f64) -> u64 {
+    if value == 0.0 {
+        0.0_f64.to_bits()
+    } else {
+        value.to_bits()
+    }
+}
+
+fn equal_values(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
+    match op {
+        CompareOp::Eq => {
+            let eq = matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal));
+            Ok(eq.into_pyobject(py)?.to_owned().into())
+        }
+        CompareOp::Ne => {
+            let ne = !matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal));
+            Ok(ne.into_pyobject(py)?.to_owned().into())
+        }
+        _ => Ok(py.NotImplemented()),
+    }
+}
 
 #[pyclass(
     name = "AmplitudeLevel",
@@ -30,7 +53,7 @@ impl PyAmplitudeLevel {
     }
 
     #[staticmethod]
-    fn from_ratio(value: PyQuantity, reference: PyQuantity) -> PyResult<Self> {
+    fn from_ratio(value: &Bound<'_, PyAny>, reference: &Bound<'_, PyAny>) -> PyResult<Self> {
         let (value, reference) = ratio_operands(value, reference)?;
         AmplitudeLevel::from_ratio(value, reference)
             .map(Self)
@@ -50,6 +73,34 @@ impl PyAmplitudeLevel {
 
     fn square_law_power(slf: &Bound<'_, Self>) -> PyPowerLevel {
         PyPowerLevel(slf.get().0.square_law_power())
+    }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> String {
+        format!("AmplitudeLevel({}, 'Np')", slf.get().0.in_unit::<Neper>())
+    }
+
+    fn __str__(slf: &Bound<'_, Self>) -> String {
+        format!("{} Np", slf.get().0.in_unit::<Neper>())
+    }
+
+    fn __hash__(slf: &Bound<'_, Self>) -> u64 {
+        hash_scalar(slf.get().0.in_unit::<Neper>()).rotate_left(7) ^ 1
+    }
+
+    fn __richcmp__(
+        slf: &Bound<'_, Self>,
+        other: &Bound<'_, PyAny>,
+        op: CompareOp,
+    ) -> PyResult<Py<PyAny>> {
+        let Ok(rhs) = other.extract::<Self>() else {
+            return Ok(other.py().NotImplemented());
+        };
+        equal_values(
+            other.py(),
+            slf.get().0.in_unit::<Neper>(),
+            rhs.0.in_unit::<Neper>(),
+            op,
+        )
     }
 }
 
@@ -75,7 +126,7 @@ impl PyPowerLevel {
     }
 
     #[staticmethod]
-    fn from_ratio(value: PyQuantity, reference: PyQuantity) -> PyResult<Self> {
+    fn from_ratio(value: &Bound<'_, PyAny>, reference: &Bound<'_, PyAny>) -> PyResult<Self> {
         let (value, reference) = ratio_operands(value, reference)?;
         PowerLevel::from_ratio(value, reference)
             .map(Self)
@@ -97,12 +148,50 @@ impl PyPowerLevel {
     fn square_law_amplitude(slf: &Bound<'_, Self>) -> PyAmplitudeLevel {
         PyAmplitudeLevel(slf.get().0.square_law_amplitude())
     }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> String {
+        format!("PowerLevel({}, 'dB')", slf.get().0.in_unit::<Decibel>())
+    }
+
+    fn __str__(slf: &Bound<'_, Self>) -> String {
+        format!("{} dB", slf.get().0.in_unit::<Decibel>())
+    }
+
+    fn __hash__(slf: &Bound<'_, Self>) -> u64 {
+        hash_scalar(slf.get().0.in_unit::<Decibel>()).rotate_left(7) ^ 2
+    }
+
+    fn __richcmp__(
+        slf: &Bound<'_, Self>,
+        other: &Bound<'_, PyAny>,
+        op: CompareOp,
+    ) -> PyResult<Py<PyAny>> {
+        let Ok(rhs) = other.extract::<Self>() else {
+            return Ok(other.py().NotImplemented());
+        };
+        equal_values(
+            other.py(),
+            slf.get().0.in_unit::<Decibel>(),
+            rhs.0.in_unit::<Decibel>(),
+            op,
+        )
+    }
 }
 
 fn ratio_operands(
-    value: PyQuantity,
-    reference: PyQuantity,
+    value: &Bound<'_, PyAny>,
+    reference: &Bound<'_, PyAny>,
 ) -> PyResult<(Quantity<f64, Dimensionless>, Quantity<f64, Dimensionless>)> {
+    let value = extract_quantity(value)?;
+    let reference = extract_quantity(reference)?;
+    if matches!(
+        value.tag().semantics(),
+        SemanticTag::Position | SemanticTag::IndexPosition
+    ) {
+        return Err(PyValueError::new_err(
+            "cannot form a logarithmic ratio from an affine position",
+        ));
+    }
     if value.tag() != reference.tag() {
         return Err(PyValueError::new_err(
             "a level requires a reference of the same quantity kind",

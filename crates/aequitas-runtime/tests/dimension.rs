@@ -68,3 +68,26 @@ fn exact_rational_and_native_endpoints() {
     let third = time.power(&Exponent::ratio(1, 3).expect("three"));
     assert_eq!(third.power(&3.into()), time);
 }
+
+#[test]
+fn native_exponents_and_ergonomics() {
+    use aequitas::dimension::{Bit0, Bit1, Dimension, Negative, Positive, Zero};
+    type One = Bit1<Zero>;
+    type Two = Bit0<One>;
+    type NativeVelocity = Dimension<Positive<One>, Zero, Negative<Two>, Zero, Zero, Zero, Zero>;
+
+    let vel = RuntimeDimension::of::<NativeVelocity>();
+    assert_eq!(vel.axes()[0], Exponent::one());
+    assert_eq!(vel.axes()[2], Exponent::from(-2));
+    assert_eq!(vel.to_string(), "m·s^-2");
+    assert_eq!(vel.recip().to_string(), "m^-1·s^2");
+    assert!(RuntimeDimension::dimensionless().is_dimensionless());
+    assert_eq!(RuntimeDimension::dimensionless().to_string(), "1");
+    assert!(Exponent::zero().is_zero());
+    assert!(Exponent::one().is_integer());
+    assert!(!Exponent::ratio(1, 2).expect("two").is_integer());
+
+    let qty = RuntimeQuantity::from_base(42_i32, RuntimeDimension::dimensionless());
+    let same = RuntimeQuantity::from_base(42_i32, RuntimeDimension::dimensionless());
+    assert_eq!(qty, same);
+}

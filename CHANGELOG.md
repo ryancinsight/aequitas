@@ -1,5 +1,33 @@
 # Changelog
 
+## Runtime 0.5.1 & Python 0.6.1
+
+Patch releases for `aequitas-runtime` and `aequitas-python` fixing confirmed
+runtime, Python binding, protocol-consumer, CT, and level bugs.
+
+### Fixed
+- [patch] `aequitas-runtime`: reflect Aequitas's native `DimensionExponent`
+  types (`Zero`, `Positive<N>`, `Negative<N>`) in `StaticDimension`; guard
+  `Exponent::from_scalar` against `i32::MIN` overflow and non-IEEE loops; add
+  `Exponent::{zero,one,is_zero,is_integer}`,
+  `RuntimeDimension::{dimensionless,is_dimensionless,recip,Display}`, and
+  `Eq`/`Hash` on `RuntimeQuantity`; refresh `crates/aequitas-runtime/README.md`.
+- [patch] `aequitas-python`: reject `root <= 0` in `DimensionTag::root` (avoids
+  `i8::MIN % -1` panic); widen internal power check to `i32` so
+  `Dimensionless ** 200` succeeds without changing `DimensionTag::powi(i8)`;
+  raise `ZeroDivisionError` on `0.0 ** -k`; validate dimensions before zero
+  check in `__rtruediv__`; restore IEEE `NaN` semantics for `==`/`!=` and
+  return `NotImplemented` for foreign types in `__richcmp__`; add `__radd__`
+  and `__rsub__`.
+- [patch] `aequitas-python`: cap exponent iteration in `consumer::read` and
+  only treat `AttributeError` as missing protocol attributes.
+- [patch] `aequitas-python`: add `__repr__`, `__str__`, `__hash__`, and
+  `__richcmp__` to `StandardHu`, `HuDifference`, `ShiftedCtNumber`,
+  `AmplitudeLevel`, and `PowerLevel`; add `+`, `-`, unary `-`, and scalar `*`
+  on `HuDifference`; accept protocol objects in `from_ratio` while rejecting
+  affine coordinates (`Position`, `IndexPosition`); fix `"us"` → `"µs"` in
+  `crates/aequitas-python/README.md`.
+
 ## 0.13.1
 
 Patch release fixing physics-law numerics, an inverted thermodynamic sign,
