@@ -5,9 +5,9 @@
 //!
 //! The Wien constants are the numerical roots of the extremum conditions,
 //! not SI-defining values: `2.8214393721220787` solves `x = 3(1 − e^(−x))`
-//! for the frequency peak, and the wavelength peak follows from it through
-//! the exact vacuum speed. No new dimensions are needed — every law
-//! resolves through the existing quantity algebra.
+//! for the frequency peak; the wavelength peak is the maximum of `B_λ`,
+//! governed by `x = 5(1 − e^(−x))` rather than `c / ν_max`. No new dimensions
+//! are needed — every law resolves through the existing quantity algebra.
 
 use eunomia::FloatElement;
 
@@ -71,7 +71,10 @@ impl<T: FloatElement> Intensity<T> {
     #[must_use]
     pub fn molar_photon_flux(self, frequency: Frequency<T>) -> MolarFlux<T> {
         use super::super::constants::AVOGADRO_CONSTANT;
-        let photon_rate = self.into_base() / frequency.photon_energy().into_base();
-        MolarFlux::from_base(photon_rate / AVOGADRO_CONSTANT.cast::<T>().into_base())
+        const MOLAR_PLANCK_CONSTANT: f64 =
+            *PLANCK_CONSTANT.as_base() * *AVOGADRO_CONSTANT.as_base();
+        MolarFlux::from_base(
+            self.into_base() / (T::from_f64(MOLAR_PLANCK_CONSTANT) * frequency.into_base()),
+        )
     }
 }

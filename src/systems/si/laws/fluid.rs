@@ -42,11 +42,10 @@ impl<T: FloatElement> DynamicViscosity<T> {
         flow_rate: VolumetricFlowRate<T>,
         diameter: Length<T>,
     ) -> Pressure<T> {
-        let pi = T::from_f64(core::f64::consts::PI);
-        let d4 = diameter.into_base().powi(4);
+        let d = diameter.into_base();
+        let coeff = T::from_f64(128.0 / core::f64::consts::PI) * self.into_base();
         Pressure::from_base(
-            T::from_f64(128.0) * self.into_base() * length.into_base() * flow_rate.into_base()
-                / (pi * d4),
+            coeff * (length.into_base() / d) * (flow_rate.into_base() / d) / (d * d),
         )
     }
 

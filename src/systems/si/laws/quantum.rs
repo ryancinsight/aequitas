@@ -14,18 +14,10 @@ use super::super::constants::{
 };
 use super::super::quantities::{Angle, Dimensionless, Energy, Frequency, Length, Mass, Momentum};
 
-/// Bohr radius `a₀ = 4πε₀ħ²/(m_e·e²)` composed once in binary64.
-///
-/// The factors span 1e-68 (ħ²) to 1e-11, so a left-to-right product in a
-/// narrow scalar underflows (`m_e·e` is 0 in f32) even though `a₀` itself is
-/// a normal f32. Rounding the composite once and casting keeps every
-/// instantiation within a few ulp of the binary64 value (#216).
-const BOHR_RADIUS: f64 = 4.0
-    * core::f64::consts::PI
-    * *VACUUM_PERMITTIVITY.as_base()
-    * *REDUCED_PLANCK_CONSTANT.as_base()
-    * *REDUCED_PLANCK_CONSTANT.as_base()
-    / (*ELECTRON_MASS.as_base() * *ELEMENTARY_CHARGE.as_base() * *ELEMENTARY_CHARGE.as_base());
+/// Bohr radius `a₀`, sourced from the CODATA 2022 constant in
+/// [`super::super::constants::BOHR_RADIUS`] so the law module and constant
+/// catalog share one value.
+const BOHR_RADIUS: f64 = *super::super::constants::BOHR_RADIUS.as_base();
 
 /// Hydrogen ground-state binding energy `m_e·e⁴/(8·ε₀²·h²)` in binary64,
 /// composed once for the same underflow reason as [`BOHR_RADIUS`].
@@ -73,7 +65,8 @@ impl<T: FloatElement> Angle<T> {
     pub fn compton_shift(self) -> Length<T> {
         let compton = PLANCK_CONSTANT.cast::<T>().into_base()
             / (ELECTRON_MASS.cast::<T>().into_base() * SPEED_OF_LIGHT.cast::<T>().into_base());
-        Length::from_base(compton * (T::ONE - self.into_base().cos()))
+        let half = (self.into_base() / T::from_f64(2.0)).sin();
+        Length::from_base(compton * (T::from_f64(2.0) * half * half))
     }
 }
 

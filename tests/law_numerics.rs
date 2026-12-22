@@ -183,3 +183,48 @@ fn out_of_domain_laws_return_nan_or_infinity() {
     let tachyonic = Energy::from_base(1.0_f64).invariant_mass(Momentum::from_base(2.0 / light));
     assert!(tachyonic.into_base().is_nan());
 }
+
+#[test]
+fn law_numerics_avoid_f32_overflow_and_inf_nan() {
+    use aequitas::systems::si::quantities::{
+        Frequency, Intensity, Mass, StandardGravitationalParameter,
+    };
+
+    // Equal decay rates at t = +inf must decay to 0.0, not 0.0 * inf = NaN.
+    let rate = DecayConstant::from_base(1.0_f64);
+    let decayed = rate
+        .daughter_number(
+            Dimensionless::from_base(100.0_f64),
+            rate,
+            Time::from_base(f64::INFINITY),
+        )
+        .into_base();
+    assert_eq!(decayed.to_bits(), 0.0_f64.to_bits());
+
+    // Pluto aphelion (~49.3 AU) overflows r^3 in f32 when unfactored.
+    let mu_sun = StandardGravitationalParameter::from_base(1.327_124_4e20_f32);
+    let pluto_r = Length::from_base(7.375_93e12_f32);
+    let period = mu_sun.orbital_period(pluto_r).into_base();
+    let free_fall = mu_sun.free_fall_time(pluto_r).into_base();
+    assert!(period.is_finite() && period > 0.0);
+    assert!(free_fall.is_finite() && free_fall > 0.0);
+
+    // 250 kg rest energy overflows E^2 in f32 when unfactored.
+    let heavy = Mass::from_base(250.0_f32);
+    let recovered = heavy
+        .rest_energy()
+        .invariant_mass(Momentum::from_base(0.0_f32))
+        .into_base();
+    assert!(recovered.is_finite());
+    assert!((recovered - 250.0_f32).abs() < 1e-3);
+
+    // Intense optical pulse in f32 overflows I/(h*f) before dividing by N_A.
+    let flux = Intensity::from_base(2.0e20_f32)
+        .molar_photon_flux(Frequency::from_base(5.0e14_f32))
+        .into_base();
+    assert!(flux.is_finite() && flux > 0.0);
+
+    // Small-angle Compton shift avoids 1 - cos(theta) cancellation.
+    let small = Angle::from_base(1e-7_f64).compton_shift().into_base();
+    assert!(small > 0.0);
+}

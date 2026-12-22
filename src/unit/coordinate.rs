@@ -266,23 +266,19 @@ impl CoordinateDescriptor {
             SemanticTag::AbsoluteTemperature
             | SemanticTag::Position
             | SemanticTag::AbsolutePressure
-            | SemanticTag::IndexPosition
-                if offset_bits.is_none() =>
-            {
-                return Err(CoordinateWireError::Kind);
-            }
-            SemanticTag::TemperatureDifference
-            | SemanticTag::PressureDifference
-            | SemanticTag::IndexOffset
-            | SemanticTag::GridSpacing
-                if offset_bits.is_some() =>
-            {
-                return Err(CoordinateWireError::Kind);
+            | SemanticTag::IndexPosition => {
+                if offset_bits.is_none() {
+                    return Err(CoordinateWireError::Kind);
+                }
             }
             SemanticTag::StandardHu => descriptor.require(StandardHu::DESCRIPTOR)?,
             SemanticTag::HuDifference => descriptor.require(HuDifference::DESCRIPTOR)?,
             SemanticTag::ShiftedCtNumber => descriptor.require(ShiftedCtNumber::DESCRIPTOR)?,
-            _ => {}
+            _ => {
+                if offset_bits.is_some() {
+                    return Err(CoordinateWireError::Kind);
+                }
+            }
         }
         Ok(descriptor)
     }

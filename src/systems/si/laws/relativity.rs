@@ -23,8 +23,8 @@ impl<T: FloatElement> Velocity<T> {
     #[inline]
     #[must_use]
     pub fn lorentz_factor(self) -> Dimensionless<T> {
-        let beta = self.into_base() / SPEED_OF_LIGHT.cast::<T>().into_base();
-        Dimensionless::from_base(T::ONE / (T::ONE - beta * beta).sqrt())
+        let beta = (self.into_base() / SPEED_OF_LIGHT.cast::<T>().into_base()).abs();
+        Dimensionless::from_base(T::ONE / ((T::ONE - beta) * (T::ONE + beta)).sqrt())
     }
 
     /// Einstein velocity addition `(u + v)/(1 + uv/c²)`.
@@ -107,8 +107,12 @@ impl<T: FloatElement> Energy<T> {
     #[must_use]
     pub fn invariant_mass(self, momentum: Momentum<T>) -> Mass<T> {
         let light = SPEED_OF_LIGHT.cast::<T>().into_base();
-        let energy = self.into_base();
-        let momentum_term = momentum.into_base() * light;
-        Mass::from_base((energy * energy - momentum_term * momentum_term).sqrt() / (light * light))
+        let m_e = self.into_base() / (light * light);
+        let m_p = momentum.into_base() / light;
+        if m_e == T::ZERO {
+            return Mass::from_base((T::ZERO - m_p.abs()).sqrt());
+        }
+        let ratio = m_p / m_e;
+        Mass::from_base(m_e.abs() * ((T::ONE - ratio) * (T::ONE + ratio)).sqrt())
     }
 }

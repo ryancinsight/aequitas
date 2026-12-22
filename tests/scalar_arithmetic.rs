@@ -132,3 +132,21 @@ fn f32_compound_assign_ops_scale_in_place() {
     v /= 5.0_f32;
     assert!((*v.as_base() - 2.0_f32).abs() < f32::EPSILON);
 }
+
+#[test]
+fn complex_div_avoids_double_rounding_and_subnormal_overflow() {
+    use eunomia::Complex64;
+    let exact =
+        Quantity::<Complex64, dimensions::Length>::from_base(Complex64::new(49.0, -49.0)) / 49.0;
+    assert_eq!(exact.as_base().re.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(exact.as_base().im.to_bits(), (-1.0_f64).to_bits());
+
+    let sub = 1e-310_f64;
+    let mut sub_q = Quantity::<Complex64, dimensions::Length>::from_base(Complex64::new(sub, 0.0));
+    let div = sub_q / sub;
+    assert_eq!(div.as_base().re.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(div.as_base().im.to_bits(), 0.0_f64.to_bits());
+    sub_q /= sub;
+    assert_eq!(sub_q.as_base().re.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(sub_q.as_base().im.to_bits(), 0.0_f64.to_bits());
+}

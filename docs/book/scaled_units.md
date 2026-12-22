@@ -16,7 +16,7 @@ assert_eq!(Frequency::from_unit::<Megahertz>(3.0).into_base(), 3.0e6);
 ## Prefix and conversion laws
 
 `Prefixed<P, U>` applies any of the 24 decimal prefixes to an eligible
-unit token. The ten binary prefixes apply to bit. Mass prefixes attach to
+unit token. The ten binary prefixes apply to `bit` and `Byte`. Mass prefixes attach to
 gram. A prefix attaches to one token, so a cube of a prefixed metre cubes
 the scale too.
 

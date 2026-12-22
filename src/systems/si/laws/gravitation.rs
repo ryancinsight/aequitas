@@ -28,9 +28,8 @@ impl<T: FloatElement> Mass<T> {
     #[inline]
     #[must_use]
     pub fn surface_gravity(self, radius: Length<T>) -> Acceleration<T> {
-        Acceleration::from_base(
-            self.gravitational_parameter().into_base() / (radius.into_base() * radius.into_base()),
-        )
+        let r = radius.into_base();
+        Acceleration::from_base((self.gravitational_parameter().into_base() / r) / r)
     }
 
     /// Schwarzschild radius `r_s = 2GM/c²`.
@@ -65,11 +64,8 @@ impl<T: FloatElement> StandardGravitationalParameter<T> {
     #[inline]
     #[must_use]
     pub fn orbital_period(self, radius: Length<T>) -> Time<T> {
-        Time::from_base(
-            T::from_f64(2.0 * core::f64::consts::PI)
-                * (radius.into_base() * radius.into_base() * radius.into_base() / self.into_base())
-                    .sqrt(),
-        )
+        let r = radius.into_base();
+        Time::from_base(T::from_f64(core::f64::consts::TAU) * r * (r / self.into_base()).sqrt())
     }
 }
 
@@ -118,11 +114,11 @@ impl<T: FloatElement> StandardGravitationalParameter<T> {
     #[inline]
     #[must_use]
     pub fn free_fall_time(self, radius: Length<T>) -> Time<T> {
+        let r = radius.into_base();
         Time::from_base(
             T::from_f64(core::f64::consts::FRAC_PI_2)
-                * (radius.into_base() * radius.into_base() * radius.into_base()
-                    / (T::from_f64(2.0) * self.into_base()))
-                .sqrt(),
+                * r
+                * (r / (T::from_f64(2.0) * self.into_base())).sqrt(),
         )
     }
 }

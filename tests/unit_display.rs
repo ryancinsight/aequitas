@@ -66,3 +66,25 @@ fn affine_display_formats_celsius_and_fahrenheit() {
     assert_eq!(format!("{wrapper}"), format!("{wrapper:?}"));
     assert!((*body.as_base() - 310.15_f64).abs() < f64::EPSILON);
 }
+
+#[test]
+fn display_wrappers_forward_formatter_specifiers() {
+    let v = Velocity::from_base(2.512_34_f64);
+    assert_eq!(
+        format!("{:.2}", UnitDisplay::new(&v, MeterPerSecond)),
+        "2.51 m/s"
+    );
+    assert_eq!(
+        format!("{:+.1}", UnitDisplay::new(&v, MeterPerSecond)),
+        "+2.5 m/s"
+    );
+    let body = ThermodynamicTemperature::from_base(310.156_f64);
+    assert_eq!(
+        format!("{:.1}", AffineDisplay::new(&body, Celsius)),
+        "37.0 °C"
+    );
+    assert_eq!(
+        format!("{:+.2}", AffineDisplay::new(&body, Celsius)),
+        "+37.01 °C"
+    );
+}

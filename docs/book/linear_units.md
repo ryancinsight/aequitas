@@ -20,9 +20,9 @@ divides by it in the scalar's native precision. Both methods require the unit's 
 quantity, so a length unit cannot be selected for a pressure.
 
 A unit can serve more than one dimension: the kilopascal is both a pressure
-and a stress. Its symbol is therefore named through the dimension it is read
-for, as above, because a bare `Kilopascal::SYMBOL` cannot say which
-implementation it means and does not compile.
+and a stress. Since `0.13.0`, concrete units expose inherent `SCALE` and
+`SYMBOL` constants directly (`Kilopascal::SYMBOL`), and the qualified trait
+form above continues to resolve the same values.
 
 The unit trait is sealed. Only Aequitas-owned unit markers can implement it,
 which keeps the positive finite scale invariant and the symbol vocabulary in
@@ -76,13 +76,11 @@ type-level bounds.
 
 Dimension normalization is exact type-level integer arithmetic. Scale factors
 use f64 metadata arithmetic, so noncoherent expressions can differ by rounding
-when regrouped. Decade scales `10^n` with `0 < |n| <= 30` are the exception
-for powers and prefixes: a power or prefix of them is rounded once from the
-exponent while the result stays within 22 in magnitude. Products and quotients
-use one floating-point operation, so a product of two decimetres can differ
-from a decimetre squared. The coefficient is then rounded to the selected
-scalar's precision; its representable range and IEEE special-value behavior
-still apply.
+when regrouped. Decade scales `10^n` with `0 < |n| <= 30` are rounded once from the combined
+exponent for prefixes, products, quotients, and powers while the result stays
+within 22 in magnitude (so `dm·dm` matches `dm²`). The coefficient is then
+rounded to the selected scalar's precision; its representable range and IEEE
+special-value behavior still apply.
 
 `UnitDimension` supplies each marker's dimension for composition. Multiple
 semantic readings of a named unit share its exponents. Compound operations
