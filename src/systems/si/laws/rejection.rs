@@ -176,3 +176,99 @@
 //! let len = Length::from_base(1.0_f64);
 //! let _: GridSpacing = len;
 //! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let _ = IndexPosition::from_base(4.0_f64).powi::<typenum::P2>();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let _ = IndexPosition::from_base(4.0_f64).reciprocal();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let _ = IndexPosition::from_base(4.0_f64).sqrt();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let _ = IndexPosition::from_base(8.0_f64).cbrt();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexOffset;
+//! let _ = IndexOffset::from_base(4.0_f64).powi::<typenum::P2>();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexOffset;
+//! let _ = IndexOffset::from_base(4.0_f64).reciprocal();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexOffset;
+//! let _ = IndexOffset::from_base(4.0_f64).sqrt();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexOffset;
+//! let _ = IndexOffset::from_base(8.0_f64).cbrt();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::GridSpacing;
+//! let _ = GridSpacing::from_base(0.5_f64).powi::<typenum::P2>();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::GridSpacing;
+//! let _ = GridSpacing::from_base(0.5_f64).reciprocal();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{Dimensionless, Position};
+//! let _ = Position::from_base(1.0_f64) * Dimensionless::from_base(2.0_f64);
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::Position;
+//! let pos = Position::from_base(1.0_f64);
+//! let _ = pos * pos;
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{Position, Time};
+//! let _ = Position::from_base(1.0_f64) / Time::from_base(2.0_f64);
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::Position;
+//! let _ = Position::from_base(2.0_f64).powi::<typenum::P2>();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::Position;
+//! let _ = Position::from_base(2.0_f64).reciprocal();
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::Position;
+//! let _ = -Position::from_base(1.0_f64);
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::IndexPosition;
+//! let _ = -IndexPosition::from_base(1.0_f64);
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::ThermodynamicTemperature;
+//! let _ = -ThermodynamicTemperature::from_base(300.0_f64);
+//! ```
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::AbsolutePressure;
+//! let _ = -AbsolutePressure::from_base(101_325.0_f64);
+//! ```

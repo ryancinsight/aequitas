@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.14.0 (Runtime 0.6.0, Python 0.7.0)
+
+Breaking (pre-1.0 minor): tightens compile-time and runtime dimensional
+soundness bounds for non-normalizing coordinates, affine-point negation, and
+`powi` exponent range, closes #277 and #278, and lands the `Copy` impls
+deferred from `0.13.2`.
+
+### Breaking
+- [minor] Require `NormalizingSemantics` on `PowDimension` (both typenum and
+  native exponent impls), `SqrtDimension`, and `CbrtDimension`, rejecting
+  `powi`, `reciprocal`, `sqrt`, and `cbrt` on `IndexPosition`, `IndexOffset`,
+  and `GridSpacing` (#278).
+- [minor] Remove `NormalizingSemantics` from `PositionSemantics`, rejecting
+  `Position` in blanket multiplication, division, powers, roots, and
+  reciprocals.
+- [minor] Constrain `Neg` for `Quantity` to `AdditiveSemantics`, rejecting
+  unary negation on affine points (`Position`, `IndexPosition`,
+  `ThermodynamicTemperature`, `AbsolutePressure`).
+- [minor] Constrain `Quantity::powi<P>` to signed 32-bit exponents
+  (`N2147483648..=P2147483647`), matching `unit::Power` and preventing silent
+  truncation (#277).
+- [minor] Mirror non-normalizing (`Position`, `IndexPosition`, `IndexOffset`,
+  `GridSpacing`) and affine-point negation restrictions in `aequitas-python`
+  (`0.7.0`) and its regenerated `.pyi` stubs; bump `aequitas-runtime` to
+  `0.6.0` on the `aequitas 0.14.0` provider line.
+
+### Added
+- [minor] Implement `Copy` on `UnitDisplay`, `AffineDisplay`, and native
+  exponent types (`Zero`, `Bit0`, `Bit1`, `Positive`, `Negative`) (deferred
+  from `0.13.2` for `cargo-semver-checks`'s `copy_impl_added` lint).
+
 ## 0.13.2 (Python 0.6.2)
 
 Additive ergonomics, missing unit registrations, domain completeness, and CI

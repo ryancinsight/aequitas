@@ -492,3 +492,48 @@ def test_power_nan_equality_reflected_ops_and_levels() -> None:
         aq.PowerLevel.from_ratio(aq.position(2.0), aq.position(1.0))
     with pytest.raises(ValueError, match="affine"):
         aq.AmplitudeLevel.from_ratio(aq.index_position(2.0), aq.index_position(1.0))
+
+
+def test_soundness_bounds_for_position_index_space_and_neg() -> None:
+    offset = aq.index_offset(4.0)
+    spacing = aq.grid_spacing(0.5, "m")
+    for op in (
+        lambda: offset**-1,
+        lambda: offset**2,
+        offset.sqrt,
+        offset.cbrt,
+        lambda: spacing**-1,
+        lambda: spacing**2,
+        spacing.sqrt,
+        spacing.cbrt,
+    ):
+        with pytest.raises(ValueError):
+            op()
+
+    pos = aq.position(2.0, "m")
+    for op in (
+        lambda: pos * aq.dimensionless(2.0),
+        lambda: pos * aq.length(2.0),
+        lambda: pos / aq.time(2.0),
+        lambda: 1.0 / pos,
+        lambda: pos**2,
+        pos.reciprocal,
+        pos.sqrt,
+        pos.cbrt,
+    ):
+        with pytest.raises(ValueError):
+            op()
+
+    for bad in (
+        lambda: -aq.position(1.0),
+        lambda: -aq.index_position(1.0),
+        lambda: -aq.thermodynamic_temperature(300.0),
+        lambda: -aq.absolute_pressure(101_325.0),
+    ):
+        with pytest.raises(ValueError, match="cannot negate"):
+            bad()
+
+    assert (-aq.length(1.0)).base == -1.0
+    assert (-aq.temperature_difference(5.0)).base == -5.0
+    assert (-aq.pressure_difference(5.0)).base == -5.0
+    assert (-aq.index_offset(2.0)).base == -2.0

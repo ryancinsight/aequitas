@@ -31,9 +31,10 @@ pub struct Positive<N>(PhantomData<N>);
 /// ```
 pub struct Negative<N>(PhantomData<N>);
 
+impl<N> Copy for Positive<N> {}
 impl<N> Clone for Positive<N> {
     fn clone(&self) -> Self {
-        Self(PhantomData)
+        *self
     }
 }
 impl<N> Default for Positive<N> {
@@ -56,9 +57,10 @@ impl<N> core::hash::Hash for Positive<N> {
     fn hash<H: core::hash::Hasher>(&self, _state: &mut H) {}
 }
 
+impl<N> Copy for Negative<N> {}
 impl<N> Clone for Negative<N> {
     fn clone(&self) -> Self {
-        Self(PhantomData)
+        *self
     }
 }
 impl<N> Default for Negative<N> {

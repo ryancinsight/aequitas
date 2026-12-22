@@ -6,12 +6,14 @@
 //! point plus an interval is a point, and two points subtract to the interval.
 //! Multiplying or dividing by a quantity combines exponents and normalizes the
 //! semantic marker, matching `MultiplyDimension` and `DivideDimension`, except
-//! index-space types: `IndexPosition` rejects all multiplication, division,
-//! powers, roots, and reciprocals, while `IndexOffset` and `GridSpacing` only
-//! combine with each other or divide `Length`. Scaling by a bare number keeps
-//! the dimension, marker included, except for a position or index position,
-//! which are not scalable. What `rustc` rejects at compile time this module
-//! raises at call time.
+//! non-normalizing types: `Position` and `IndexPosition` reject all
+//! multiplication, division, powers, roots, reciprocals, and unary negation;
+//! `ThermodynamicTemperature` and `AbsolutePressure` also reject unary
+//! negation; `IndexOffset` and `GridSpacing` only combine with each other or
+//! divide `Length`, and reject powers, roots, and reciprocals. Scaling by a
+//! bare number keeps the dimension, marker included, except for a position or
+//! index position, which are not scalable. What `rustc` rejects at compile time
+//! this module raises at call time.
 
 use aequitas::systems::si::dimensions;
 use pyo3::exceptions::{PyValueError, PyZeroDivisionError};
@@ -160,6 +162,10 @@ impl Operand {
     }
 }
 
+fn is_position(tag: DimensionTag) -> bool {
+    tag == dimensions::Position::TAG
+}
+
 fn is_index_point(tag: DimensionTag) -> bool {
     tag == dimensions::IndexPosition::TAG
 }
@@ -168,7 +174,14 @@ fn is_index_linear(tag: DimensionTag) -> bool {
     tag == dimensions::IndexOffset::TAG || tag == dimensions::GridSpacing::TAG
 }
 
+fn is_non_normalizing(tag: DimensionTag) -> bool {
+    is_position(tag) || is_index_point(tag) || is_index_linear(tag)
+}
+
 fn combine_product(left: DimensionTag, right: DimensionTag) -> PyResult<DimensionTag> {
+    if is_position(left) || is_position(right) {
+        return Err(PyValueError::new_err("cannot multiply a position"));
+    }
     if is_index_point(left) || is_index_point(right) {
         return Err(PyValueError::new_err("cannot multiply an index position"));
     }
@@ -188,6 +201,9 @@ fn combine_product(left: DimensionTag, right: DimensionTag) -> PyResult<Dimensio
 }
 
 fn combine_quotient(left: DimensionTag, right: DimensionTag) -> PyResult<DimensionTag> {
+    if is_position(left) || is_position(right) {
+        return Err(PyValueError::new_err("cannot divide a position"));
+    }
     if is_index_point(left) || is_index_point(right) {
         return Err(PyValueError::new_err("cannot divide an index position"));
     }
@@ -315,8 +331,14 @@ impl PyQuantity {
         Ok(Self::from_base(lhs.base_value() / self.base_value(), tag).into())
     }
 
-    pub(crate) fn __neg__(&self) -> Classed {
-        Self::from_base(-self.base_value(), self.tag()).into()
+    pub(crate) fn __neg__(&self) -> PyResult<Classed> {
+        if let Some(axes) = AFFINE.iter().find(|axes| axes.point == self.tag()) {
+            return Err(PyValueError::new_err(format!(
+                "cannot negate {}",
+                axes.point_singular
+            )));
+        }
+        Ok(Self::from_base(-self.base_value(), self.tag()).into())
     }
 
     pub(crate) fn __pos__(&self) -> Classed {
@@ -337,9 +359,9 @@ impl PyQuantity {
         exponent: &Bound<'_, PyAny>,
         modulo: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<Classed> {
-        if is_index_point(self.tag()) {
+        if is_non_normalizing(self.tag()) {
             return Err(PyValueError::new_err(
-                "cannot raise an index position to a power",
+                "cannot raise a position or index-space quantity to a power",
             ));
         }
         if modulo.is_some() {
@@ -373,9 +395,9 @@ impl PyQuantity {
     /// Runtime image of `SqrtDimension`, which has no impl for dimensions
     /// whose exponents do not halve exactly.
     pub(crate) fn sqrt(&self) -> PyResult<Classed> {
-        if is_index_point(self.tag()) {
+        if is_non_normalizing(self.tag()) {
             return Err(PyValueError::new_err(
-                "cannot take the square root of an index position",
+                "cannot take the square root of a position or index-space quantity",
             ));
         }
         let tag = self
@@ -390,9 +412,9 @@ impl PyQuantity {
     /// Sign-preserving, matching Aequitas' `cbrt`: the cube root of a negative
     /// volume is a negative length.
     pub(crate) fn cbrt(&self) -> PyResult<Classed> {
-        if is_index_point(self.tag()) {
+        if is_non_normalizing(self.tag()) {
             return Err(PyValueError::new_err(
-                "cannot take the cube root of an index position",
+                "cannot take the cube root of a position or index-space quantity",
             ));
         }
         let tag = self
@@ -404,9 +426,9 @@ impl PyQuantity {
 
     /// Multiplicative inverse.
     pub(crate) fn reciprocal(&self) -> PyResult<Classed> {
-        if is_index_point(self.tag()) || is_index_linear(self.tag()) {
+        if is_non_normalizing(self.tag()) {
             return Err(PyValueError::new_err(
-                "cannot take the reciprocal of an index-space quantity",
+                "cannot take the reciprocal of a position or index-space quantity",
             ));
         }
         if self.base_value() == 0.0 {

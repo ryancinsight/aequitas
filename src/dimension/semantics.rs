@@ -253,11 +253,12 @@ pub(crate) trait AdditiveSemantics {}
 /// temperature, whose 0.11 scaling behavior stays available.
 pub trait ScalableSemantics {}
 
-/// Semantic markers whose products and quotients normalize to `BaseSemantics`.
+/// Semantic markers whose products, quotients, powers, and roots normalize to `BaseSemantics`.
 ///
-/// Index-space markers opt out so `systems::si::laws::index` can preserve
-/// `IndexOffset` and `GridSpacing` across division with `Length` and forbid
-/// multiplying or dividing affine `IndexPosition` points.
+/// [`PositionSemantics`](super::PositionSemantics) and index-space markers opt
+/// out so affine coordinate points cannot be multiplied, divided, raised to a
+/// power, or rooted, and so `systems::si::laws::index` can preserve
+/// `IndexOffset` and `GridSpacing` across index-space algebra.
 pub(crate) trait NormalizingSemantics {}
 
 macro_rules! tagged_semantics {
@@ -278,9 +279,7 @@ macro_rules! tagged_semantics {
         impl ScalableSemantics for $marker {}
         impl NormalizingSemantics for $marker {}
     };
-    (@flag $marker:ty, point) => {
-        impl NormalizingSemantics for $marker {}
-    };
+    (@flag $marker:ty, point) => {};
     (@flag $marker:ty, index_additive) => {
         impl AdditiveSemantics for $marker {}
         impl ScalableSemantics for $marker {}

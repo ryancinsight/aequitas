@@ -108,7 +108,7 @@ def test_every_named_product_and_quotient_is_declared() -> None:
         method: {cls for cls, declared_method, _, _ in declared_rows if declared_method == method}
         for method in ("__mul__", "__truediv__")
     }
-    index_space = {"IndexPosition", "IndexOffset", "GridSpacing"}
+    non_normalizing = {"Position", "IndexPosition", "IndexOffset", "GridSpacing"}
     classes = sorted(set(aq.CLASSES.values()), key=lambda cls: cls.__name__)
     wrong = []
     for left, right, method in itertools.product(classes, classes, ("__mul__", "__truediv__")):
@@ -118,7 +118,7 @@ def test_every_named_product_and_quotient_is_declared() -> None:
         try:
             produced = type(getattr(SAMPLES[left], method)(SAMPLES[right]))
         except ValueError:
-            if (left.__name__ in index_space or right.__name__ in index_space) and declared.get(key) is None:
+            if (left.__name__ in non_normalizing or right.__name__ in non_normalizing) and declared.get(key) is None:
                 continue
             wrong.append(f"{key}: unexpected ValueError, stub {declared.get(key)}")
             continue

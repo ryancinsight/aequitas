@@ -8,7 +8,7 @@ use core::marker::PhantomData;
 use super::DimensionExponent;
 
 /// The canonical zero magnitude.
-#[derive(Clone, Debug, Default, Eq, Hash, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct Zero;
 
 /// A zero low bit followed by a nonzero higher magnitude.
@@ -25,9 +25,10 @@ pub struct Bit0<N>(PhantomData<N>);
 /// A one low bit followed by a canonical higher magnitude.
 pub struct Bit1<N>(PhantomData<N>);
 
+impl<N> Copy for Bit0<N> {}
 impl<N> Clone for Bit0<N> {
     fn clone(&self) -> Self {
-        Self(PhantomData)
+        *self
     }
 }
 impl<N> Default for Bit0<N> {
@@ -50,9 +51,10 @@ impl<N> core::hash::Hash for Bit0<N> {
     fn hash<H: core::hash::Hasher>(&self, _state: &mut H) {}
 }
 
+impl<N> Copy for Bit1<N> {}
 impl<N> Clone for Bit1<N> {
     fn clone(&self) -> Self {
-        Self(PhantomData)
+        *self
     }
 }
 impl<N> Default for Bit1<N> {
