@@ -68,7 +68,7 @@ and `Dimensioned<D>` argument types:
 
 ```toml
 [dependencies]
-aequitas_python = { package = "aequitas-python", version = "0.6.0" }
+aequitas_python = { package = "aequitas-python", version = "0.6.1" }
 ```
 
 Two independently built extension modules do not share Rust types, so this
@@ -87,7 +87,7 @@ class Reading:
     __aequitas_base__ = 1500.0
     __aequitas_dimension__ = ((1, 0, -1, 0, 0, 0, 0), "base")
 
-aq.length(3.0, "mm") / aq.time(2.0, "us")   # a velocity
+aq.length(3.0, "mm") / aq.time(2.0, "µs")   # a velocity
 aq.base_value_of(Reading(), "velocity")     # 1500.0, dimension validated
 ```
 

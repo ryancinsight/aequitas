@@ -432,3 +432,63 @@ def test_the_celsius_and_fahrenheit_scales_cross_at_minus_forty() -> None:
     celsius = aq.thermodynamic_temperature(-40.0, "degC").base
     fahrenheit = aq.thermodynamic_temperature(-40.0, "degF").base
     assert abs(celsius - fahrenheit) <= 8 * math.ulp(273.15)
+
+
+def test_power_nan_equality_reflected_ops_and_levels() -> None:
+    import itertools
+
+    with pytest.raises(ZeroDivisionError):
+        _ = aq.length(0.0) ** -1
+
+    assert (aq.dimensionless(1.0) ** 200).base == 1.0
+    with pytest.raises(ValueError, match="out of range"):
+        _ = aq.dimensionless(1.0) ** (10**20)
+
+    nan_len = aq.length(math.nan)
+    assert not (nan_len == aq.length(1.0))
+    assert nan_len != aq.length(1.0)
+    with pytest.raises(ValueError, match="NaN"):
+        _ = nan_len < aq.length(1.0)
+
+    foreign = ForeignQuantity(2.0, ((1, 0, 0, 0, 0, 0, 0), "base"))
+    assert (foreign + aq.length(3.0)).base == 5.0
+    assert (foreign - aq.length(0.5)).base == 1.5
+
+    with pytest.raises(ValueError):
+        _ = 1.0 / aq.index_position(0.0)
+
+    class InfiniteTag:
+        __aequitas_base__ = 1.0
+        __aequitas_dimension__ = (itertools.repeat(0), "base")
+
+    with pytest.raises(ValueError, match="more than 7"):
+        aq.base_value_of(InfiniteTag(), "dimensionless")
+
+    class BrokenProp:
+        @property
+        def __aequitas_base__(self) -> float:
+            raise RuntimeError("boom")
+
+        __aequitas_dimension__ = ((1, 0, 0, 0, 0, 0, 0), "base")
+
+    with pytest.raises(RuntimeError, match="boom"):
+        aq.base_value_of(BrokenProp(), "length")
+
+    a1 = aq.AmplitudeLevel(1.0, "Np")
+    a2 = aq.AmplitudeLevel(1.0, "Np")
+    assert a1 == a2
+    assert hash(a1) == hash(a2)
+    assert "Np" in str(a1)
+    assert "AmplitudeLevel" in repr(a1)
+
+    p1 = aq.PowerLevel(10.0, "dB")
+    p2 = aq.PowerLevel(1.0, "B")
+    assert p1 == p2
+    assert hash(p1) == hash(p2)
+    assert aq.PowerLevel.from_ratio(foreign, aq.length(1.0)) == aq.PowerLevel.from_ratio(
+        aq.length(2.0), aq.length(1.0)
+    )
+    with pytest.raises(ValueError, match="affine"):
+        aq.PowerLevel.from_ratio(aq.position(2.0), aq.position(1.0))
+    with pytest.raises(ValueError, match="affine"):
+        aq.AmplitudeLevel.from_ratio(aq.index_position(2.0), aq.index_position(1.0))

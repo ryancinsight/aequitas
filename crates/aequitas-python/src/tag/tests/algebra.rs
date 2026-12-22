@@ -90,6 +90,13 @@ fn a_zero_root_is_rejected() {
 }
 
 #[test]
+fn negative_root_and_i8_min_do_not_panic() {
+    let extreme = DimensionTag::new([i8::MIN, 0, 0, 0, 0, 0, 0], SemanticTag::Base);
+    assert!(extreme.root(-1).is_err());
+    assert!(extreme.root(-2).is_err());
+}
+
+#[test]
 fn powers_multiply_exponents() {
     let length = <dimensions::Length as TaggedDimension>::TAG;
     let volume = <dimensions::Volume as TaggedDimension>::TAG;

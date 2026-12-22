@@ -4,7 +4,7 @@ use core::ops::Deref;
 
 /// A scalar or homogeneous buffer in canonical SI units, with one exact
 /// dimension shared by all its values.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub struct RuntimeQuantity<V> {
     value: V,
     dimension: RuntimeDimension,
