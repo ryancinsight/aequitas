@@ -57,6 +57,7 @@ reading = aq.absolute_pressure(200_000.0, "Pa")
 reference = aq.absolute_pressure(101_325.0, "Pa")
 gauge: aq.PressureDifference = reading - reference
 back: aq.AbsolutePressure = reference + gauge
+neg_radius: aq.Length = -radius
 
 # --- MUST FAIL BELOW ---
 
@@ -78,3 +79,6 @@ origin + origin  # operator
 aq.length(1.0) - origin  # operator
 reading + reference  # operator
 aq.pressure_difference(1.0) - reading  # operator
+-absolute  # operator
+-origin  # operator
+-reading  # operator

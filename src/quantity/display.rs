@@ -49,13 +49,12 @@ impl<'a, T, D, U> UnitDisplay<'a, T, D, U> {
     }
 }
 
+impl<T, D, U> Copy for UnitDisplay<'_, T, D, U> {}
+
 impl<T, D, U> Clone for UnitDisplay<'_, T, D, U> {
     #[inline]
     fn clone(&self) -> Self {
-        Self {
-            quantity: self.quantity,
-            unit: core::marker::PhantomData,
-        }
+        *self
     }
 }
 
@@ -131,13 +130,12 @@ impl<'a, T, D, U> AffineDisplay<'a, T, D, U> {
     }
 }
 
+impl<T, D, U> Copy for AffineDisplay<'_, T, D, U> {}
+
 impl<T, D, U> Clone for AffineDisplay<'_, T, D, U> {
     #[inline]
     fn clone(&self) -> Self {
-        Self {
-            quantity: self.quantity,
-            unit: core::marker::PhantomData,
-        }
+        *self
     }
 }
 

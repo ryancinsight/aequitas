@@ -418,6 +418,7 @@ INDEX_QUOTIENTS = {
     ("Length", "IndexOffset"): "GridSpacing",
 }
 INDEX_NON_NORMALIZING = frozenset({INDEX_POINT, "IndexOffset", "GridSpacing"})
+NON_NORMALIZING = INDEX_NON_NORMALIZING | {"Position"}
 
 
 def render_extension_stub(
@@ -435,21 +436,21 @@ def render_extension_stub(
     lines = [read(Path(__file__).parent / "surface" / "extension.pyi").rstrip("\n"), "", "CLASSES: Dict[str, Type[Quantity]]", ""]
     for name, _dimension, aliases in classes:
         tag = tags[name]
-        if name in INDEX_NON_NORMALIZING:
+        if name in NON_NORMALIZING:
             products = [(rhs, res) for (lhs, rhs), res in INDEX_PRODUCTS.items() if lhs == name]
             quotients = [(rhs, res) for (lhs, rhs), res in INDEX_QUOTIENTS.items() if lhs == name]
             reciprocal = None
-            powers = [] if name == INDEX_POINT else [(power, named[t]) for power in LITERAL_POWERS if (t := raise_to(tag, power)) in named]
+            powers: list[tuple[int, str]] = []
         else:
             products = [
                 (other, named[t])
                 for other in tags
-                if other not in INDEX_NON_NORMALIZING and (t := combine(tag, tags[other], 1)) in named
+                if other not in NON_NORMALIZING and (t := combine(tag, tags[other], 1)) in named
             ]
             quotients = [
                 (other, named[t])
                 for other in tags
-                if other not in INDEX_NON_NORMALIZING and (t := combine(tag, tags[other], -1)) in named
+                if other not in NON_NORMALIZING and (t := combine(tag, tags[other], -1)) in named
             ]
             quotients.extend((rhs, res) for (lhs, rhs), res in INDEX_QUOTIENTS.items() if lhs == name)
             reciprocal = named.get(combine(DIMENSIONLESS, tag, -1))
@@ -476,7 +477,7 @@ def render_extension_stub(
             ]
         if powers:
             body += ["    @overload", "    def __pow__(self, exponent: int, modulo: None = ...) -> Quantity: ..."]
-        if name != INDEX_POINT:
+        if name not in NON_NORMALIZING:
             for method, degree in (("sqrt", 2), ("cbrt", 3)):
                 root = root_of(tag, degree)
                 if root in named:
@@ -492,6 +493,7 @@ def render_extension_stub(
                     "__sub__": [(point, interval), (interval, point)],
                 }
             elif name == interval:
+                body.append(f"    def __neg__(self) -> {name}: ...")
                 affine = {
                     "__add__": [(point, point), (interval, interval)],
                     "__sub__": [(interval, interval)],

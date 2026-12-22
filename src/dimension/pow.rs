@@ -10,12 +10,16 @@
 //!
 //! The semantics marker is normalized to [`BaseSemantics`], matching
 //! [`MultiplyDimension`] / [`DivideDimension`] and the root traits.
+//! Non-normalizing semantic markers (affine coordinates and index-space types)
+//! opt out through `NormalizingSemantics`.
 
 use core::ops::Mul;
 
 use typenum::{Integer, Prod};
 
-use super::{BaseSemantics, Dimension, DimensionExponent, Negative, Positive, Zero};
+use super::{
+    BaseSemantics, Dimension, DimensionExponent, Negative, NormalizingSemantics, Positive, Zero,
+};
 
 /// Type-level integer power of a physical dimension.
 #[diagnostic::on_unimplemented(
@@ -45,6 +49,7 @@ where
     Prod<Th, P>: Integer,
     Prod<N, P>: Integer,
     Prod<J, P>: Integer,
+    Semantics: NormalizingSemantics,
 {
     type Output = Dimension<
         Prod<L, P>,
@@ -78,6 +83,7 @@ macro_rules! native_power {
             <Th as Mul<$power>>::Output: DimensionExponent,
             <N as Mul<$power>>::Output: DimensionExponent,
             <J as Mul<$power>>::Output: DimensionExponent,
+            Semantics: NormalizingSemantics,
         {
             type Output = Dimension<
                 <L as Mul<$power>>::Output,

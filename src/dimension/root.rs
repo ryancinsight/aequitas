@@ -32,7 +32,7 @@
 
 use typenum::{P2, P3, PartialDiv};
 
-use super::{BaseSemantics, Dimension};
+use super::{BaseSemantics, Dimension, NormalizingSemantics};
 
 /// Type-level square root of a physical dimension.
 ///
@@ -81,6 +81,7 @@ where
     Th: PartialDiv<P2>,
     N: PartialDiv<P2>,
     J: PartialDiv<P2>,
+    Semantics: NormalizingSemantics,
 {
     type Output = Dimension<
         <L as PartialDiv<P2>>::Output,
@@ -103,6 +104,7 @@ where
     Th: PartialDiv<P3>,
     N: PartialDiv<P3>,
     J: PartialDiv<P3>,
+    Semantics: NormalizingSemantics,
 {
     type Output = Dimension<
         <L as PartialDiv<P3>>::Output,
