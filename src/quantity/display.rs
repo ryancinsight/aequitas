@@ -56,7 +56,8 @@ where
 {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let value = self.quantity.in_unit::<U>();
-        write!(formatter, "{value} ")?;
+        fmt::Display::fmt(&value, formatter)?;
+        formatter.write_str(" ")?;
         U::fmt_symbol(formatter)
     }
 }
@@ -101,7 +102,9 @@ where
 {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let value = self.quantity.in_affine_unit::<U>();
-        write!(formatter, "{value} {}", U::SYMBOL)
+        fmt::Display::fmt(&value, formatter)?;
+        formatter.write_str(" ")?;
+        formatter.write_str(U::SYMBOL)
     }
 }
 

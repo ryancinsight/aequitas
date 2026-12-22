@@ -1,8 +1,7 @@
 //! Electromagnetic laws over typed quantities.
 //!
-//! Ohm, Lorentz force, capacitance, inductive/capacitive reactance and the
-//! vacuum wave speed. Scalar transcendence runs through
-//! [`eunomia::FloatElement`].
+//! Ohm, Lorentz force, capacitance, and the vacuum wave speed. Scalar
+//! transcendence runs through [`eunomia::FloatElement`].
 
 use eunomia::FloatElement;
 
@@ -107,7 +106,7 @@ impl<T: FloatElement> MagneticPermeability<T> {
 }
 
 impl<T: FloatElement> Length<T> {
-    /// Free-space wavelength `lambda = c / f`.
+    /// Wavelength `lambda = v / f` in a medium with phase speed `speed`.
     #[inline]
     #[must_use]
     pub fn wavelength_for_frequency(

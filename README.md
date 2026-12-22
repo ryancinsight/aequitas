@@ -426,10 +426,10 @@ The committed gates are:
 ```sh
 cargo fmt --all -- --check
 cargo check --locked --no-default-features
-cargo clippy --locked --all-targets --all-features -- -D warnings
-cargo nextest run --locked --all-features
-cargo test --locked --doc --all-features
-RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --all-features
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo nextest run --locked --workspace --all-features
+cargo test --locked --workspace --doc --all-features
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps --all-features
 cargo deny check
 ```
 
@@ -484,8 +484,9 @@ python3 scripts/lockfile.py --check             # read-only check using the lock
 python3 scripts/lockfile.py --semver-packages   # emit the verified crates.io member list
 ```
 
-Cargo runs outside the Atlas overlay. The check verifies the two Eunomia registry
-checksums are present, rejects separately declared shared requirements and checks
+Cargo runs outside the Atlas overlay. The check verifies the resolved Eunomia
+registry checksums (and `eunomia-derive` when present), rejects separately
+declared shared requirements and checks
 that direct sibling dependencies resolve to the workspace package ID. CI and the
 release workflow use the generated package list. A crates.io member needs a registry
 version requirement for each sibling it ships as a normal or build dependency.

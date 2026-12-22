@@ -77,7 +77,7 @@ where
 
     #[inline]
     fn div(self, rhs: T) -> Self::Output {
-        Self::from_base(self.value.scale(rhs.recip()))
+        Self::from_base(Complex::new(self.value.re / rhs, self.value.im / rhs))
     }
 }
 
@@ -101,7 +101,7 @@ where
 {
     #[inline]
     fn div_assign(&mut self, rhs: T) {
-        self.value = self.value.scale(rhs.recip());
+        self.value = Complex::new(self.value.re / rhs, self.value.im / rhs);
     }
 }
 

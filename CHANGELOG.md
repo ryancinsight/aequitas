@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.13.1
+
+Patch release fixing physics-law numerics, an inverted thermodynamic sign,
+complex scalar division rounding/overflow, coordinate wire validation,
+formatter-specifier forwarding, and stale documentation.
+
+### Fixed
+- [patch] `Dimensionless::gibbs_driving_force` now computes
+  `ΔG = +RT · ln Q` (reactant-rich `Q < 1` gives `ΔG < 0`, spontaneous
+  forward; product-rich `Q > 1` gives `ΔG > 0`, spontaneous reverse).
+- [patch] `Quantity<Complex<T>, D>` scalar division (`/` and `/=`) divides
+  components directly instead of multiplying by `rhs.recip()`, eliminating
+  double rounding (`49 / 49 == 1.0`) and subnormal overflow to `(inf, NaN)`.
+- [patch] `CoordinateDescriptor::decode` rejects `CoordinateKind::Point`
+  records (non-zero offset kind) for all strictly linear semantic tags rather
+  than only four.
+- [patch] `UnitDisplay` and `AffineDisplay` forward `fmt::Formatter`
+  specifiers (precision, sign, width, alignment) to the formatted scalar value.
+- [patch] Numerical stability in `f32`/`f64` and boundary cases:
+  `DecayConstant::daughter_number` returns `0.0` instead of `NaN` for equal
+  rates at `t = +∞`; `orbital_period`, `free_fall_time`, and `surface_gravity`
+  avoid premature `r^3`/`r^2` overflow in `f32`; `invariant_mass` and
+  `lorentz_factor` avoid `E^2` overflow/underflow and cancellation;
+  `molar_photon_flux` folds `h · N_A` in `f64`; `hagen_poiseuille_drop`
+  interleaves divisions by `d`; `compton_shift` uses `2 sin²(θ/2)` and
+  `quantum.rs` reuses `constants::BOHR_RADIUS`; `q10_factor` and
+  `vant_hoff_extrapolate` avoid `1/T₁ − 1/T₂` cancellation.
+- [patch] Update stale law docs, book chapters (`linear_units.md`,
+  `scaled_units.md`), and `README.md` verification/lockfile commands.
+
 ## 0.13.0
 
 Breaking (pre-1.0 minor): `aequitas` moves to `0.13.0` covering PRs #273,

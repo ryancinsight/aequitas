@@ -59,9 +59,9 @@ fn gibbs_driving_force_changes_sign_at_equilibrium() {
     let g_rich = rich.gibbs_driving_force(temperature);
     let g_eq = unity.gibbs_driving_force(temperature);
 
-    assert!(g_lean.into_base() > 0.0);
-    assert!(g_rich.into_base() < 0.0);
+    assert!(g_lean.into_base() < 0.0);
+    assert!(g_rich.into_base() > 0.0);
     assert_eq!(g_eq.into_base().to_bits(), 0.0_f64.to_bits());
-    let want = -8.314_462_618_153_24_f64 * 300.0_f64 * 0.5_f64.ln();
+    let want = 8.314_462_618_153_24_f64 * 300.0_f64 * 0.5_f64.ln();
     assert!((g_lean.into_base() - want).abs() <= 1e-9 * want.abs());
 }

@@ -45,9 +45,10 @@ impl<T: FloatElement> MolarEnergy<T> {
         t2: ThermodynamicTemperature<T>,
     ) -> Dimensionless<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
-        let exponent = T::ZERO
-            - self.into_base() / gas.into_base()
-                * (T::ONE / t2.into_base() - T::ONE / t1.into_base());
+        let t1_base = t1.into_base();
+        let t2_base = t2.into_base();
+        let exponent =
+            self.into_base() / gas.into_base() * ((t2_base - t1_base) / (t1_base * t2_base));
         Dimensionless::from_base(known.into_base() * exponent.exp())
     }
 }
@@ -64,16 +65,14 @@ impl<T: FloatElement> Dimensionless<T> {
         Self::from_base(self.into_base().powf(coefficient))
     }
 
-    /// Gibbs-energy driving force `ΔG = −RT · ln Q`.
+    /// Gibbs-energy driving force `ΔG = RT · ln Q`.
     ///
-    /// Takes the reaction quotient and temperature; the sign tells the
-    /// spontaneous direction at the given composition.
+    /// Takes the reaction quotient and temperature; `Q < 1` gives `ΔG < 0`
+    /// (spontaneous forward) and `Q > 1` gives `ΔG > 0` (spontaneous reverse).
     #[inline]
     #[must_use]
     pub fn gibbs_driving_force(self, temperature: ThermodynamicTemperature<T>) -> MolarEnergy<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
-        MolarEnergy::from_base(
-            T::ZERO - gas.into_base() * temperature.into_base() * self.into_base().ln(),
-        )
+        MolarEnergy::from_base(gas.into_base() * temperature.into_base() * self.into_base().ln())
     }
 }

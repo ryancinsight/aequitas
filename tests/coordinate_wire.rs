@@ -228,3 +228,21 @@ fn coordinate_wire_preserves_semantic_name_length_boundary() {
     delta.encode(&mut wire[..55]).expect("encode shorter name");
     assert_eq!(CoordinateDescriptor::decode(&wire[..55]), Ok(delta));
 }
+
+#[test]
+fn coordinate_wire_rejects_point_kind_for_all_linear_tags() {
+    for descriptor in [
+        CoordinateDescriptor::linear::<dimensions::Length, units::Meter>(),
+        CoordinateDescriptor::linear::<dimensions::Stress, units::Pascal>(),
+        CoordinateDescriptor::linear::<dimensions::Mass, units::Kilogram>(),
+    ] {
+        let mut wire = vec![0_u8; descriptor.wire_len()];
+        descriptor.encode(&mut wire).expect("encode linear");
+        wire[16] = 1; // flip Linear -> Point
+        wire[25..33].copy_from_slice(&42.0_f64.to_le_bytes());
+        assert_eq!(
+            CoordinateDescriptor::decode(&wire),
+            Err(CoordinateWireError::Kind)
+        );
+    }
+}

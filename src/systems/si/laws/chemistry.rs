@@ -96,8 +96,7 @@ impl<T: FloatElement> ThermodynamicTemperature<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         let t = self.into_base();
         let dt = T::from_f64(10.0);
-        let exponent =
-            activation_energy.into_base() / gas.into_base() * (T::ONE / t - T::ONE / (t + dt));
+        let exponent = activation_energy.into_base() / gas.into_base() * (dt / (t * (t + dt)));
         Dimensionless::from_base(exponent.exp())
     }
 }

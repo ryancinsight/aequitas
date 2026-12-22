@@ -81,11 +81,17 @@ impl<T: FloatElement> DecayConstant<T> {
         let gap = (daughter_rate - parent_rate).abs();
         // λ₁·(1 − e^(−|Δ|t))/|Δ|, which is λ₁t at Δ = 0. Kept finite so the
         // decaying exponential, applied last, takes t → ∞ to 0 rather than ∞·0.
-        let growth = if gap == T::ZERO {
-            parent_rate * time
-        } else {
-            parent_rate * (T::ZERO - (T::ZERO - gap * time).exp_m1()) / gap
-        };
+        if gap == T::ZERO {
+            let x = parent_rate * time;
+            let decay = (T::ZERO - x).exp();
+            let factor = if decay == T::ZERO && x > T::ZERO {
+                T::ZERO
+            } else {
+                decay * x
+            };
+            return Dimensionless::from_base(initial.into_base() * factor);
+        }
+        let growth = parent_rate * (T::ZERO - (T::ZERO - gap * time).exp_m1()) / gap;
         Dimensionless::from_base(initial.into_base() * (T::ZERO - slower * time).exp() * growth)
     }
 }
