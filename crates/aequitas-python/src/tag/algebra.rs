@@ -50,10 +50,10 @@ impl DimensionTag {
     ///
     /// Returns [`TagOverflow`] when an exponent product leaves `i8`.
     pub fn powi(self, exponent: i8) -> Result<Self, TagOverflow> {
-        self.powi_i32(i32::from(exponent))
+        self.powi_checked(i32::from(exponent))
     }
 
-    pub(crate) fn powi_i32(self, exponent: i32) -> Result<Self, TagOverflow> {
+    pub(crate) fn powi_checked(self, exponent: i32) -> Result<Self, TagOverflow> {
         let axes = self.exponents();
         let mut scaled = [0_i8; AXES];
         for (axis, slot) in scaled.iter_mut().enumerate() {

@@ -10,7 +10,7 @@ use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 use crate::quantity::extract_quantity;
 use crate::tag::SemanticTag;
 
-fn hash_f64(value: f64) -> u64 {
+fn hash_scalar(value: f64) -> u64 {
     if value == 0.0 {
         0.0_f64.to_bits()
     } else {
@@ -18,7 +18,7 @@ fn hash_f64(value: f64) -> u64 {
     }
 }
 
-fn eq_f64(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
+fn equal_values(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
     match op {
         CompareOp::Eq => {
             let eq = matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal));
@@ -84,7 +84,7 @@ impl PyAmplitudeLevel {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_f64(slf.get().0.in_unit::<Neper>()).rotate_left(7) ^ 1
+        hash_scalar(slf.get().0.in_unit::<Neper>()).rotate_left(7) ^ 1
     }
 
     fn __richcmp__(
@@ -95,7 +95,7 @@ impl PyAmplitudeLevel {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        eq_f64(
+        equal_values(
             other.py(),
             slf.get().0.in_unit::<Neper>(),
             rhs.0.in_unit::<Neper>(),
@@ -158,7 +158,7 @@ impl PyPowerLevel {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_f64(slf.get().0.in_unit::<Decibel>()).rotate_left(7) ^ 2
+        hash_scalar(slf.get().0.in_unit::<Decibel>()).rotate_left(7) ^ 2
     }
 
     fn __richcmp__(
@@ -169,7 +169,7 @@ impl PyPowerLevel {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        eq_f64(
+        equal_values(
             other.py(),
             slf.get().0.in_unit::<Decibel>(),
             rhs.0.in_unit::<Decibel>(),

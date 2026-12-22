@@ -358,7 +358,7 @@ impl PyQuantity {
             .map_err(|_| PyValueError::new_err(format!("exponent {exponent} is out of range")))?;
         let tag = self
             .tag()
-            .powi_i32(power)
+            .powi_checked(power)
             .map_err(|error| PyValueError::new_err(error.to_string()))?;
         if power < 0 && self.base_value() == 0.0 {
             return Err(PyZeroDivisionError::new_err(

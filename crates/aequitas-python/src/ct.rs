@@ -9,7 +9,7 @@ fn invalid_coordinate() -> PyErr {
     PyValueError::new_err("CT coordinate or arithmetic result must be finite")
 }
 
-fn hash_f64(value: f64) -> u64 {
+fn hash_scalar(value: f64) -> u64 {
     if value == 0.0 {
         0.0_f64.to_bits()
     } else {
@@ -17,7 +17,7 @@ fn hash_f64(value: f64) -> u64 {
     }
 }
 
-fn cmp_f64(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
+fn compare_values(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
     let result = match op {
         CompareOp::Eq => matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal)),
         CompareOp::Ne => !matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal)),
@@ -85,7 +85,7 @@ impl PyStandardHu {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_f64(slf.get().0.into_hu()).rotate_left(7) ^ 1
+        hash_scalar(slf.get().0.into_hu()).rotate_left(7) ^ 1
     }
 
     fn __richcmp__(
@@ -96,7 +96,7 @@ impl PyStandardHu {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        cmp_f64(other.py(), slf.get().0.into_hu(), rhs.0.into_hu(), op)
+        compare_values(other.py(), slf.get().0.into_hu(), rhs.0.into_hu(), op)
     }
 }
 
@@ -169,7 +169,7 @@ impl PyHuDifference {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_f64(slf.get().0.into_hu()).rotate_left(7) ^ 2
+        hash_scalar(slf.get().0.into_hu()).rotate_left(7) ^ 2
     }
 
     fn __richcmp__(
@@ -180,7 +180,7 @@ impl PyHuDifference {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        cmp_f64(other.py(), slf.get().0.into_hu(), rhs.0.into_hu(), op)
+        compare_values(other.py(), slf.get().0.into_hu(), rhs.0.into_hu(), op)
     }
 }
 
@@ -224,7 +224,7 @@ impl PyShiftedCtNumber {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_f64(slf.get().0.into_number()).rotate_left(7) ^ 3
+        hash_scalar(slf.get().0.into_number()).rotate_left(7) ^ 3
     }
 
     fn __richcmp__(
@@ -235,7 +235,7 @@ impl PyShiftedCtNumber {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        cmp_f64(
+        compare_values(
             other.py(),
             slf.get().0.into_number(),
             rhs.0.into_number(),
