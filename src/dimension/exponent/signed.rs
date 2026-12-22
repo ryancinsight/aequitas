@@ -31,6 +31,58 @@ pub struct Positive<N>(PhantomData<N>);
 /// ```
 pub struct Negative<N>(PhantomData<N>);
 
+impl<N> Copy for Positive<N> {}
+impl<N> Clone for Positive<N> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+impl<N> Default for Positive<N> {
+    fn default() -> Self {
+        Self(PhantomData)
+    }
+}
+impl<N> core::fmt::Debug for Positive<N> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("Positive")
+    }
+}
+impl<N> PartialEq for Positive<N> {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+impl<N> Eq for Positive<N> {}
+impl<N> core::hash::Hash for Positive<N> {
+    fn hash<H: core::hash::Hasher>(&self, _state: &mut H) {}
+}
+
+impl<N> Copy for Negative<N> {}
+impl<N> Clone for Negative<N> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+impl<N> Default for Negative<N> {
+    fn default() -> Self {
+        Self(PhantomData)
+    }
+}
+impl<N> core::fmt::Debug for Negative<N> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("Negative")
+    }
+}
+impl<N> PartialEq for Negative<N> {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+impl<N> Eq for Negative<N> {}
+impl<N> core::hash::Hash for Negative<N> {
+    fn hash<H: core::hash::Hasher>(&self, _state: &mut H) {}
+}
+
 #[doc(hidden)]
 pub trait CanonicalSigned: DimensionExponent {}
 

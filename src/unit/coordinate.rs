@@ -29,7 +29,7 @@ const fn is_affine_point(tag: SemanticTag) -> bool {
 }
 
 /// The role of the recorded coordinate.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum CoordinateKind {
     /// A linear quantity or an interval, converted using a scale alone.
     Linear,
@@ -44,7 +44,7 @@ pub enum CoordinateKind {
 /// unit expressions share an identity regardless of their display spelling.
 /// CT uses the standard HU frame, identified by the semantic tag, with an
 /// all-zero axis vector. The vector alone cannot identify that frame.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct CoordinateDescriptor {
     exponents: [i8; 7],
     semantics: SemanticTag,

@@ -188,6 +188,7 @@ crate::quantity_inventory! {
         PerCubicMeter: units::PerCubicMeter,
     },
     reciprocal_volume => ReciprocalVolume, dimensions::ReciprocalVolume {
+        PerCubicMeter: units::PerCubicMeter,
     },
     molar_concentration => MolarConcentration, dimensions::MolarConcentration {
         MicromolePerLiter: units::MicromolePerLiter,
@@ -241,9 +242,11 @@ crate::quantity_inventory! {
     },
     sample_rate => SampleRate, dimensions::SampleRate {
         Hertz: units::Hertz,
+        Kilohertz: units::Kilohertz,
+        Megahertz: units::Megahertz,
         PerSecond: units::PerSecond,
         SamplePerSecond: units::SamplePerSecond,
-        @prefixed Hertz: units::Hertz => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+        @prefixed Hertz: units::Hertz => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     body_mass_specific_dose_rate => BodyMassSpecificDoseRate, dimensions::BodyMassSpecificDoseRate {
         MicrogramPerKilogramMinute: units::MicrogramPerKilogramMinute,
@@ -320,6 +323,7 @@ crate::quantity_inventory! {
         Kilopascal: units::Kilopascal,
         Megapascal: units::Megapascal,
         Pascal: units::Pascal,
+        PoundPerSquareInch: units::PoundPerSquareInch,
         @prefixed Pascal: units::Pascal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     pressure_rate => PressureRate, dimensions::PressureRate {
@@ -362,6 +366,7 @@ crate::quantity_inventory! {
         PascalPerVolt: units::PascalPerVolt,
     },
     spring_stiffness => SpringStiffness, dimensions::SpringStiffness {
+        KilonewtonPerMeter: units::KilonewtonPerMeter,
         NewtonPerMeter: units::NewtonPerMeter,
     },
     damping_coefficient => DampingCoefficient, dimensions::DampingCoefficient {

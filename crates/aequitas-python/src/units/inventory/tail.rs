@@ -241,6 +241,7 @@ crate::quantity_inventory! {
     },
     energy_density => EnergyDensity, dimensions::EnergyDensity {
         JoulePerCubicMeter: units::JoulePerCubicMeter,
+        JoulePerMilliliter: units::JoulePerMilliliter,
     },
     volume_fraction => VolumeFraction, dimensions::VolumeFraction {
         One: units::One,
@@ -251,36 +252,52 @@ crate::quantity_inventory! {
         Percent: units::Percent,
     },
     reynolds_number => ReynoldsNumber, dimensions::ReynoldsNumber {
+        One: units::One,
     },
     dean_number => DeanNumber, dimensions::DeanNumber {
+        One: units::One,
     },
     womersley_number => WomersleyNumber, dimensions::WomersleyNumber {
+        One: units::One,
     },
     mach_number => MachNumber, dimensions::MachNumber {
+        One: units::One,
     },
     cavitation_number => CavitationNumber, dimensions::CavitationNumber {
+        One: units::One,
     },
     pressure_coefficient => PressureCoefficient, dimensions::PressureCoefficient {
+        One: units::One,
     },
     courant_number => CourantNumber, dimensions::CourantNumber {
+        One: units::One,
     },
     prandtl_number => PrandtlNumber, dimensions::PrandtlNumber {
+        One: units::One,
     },
     peclet_number => PecletNumber, dimensions::PecletNumber {
+        One: units::One,
     },
     strouhal_number => StrouhalNumber, dimensions::StrouhalNumber {
+        One: units::One,
     },
     weber_number => WeberNumber, dimensions::WeberNumber {
+        One: units::One,
     },
     deborah_number => DeborahNumber, dimensions::DeborahNumber {
+        One: units::One,
     },
     capillary_number => CapillaryNumber, dimensions::CapillaryNumber {
+        One: units::One,
     },
     wall_distance_plus => WallDistancePlus, dimensions::WallDistancePlus {
+        One: units::One,
     },
     wall_velocity_plus => WallVelocityPlus, dimensions::WallVelocityPlus {
+        One: units::One,
     },
     roughness_plus => RoughnessPlus, dimensions::RoughnessPlus {
+        One: units::One,
     },
     decadic_molar_attenuation_coefficient => DecadicMolarAttenuationCoefficient, dimensions::DecadicMolarAttenuation {
         LiterPerMoleCentimeter: units::LiterPerMoleCentimeter,
@@ -322,6 +339,7 @@ crate::quantity_inventory! {
         NewtonPerCubicMeter: units::NewtonPerCubicMeter,
     },
     normalized_frequency => NormalizedFrequency, dimensions::NormalizedFrequency {
+        One: units::One,
     },
     index_position => IndexPosition, dimensions::IndexPosition {
         One: units::One,

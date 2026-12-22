@@ -18,7 +18,7 @@
 //! Each value is read through `into_base`, which for these units is a plain
 //! value conversion rather than a scale, so the laws stay allocation-free.
 
-use core::ops::{Add, AddAssign, Sub};
+use core::ops::{Add, AddAssign, Sub, SubAssign};
 
 use crate::{quantity::Quantity, systems::si::dimensions};
 
@@ -79,6 +79,16 @@ macro_rules! affine_pair {
             #[inline]
             fn sub(self, rhs: Quantity<T, $interval>) -> Self::Output {
                 Self::from_base(self.value - rhs.into_base())
+            }
+        }
+
+        impl<T> SubAssign<Quantity<T, $interval>> for Quantity<T, $point>
+        where
+            T: SubAssign,
+        {
+            #[inline]
+            fn sub_assign(&mut self, rhs: Quantity<T, $interval>) {
+                self.value -= rhs.into_base();
             }
         }
     };

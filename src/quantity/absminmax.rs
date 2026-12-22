@@ -99,4 +99,25 @@ where
     pub fn max(self, other: Quantity<T, D>) -> Quantity<T, D> {
         Quantity::from_base(self.value.max(other.value))
     }
+
+    /// Restrict this quantity to the closed interval `[min, max]`.
+    #[inline]
+    #[must_use]
+    pub fn clamp(self, min: Quantity<T, D>, max: Quantity<T, D>) -> Quantity<T, D> {
+        self.max(min).min(max)
+    }
+
+    /// Whether the underlying scalar value is finite (neither infinite nor `NaN`).
+    #[inline]
+    #[must_use]
+    pub fn is_finite(&self) -> bool {
+        self.value.is_finite()
+    }
+
+    /// Whether the underlying scalar value is `NaN`.
+    #[inline]
+    #[must_use]
+    pub fn is_nan(&self) -> bool {
+        self.value.is_nan()
+    }
 }

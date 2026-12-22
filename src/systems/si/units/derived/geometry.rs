@@ -55,5 +55,5 @@ linear_units! {
     /// Cubic metre, the coherent SI unit of volume.
     CubicMeter, Volume, "m³", 1.0;
     /// Per cubic metre, the coherent SI unit of number density.
-    PerCubicMeter, NumberDensity, "m⁻³", 1.0;
+    PerCubicMeter, NumberDensity | ReciprocalVolume, "m⁻³", 1.0;
 }
