@@ -124,6 +124,27 @@ impl ShiftedCtNumber {
         CoordinateDescriptor::ct(SemanticTag::ShiftedCtNumber, Some(-STANDARD_TO_SHIFTED));
 }
 
+impl<T: core::fmt::Display> core::fmt::Display for StandardHu<T> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" HU")
+    }
+}
+
+impl<T: core::fmt::Display> core::fmt::Display for HuDifference<T> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" ΔHU")
+    }
+}
+
+impl<T: core::fmt::Display> core::fmt::Display for ShiftedCtNumber<T> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" CT")
+    }
+}
+
 impl<T: RealField> StandardHu<T> {
     /// Subtract two coordinates, rejecting an unrepresentable interval.
     #[inline]
@@ -182,6 +203,19 @@ impl<T: RealField> HuDifference<T> {
     #[must_use]
     pub fn checked_sub(self, other: Self) -> Option<Self> {
         Self::try_from_hu(self.0 - other.0)
+    }
+
+    /// Zero HU difference (`0 ΔHU`).
+    #[must_use]
+    pub fn zero() -> Self {
+        Self(T::ZERO)
+    }
+
+    /// Magnitude of this HU difference, preserving finiteness.
+    #[inline]
+    #[must_use]
+    pub fn abs(self) -> Self {
+        Self(self.0.abs())
     }
 
     /// Scale an interval by a dimensionless quantity, rejecting nonfinite results.

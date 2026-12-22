@@ -22,10 +22,38 @@ pub type PowerLevel<T = f64> = LogRatio<T, PowerRatio>;
 /// let invalid = amplitude.in_unit::<Decibel>();
 /// ```
 #[repr(transparent)]
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug)]
 pub struct LogRatio<T, Kind> {
     pub(super) log: T,
     kind: PhantomData<Kind>,
+}
+
+impl<T: PartialEq, Kind> PartialEq for LogRatio<T, Kind> {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.log == other.log
+    }
+}
+
+impl<T: PartialOrd, Kind> PartialOrd for LogRatio<T, Kind> {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        self.log.partial_cmp(&other.log)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<T: serde::Serialize, Kind> serde::Serialize for LogRatio<T, Kind> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.log.serialize(serializer)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de, T: serde::Deserialize<'de>, Kind> serde::Deserialize<'de> for LogRatio<T, Kind> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        T::deserialize(deserializer).map(Self::from_natural_log)
+    }
 }
 
 impl<T, Kind> LogRatio<T, Kind> {
@@ -35,6 +63,47 @@ impl<T, Kind> LogRatio<T, Kind> {
             log,
             kind: PhantomData,
         }
+    }
+
+    /// Borrow the stored natural logarithm of the kind's ratio.
+    #[inline]
+    #[must_use]
+    pub const fn as_natural_log(&self) -> &T {
+        &self.log
+    }
+
+    /// Consume this level and return the stored natural logarithm.
+    #[inline]
+    #[must_use]
+    pub fn into_natural_log(self) -> T {
+        self.log
+    }
+}
+
+impl<T: core::ops::Neg<Output = T>, Kind> core::ops::Neg for LogRatio<T, Kind> {
+    type Output = Self;
+
+    #[inline]
+    fn neg(self) -> Self::Output {
+        Self::from_natural_log(-self.log)
+    }
+}
+
+impl<T: core::ops::Add<Output = T>, Kind> core::ops::Add for LogRatio<T, Kind> {
+    type Output = Self;
+
+    #[inline]
+    fn add(self, rhs: Self) -> Self::Output {
+        Self::from_natural_log(self.log + rhs.log)
+    }
+}
+
+impl<T: core::ops::Sub<Output = T>, Kind> core::ops::Sub for LogRatio<T, Kind> {
+    type Output = Self;
+
+    #[inline]
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self::from_natural_log(self.log - rhs.log)
     }
 }
 

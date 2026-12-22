@@ -94,7 +94,10 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
       - name: Feature check
-        run: cargo check --locked --no-default-features
+        run: |
+          cargo check --locked --no-default-features
+          cargo check --locked --no-default-features --features serde
+          cargo check --locked -p aequitas-runtime --no-default-features
       # `--workspace` on every gate that must cover the binding crate:
       # `default-members` keeps a bare cargo command on the no_std law crate,
       # so without it these steps never compiled, linted or tested

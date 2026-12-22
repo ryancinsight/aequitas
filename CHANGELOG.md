@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.13.2 (Python 0.6.2)
+
+Additive ergonomics, missing unit registrations, domain completeness, and CI
+hardening.
+
+### Added
+- [patch] Affine `SubAssign<Interval>` for `ThermodynamicTemperature`,
+  `Position`, `AbsolutePressure`, and `IndexPosition`.
+- [patch] `Position::{from_origin, offset_from_origin}`,
+  `IndexOffset::from_value`, and index-space algebra (`IndexOffset /
+  IndexOffset`, `GridSpacing / GridSpacing`, `Dimensionless` scaling, and
+  `GridSpacing * GridSpacing -> Area`).
+- [patch] `Hash` on `Quantity<T, D>`, `CoordinateKind`, and
+  `CoordinateDescriptor`; structural marker trait impls on `Dimension` and
+  native exponent types (`Zero`, `Bit0`, `Bit1`, `Positive`, `Negative`).
+- [patch] `Clone`, `LowerExp`, and `UpperExp` on `UnitDisplay` and
+  `AffineDisplay`, plus `Quantity::{display, display_affine}`. (`Copy` impls
+  are deferred to `0.14.0` to satisfy `cargo-semver-checks`'s
+  `copy_impl_added` lint.)
+- [patch] `Quantity::{clamp, is_finite, is_nan}` and `Sum` for additive
+  `Quantity<T, D>`.
+- [patch] Missing `LinearUnit` registrations: `PerCubicMeter` on
+  `ReciprocalVolume`; `Kilohertz`/`Megahertz` on `SampleRate`;
+  `JoulePerMilliliter` on `EnergyDensity`; `KilonewtonPerMeter` on
+  `SpringStiffness`; `PoundPerSquareInch` on `ElasticModulus`; and `One` on
+  `NormalizedFrequency` plus all 16 tagged dimensionless groups (regenerating
+  `aequitas-python` inventories and stubs → `0.6.2`).
+- [patch] `LogRatio::{as_natural_log, into_natural_log}`,
+  `LogRatioPerLength::from_reciprocal_length`, and `Neg`/`Add`/`Sub`/
+  `PartialOrd`/`serde` on `LogRatio`, `LogRatioPerLength`, and
+  `LogRatioPerLengthPerFrequency`.
+- [patch] `Display` and `HuDifference::{zero, abs}` in `systems::ct`.
+
+### Changed
+- [patch] CI checks `aequitas --no-default-features --features serde` and
+  `aequitas-runtime --no-default-features`; `conformance-repair.yml` installs
+  the pinned Rust toolchain.
+
 ## Runtime 0.5.1 & Python 0.6.1
 
 Patch releases for `aequitas-runtime` and `aequitas-python` fixing confirmed

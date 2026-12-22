@@ -21,10 +21,65 @@ use super::{AmplitudeLevel, AmplitudeRatio, LogRatio, PowerLevel, PowerRatio};
 
 /// Level per length, stored as the kind's natural logarithm per metre.
 #[repr(transparent)]
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug)]
 pub struct LogRatioPerLength<T, Kind> {
     pub(super) per_metre: T,
     kind: PhantomData<Kind>,
+}
+
+impl<T: PartialEq, Kind> PartialEq for LogRatioPerLength<T, Kind> {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.per_metre == other.per_metre
+    }
+}
+
+impl<T: PartialOrd, Kind> PartialOrd for LogRatioPerLength<T, Kind> {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        self.per_metre.partial_cmp(&other.per_metre)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<T: serde::Serialize, Kind> serde::Serialize for LogRatioPerLength<T, Kind> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.per_metre.serialize(serializer)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de, T: serde::Deserialize<'de>, Kind> serde::Deserialize<'de> for LogRatioPerLength<T, Kind> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        T::deserialize(deserializer).map(Self::from_per_metre)
+    }
+}
+
+impl<T: core::ops::Neg<Output = T>, Kind> core::ops::Neg for LogRatioPerLength<T, Kind> {
+    type Output = Self;
+
+    #[inline]
+    fn neg(self) -> Self::Output {
+        Self::from_per_metre(-self.per_metre)
+    }
+}
+
+impl<T: core::ops::Add<Output = T>, Kind> core::ops::Add for LogRatioPerLength<T, Kind> {
+    type Output = Self;
+
+    #[inline]
+    fn add(self, rhs: Self) -> Self::Output {
+        Self::from_per_metre(self.per_metre + rhs.per_metre)
+    }
+}
+
+impl<T: core::ops::Sub<Output = T>, Kind> core::ops::Sub for LogRatioPerLength<T, Kind> {
+    type Output = Self;
+
+    #[inline]
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self::from_per_metre(self.per_metre - rhs.per_metre)
+    }
 }
 
 /// Attenuation coefficient. The same type as [`LogRatioPerLength`].
@@ -132,6 +187,13 @@ impl<T: UnitScalar + RealField> LogRatioPerLength<T, AmplitudeRatio> {
     #[must_use]
     pub fn as_reciprocal_length(self) -> Quantity<T, ReciprocalLength> {
         Quantity::from_base(self.per_metre)
+    }
+
+    /// Construct an amplitude attenuation coefficient from nepers per metre.
+    #[inline]
+    #[must_use]
+    pub fn from_reciprocal_length(value: Quantity<T, ReciprocalLength>) -> Self {
+        Self::from_per_metre(value.into_base())
     }
 }
 

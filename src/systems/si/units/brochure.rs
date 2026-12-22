@@ -2,7 +2,27 @@
 
 linear_units! {
     /// Unit one, the identity in the algebra of SI units.
-    One, Dimensionless | VolumeFraction | IndexPosition | IndexOffset, "1", 1.0;
+    One, Dimensionless
+        | VolumeFraction
+        | IndexPosition
+        | IndexOffset
+        | NormalizedFrequency
+        | ReynoldsNumber
+        | DeanNumber
+        | WomersleyNumber
+        | MachNumber
+        | CavitationNumber
+        | PressureCoefficient
+        | CourantNumber
+        | PrandtlNumber
+        | PecletNumber
+        | StrouhalNumber
+        | WeberNumber
+        | DeborahNumber
+        | CapillaryNumber
+        | WallDistancePlus
+        | WallVelocityPlus
+        | RoughnessPlus, "1", 1.0;
     /// Steradian, the solid angle subtended by an area equal to the radius squared.
     Steradian, SolidAngle, "sr", 1.0;
     /// Weber, one volt second.

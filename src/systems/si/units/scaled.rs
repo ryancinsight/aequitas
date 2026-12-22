@@ -9,7 +9,7 @@ linear_units! {
     /// mistaken for a bare scalar or for radians once it is inside a `Quantity`.
     Degree, Angle, "deg", core::f64::consts::PI / 180.0;
     /// Joule per millilitre, a scaled energy-per-volume unit.
-    JoulePerMilliliter, EnergyPerVolume, "J/ml", 1.0e6;
+    JoulePerMilliliter, EnergyPerVolume | EnergyDensity, "J/ml", 1.0e6;
     /// Millimetre.
     Millimeter, Length | Position | GridSpacing, "mm", 1.0e-3;
     /// Nanometre.
@@ -33,9 +33,9 @@ linear_units! {
     /// Square centimetre per gram.
     SquareCentimeterPerGram, AreaPerMass, "cm²/g", 1.0e-1;
     /// Kilohertz.
-    Kilohertz, Frequency, "kHz", 1.0e3;
+    Kilohertz, Frequency | SampleRate, "kHz", 1.0e3;
     /// Megahertz.
-    Megahertz, Frequency, "MHz", 1.0e6;
+    Megahertz, Frequency | SampleRate, "MHz", 1.0e6;
     /// Kilopascal.
     Kilopascal, Pressure | Stress | ElasticModulus | AbsolutePressure | PressureDifference, "kPa",
         1.0e3;
@@ -53,7 +53,7 @@ linear_units! {
     /// Pound per square inch: 1 lbf is exactly 0.45359237 kg times standard
     /// gravity 9.80665 m/s² (= 4.4482216152605 N) and 1 in is exactly 0.0254 m,
     /// so 1 psi is that force over the square inch (= 6894.757293168... Pa).
-    PoundPerSquareInch, Pressure | Stress | AbsolutePressure | PressureDifference, "psi",
+    PoundPerSquareInch, Pressure | Stress | ElasticModulus | AbsolutePressure | PressureDifference, "psi",
         (0.453_592_37 * 9.806_65) / (Inch::SCALE * Inch::SCALE);
     /// Conventional millimetre of mercury: the pressure of a 1 mm column of
     /// mercury with conventional density 13 595.1 kg/m³ under standard gravity

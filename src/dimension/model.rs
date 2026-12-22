@@ -73,7 +73,6 @@ pub struct OpticalPowerSemantics;
 /// substance, and luminous intensity. The semantic marker occupies no storage
 /// and is normalized by dimensional multiplication and division (except
 /// index-space markers, whose rules live in `systems::si::laws::index`).
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct Dimension<
     Length,
     Mass,
@@ -99,6 +98,42 @@ pub struct Dimension<
         Semantics,
     )>,
 );
+
+impl<L, M, T, I, Th, N, J, S> Copy for Dimension<L, M, T, I, Th, N, J, S> {}
+
+impl<L, M, T, I, Th, N, J, S> Clone for Dimension<L, M, T, I, Th, N, J, S> {
+    #[inline]
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<L, M, T, I, Th, N, J, S> Default for Dimension<L, M, T, I, Th, N, J, S> {
+    #[inline]
+    fn default() -> Self {
+        Self(PhantomData)
+    }
+}
+
+impl<L, M, T, I, Th, N, J, S> core::fmt::Debug for Dimension<L, M, T, I, Th, N, J, S> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("Dimension")
+    }
+}
+
+impl<L, M, T, I, Th, N, J, S> PartialEq for Dimension<L, M, T, I, Th, N, J, S> {
+    #[inline]
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+impl<L, M, T, I, Th, N, J, S> Eq for Dimension<L, M, T, I, Th, N, J, S> {}
+
+impl<L, M, T, I, Th, N, J, S> core::hash::Hash for Dimension<L, M, T, I, Th, N, J, S> {
+    #[inline]
+    fn hash<H: core::hash::Hasher>(&self, _state: &mut H) {}
+}
 
 /// Semantic marker for activity.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]

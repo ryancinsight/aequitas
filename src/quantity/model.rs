@@ -97,3 +97,10 @@ impl<T: Ord, D> Ord for Quantity<T, D> {
         self.value.cmp(&other.value)
     }
 }
+
+impl<T: core::hash::Hash, D> core::hash::Hash for Quantity<T, D> {
+    #[inline]
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        self.value.hash(state);
+    }
+}

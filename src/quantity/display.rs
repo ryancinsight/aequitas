@@ -49,6 +49,16 @@ impl<'a, T, D, U> UnitDisplay<'a, T, D, U> {
     }
 }
 
+impl<T, D, U> Clone for UnitDisplay<'_, T, D, U> {
+    #[inline]
+    fn clone(&self) -> Self {
+        Self {
+            quantity: self.quantity,
+            unit: core::marker::PhantomData,
+        }
+    }
+}
+
 impl<T, D, U> fmt::Display for UnitDisplay<'_, T, D, U>
 where
     T: UnitScalar + fmt::Display,
@@ -57,6 +67,32 @@ where
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let value = self.quantity.in_unit::<U>();
         fmt::Display::fmt(&value, formatter)?;
+        formatter.write_str(" ")?;
+        U::fmt_symbol(formatter)
+    }
+}
+
+impl<T, D, U> fmt::LowerExp for UnitDisplay<'_, T, D, U>
+where
+    T: UnitScalar + fmt::LowerExp,
+    U: Unit<D>,
+{
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let value = self.quantity.in_unit::<U>();
+        fmt::LowerExp::fmt(&value, formatter)?;
+        formatter.write_str(" ")?;
+        U::fmt_symbol(formatter)
+    }
+}
+
+impl<T, D, U> fmt::UpperExp for UnitDisplay<'_, T, D, U>
+where
+    T: UnitScalar + fmt::UpperExp,
+    U: Unit<D>,
+{
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let value = self.quantity.in_unit::<U>();
+        fmt::UpperExp::fmt(&value, formatter)?;
         formatter.write_str(" ")?;
         U::fmt_symbol(formatter)
     }
@@ -95,6 +131,16 @@ impl<'a, T, D, U> AffineDisplay<'a, T, D, U> {
     }
 }
 
+impl<T, D, U> Clone for AffineDisplay<'_, T, D, U> {
+    #[inline]
+    fn clone(&self) -> Self {
+        Self {
+            quantity: self.quantity,
+            unit: core::marker::PhantomData,
+        }
+    }
+}
+
 impl<T, D, U> fmt::Display for AffineDisplay<'_, T, D, U>
 where
     T: UnitScalar + RealField + fmt::Display,
@@ -105,6 +151,48 @@ where
         fmt::Display::fmt(&value, formatter)?;
         formatter.write_str(" ")?;
         formatter.write_str(U::SYMBOL)
+    }
+}
+
+impl<T, D, U> fmt::LowerExp for AffineDisplay<'_, T, D, U>
+where
+    T: UnitScalar + RealField + fmt::LowerExp,
+    U: AffineUnit<D>,
+{
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let value = self.quantity.in_affine_unit::<U>();
+        fmt::LowerExp::fmt(&value, formatter)?;
+        formatter.write_str(" ")?;
+        formatter.write_str(U::SYMBOL)
+    }
+}
+
+impl<T, D, U> fmt::UpperExp for AffineDisplay<'_, T, D, U>
+where
+    T: UnitScalar + RealField + fmt::UpperExp,
+    U: AffineUnit<D>,
+{
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let value = self.quantity.in_affine_unit::<U>();
+        fmt::UpperExp::fmt(&value, formatter)?;
+        formatter.write_str(" ")?;
+        formatter.write_str(U::SYMBOL)
+    }
+}
+
+impl<T, D> Quantity<T, D> {
+    /// Wrap this quantity for formatting in linear unit `U`.
+    #[inline]
+    #[must_use]
+    pub fn display<U>(&self, unit: U) -> UnitDisplay<'_, T, D, U> {
+        UnitDisplay::new(self, unit)
+    }
+
+    /// Wrap this quantity for formatting in affine unit `U`.
+    #[inline]
+    #[must_use]
+    pub fn display_affine<U>(&self, unit: U) -> AffineDisplay<'_, T, D, U> {
+        AffineDisplay::new(self, unit)
     }
 }
 

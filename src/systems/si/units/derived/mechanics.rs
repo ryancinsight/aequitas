@@ -29,7 +29,7 @@ linear_units! {
     /// Newton per metre, the coherent SI unit of surface tension.
     NewtonPerMeter, SurfaceTension | SpringStiffness | ForcePerLength, "N/m", 1.0;
     /// Kilonewton per metre, one thousand newtons per metre (line load).
-    KilonewtonPerMeter, ForcePerLength, "kN/m", 1_000.0;
+    KilonewtonPerMeter, ForcePerLength | SpringStiffness, "kN/m", 1_000.0;
     /// Newton per cubic metre, the coherent SI unit of body-force density.
     NewtonPerCubicMeter, ForcePerVolume, "N/m³", 1.0;
     /// Kilonewton per cubic metre, one thousand newtons per cubic metre.

@@ -8,6 +8,7 @@
 //! affine scale, and its relations to a temperature difference live in
 //! `affine`.
 
+use core::iter::Sum;
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
 use crate::{
@@ -88,5 +89,25 @@ where
     #[inline]
     fn sub_assign(&mut self, rhs: Self) {
         self.value -= rhs.value;
+    }
+}
+
+impl<T, D> Sum for Quantity<T, D>
+where
+    D: AdditiveDimension,
+    T: Default + Add<Output = T>,
+{
+    fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::from_base(T::default()), |acc, item| acc + item)
+    }
+}
+
+impl<'a, T, D> Sum<&'a Self> for Quantity<T, D>
+where
+    D: AdditiveDimension,
+    T: Copy + Default + Add<Output = T> + 'a,
+{
+    fn sum<I: Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.copied().sum()
     }
 }

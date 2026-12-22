@@ -39,10 +39,73 @@ use super::{AmplitudeRatio, LogRatioPerLength, PowerRatio};
 /// let _ = slope.in_unit::<NeperPerMeterHertz>();
 /// ```
 #[repr(transparent)]
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug)]
 pub struct LogRatioPerLengthPerFrequency<T, Kind> {
     per_metre_hertz: T,
     kind: PhantomData<Kind>,
+}
+
+impl<T: PartialEq, Kind> PartialEq for LogRatioPerLengthPerFrequency<T, Kind> {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.per_metre_hertz == other.per_metre_hertz
+    }
+}
+
+impl<T: PartialOrd, Kind> PartialOrd for LogRatioPerLengthPerFrequency<T, Kind> {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        self.per_metre_hertz.partial_cmp(&other.per_metre_hertz)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<T: serde::Serialize, Kind> serde::Serialize for LogRatioPerLengthPerFrequency<T, Kind> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.per_metre_hertz.serialize(serializer)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de, T: serde::Deserialize<'de>, Kind> serde::Deserialize<'de>
+    for LogRatioPerLengthPerFrequency<T, Kind>
+{
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        T::deserialize(deserializer).map(Self::from_per_metre_hertz)
+    }
+}
+
+impl<T: core::ops::Neg<Output = T>, Kind> core::ops::Neg
+    for LogRatioPerLengthPerFrequency<T, Kind>
+{
+    type Output = Self;
+
+    #[inline]
+    fn neg(self) -> Self::Output {
+        Self::from_per_metre_hertz(-self.per_metre_hertz)
+    }
+}
+
+impl<T: core::ops::Add<Output = T>, Kind> core::ops::Add
+    for LogRatioPerLengthPerFrequency<T, Kind>
+{
+    type Output = Self;
+
+    #[inline]
+    fn add(self, rhs: Self) -> Self::Output {
+        Self::from_per_metre_hertz(self.per_metre_hertz + rhs.per_metre_hertz)
+    }
+}
+
+impl<T: core::ops::Sub<Output = T>, Kind> core::ops::Sub
+    for LogRatioPerLengthPerFrequency<T, Kind>
+{
+    type Output = Self;
+
+    #[inline]
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self::from_per_metre_hertz(self.per_metre_hertz - rhs.per_metre_hertz)
+    }
 }
 
 /// Linear attenuation slope. The same type as [`LogRatioPerLengthPerFrequency`].
