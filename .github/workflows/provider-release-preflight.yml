@@ -23,6 +23,7 @@ jobs:
     outputs:
       packages: ${{ steps.versions.outputs.packages }}
       core_version: ${{ steps.versions.outputs.core_version }}
+      msrv: ${{ steps.versions.outputs.msrv }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -58,10 +59,14 @@ jobs:
                   changed.append(new["name"])
                   if path == "Cargo.toml":
                       core_version = new["version"]
+          core_manifest = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]
+          raw_msrv = core_manifest["rust-version"]
+          msrv = f"{raw_msrv}.0" if len(raw_msrv.split(".")) == 2 else raw_msrv
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print(f"packages={','.join(changed)}", file=output)
               print(f"core_version={core_version}", file=output)
-          print("Changed package versions:", changed)
+              print(f"msrv={msrv}", file=output)
+          print("Changed package versions:", changed, "MSRV:", msrv)
           PY
 
   registry-semver:
@@ -82,24 +87,25 @@ jobs:
     env:
       VERSION: ${{ needs.scope.outputs.core_version }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      MSRV: ${{ needs.scope.outputs.msrv }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Install declared Rust floor
-        run: rustup toolchain install 1.95.0 --profile minimal
+        run: rustup toolchain install "$MSRV" --profile minimal
       - name: Verify locked package and isolated archive consumer
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           test -z "$(git status --porcelain)"
-          rustc +1.95.0 --version --verbose
+          rustc "+$MSRV" --version --verbose
           root="$(mktemp -d)"
           trap 'rm -rf "$root"' EXIT
           export CARGO_TARGET_DIR="$root/package-target"
-          cargo +1.95.0 package --locked -p aequitas
+          cargo "+$MSRV" package --locked -p aequitas
           archive="$CARGO_TARGET_DIR/package/aequitas-$VERSION.crate"
           sha256sum "$archive"
           mkdir "$root/extracted" "$root/consumer"
@@ -129,8 +135,8 @@ jobs:
           export CARGO_HOME="$root/consumer-home"
           export CARGO_TARGET_DIR="$root/consumer-target"
           cd "$root/consumer"
-          cargo +1.95.0 generate-lockfile
-          cargo +1.95.0 run --locked
+          cargo "+$MSRV" generate-lockfile
+          cargo "+$MSRV" run --locked
           python3 - "$VERSION" <<'PY'
           import pathlib
           import sys
@@ -148,4 +154,4 @@ jobs:
           print("Archive consumer: exact provider version, registry-only dependencies")
           PY
           sha256sum Cargo.lock
-          cargo +1.95.0 tree --locked
+          cargo "+$MSRV" tree --locked

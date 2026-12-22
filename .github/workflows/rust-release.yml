@@ -46,8 +46,6 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print(f"channel={channel}", file=output)
       - uses: dtolnay/rust-toolchain@a5f673d0ba8626c3977bb416a1612774bc82181b
-        with:
-          toolchain: ${{ steps.rust.outputs.channel }}
       - name: Verify dependency identities and discover SemVer packages
         id: workspace
         shell: bash
@@ -65,7 +63,10 @@ jobs:
     needs: workspace
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      startsWith(github.event.release.tag_name, 'crate-')
+      startsWith(github.event.release.tag_name, 'crate-') ||
+      startsWith(github.event.release.tag_name, 'aequitas-v') ||
+      startsWith(github.event.release.tag_name, 'aequitas-runtime-v') ||
+      startsWith(github.event.release.tag_name, 'aequitas-python-v')
     uses: ryancinsight/atlas/.github/workflows/semver-gate.yml@50802ef4c975bdb1e668b94a700d8310f0348e9c
     with:
       release-gate: true
@@ -80,7 +81,10 @@ jobs:
     # closed, so a legacy tag would go from a silent skip to a red run.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      startsWith(github.event.release.tag_name, 'crate-')
+      startsWith(github.event.release.tag_name, 'crate-') ||
+      startsWith(github.event.release.tag_name, 'aequitas-v') ||
+      startsWith(github.event.release.tag_name, 'aequitas-runtime-v') ||
+      startsWith(github.event.release.tag_name, 'aequitas-python-v')
     # Body owned once by Atlas (ADR 0035), pinned by SHA like any action.
     uses: ryancinsight/atlas/.github/workflows/crates-publish.yml@4c31dd753f06dd93b4c04798cf781df253e3e532
     permissions:
