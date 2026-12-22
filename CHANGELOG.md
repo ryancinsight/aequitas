@@ -44,6 +44,11 @@
   `SecondMomentOfArea` (`m⁴`), `BeamFlexuralRigidity` (`N·m²`), and
   `ElasticModulus::beam_flexural_rigidity` (#275).
 
+### Fixed
+- [patch] Named and prefixed units expose `SCALE` and `SYMBOL` without a
+  dimension annotation. Qualified `LinearUnit<D>` constants still read the
+  same values (#279, ryancinsight/gaia#397).
+
 ### Breaking
 - [major, breaking] Blanket `MultiplyDimension` and `DivideDimension` impls
   in `src/dimension/algebra.rs` now require `NormalizingSemantics` on both

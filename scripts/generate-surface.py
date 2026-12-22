@@ -29,20 +29,12 @@ QUANTITY_RE = re.compile(
     r"^pub type (?P<name>\w+)<T = f64> =\s+Quantity<T, dimensions::(?P<dimension>\w+)>;",
     re.MULTILINE,
 )
-UNIT_IMPL_RE = re.compile(
-    r"impl LinearUnit<dimensions::(?P<dimension>\w+)> for (?P<unit>\w+)"
-)
-# `share_scale!` copies an existing LinearUnit onto more dimensions. The
-# expansion is not text the impl regex can see, so the invocation is parsed
-# on its own. The source dimension already has a literal impl.
-SHARE_SCALE_RE = re.compile(
-    r"^share_scale!\(\s*(?P<unit>\w+)\s*,\s*dimensions::\w+\s*,(?P<rest>.*?)\);",
-    re.M | re.S,
-)
-SHARE_DIM_RE = re.compile(r"dimensions::(?P<dimension>\w+)")
-# Each catalog declaration expands its sealed marker and canonical LinearUnit.
+# The first dimension also drives compound expressions. All dimensions
+# listed on a row expose the same marker in the linear binding inventory.
 LINEAR_CATALOG_RE = re.compile(r"^linear_units! \{(?P<entries>.*?)^}", re.M | re.S)
-LINEAR_CATALOG_UNIT_RE = re.compile(r"^    (?P<unit>\w+), (?P<dimension>\w+), ", re.M)
+LINEAR_CATALOG_UNIT_RE = re.compile(
+    r"^    (?P<unit>\w+),\s*(?P<dimensions>\w+(?:\s*\|\s*\w+)*)\s*,", re.M
+)
 # Affine units are a separate contract: the same marker may be affine for one
 # dimension and linear for another (a Celsius temperature and a Celsius
 # difference), so they are collected apart and emitted under `affine`.
@@ -87,18 +79,12 @@ def collect_units(root: Path) -> dict[str, list[str]]:
     unit_dir = root / "src" / "systems" / "si" / "units"
     for path in sorted(unit_dir.rglob("*.rs")):
         source = read(path)
-        for match in UNIT_IMPL_RE.finditer(source):
-            units.setdefault(match["dimension"], []).append(match["unit"])
-        for match in SHARE_SCALE_RE.finditer(source):
-            for dimension in SHARE_DIM_RE.finditer(match["rest"]):
-                markers = units.setdefault(dimension["dimension"], [])
-                if match["unit"] not in markers:
-                    markers.append(match["unit"])
         for catalog in LINEAR_CATALOG_RE.finditer(source):
             for match in LINEAR_CATALOG_UNIT_RE.finditer(catalog["entries"]):
-                units.setdefault(match["dimension"], []).append(match["unit"])
+                for dimension in match["dimensions"].split("|"):
+                    units.setdefault(dimension.strip(), []).append(match["unit"])
     if not units:
-        raise SystemExit("no LinearUnit impls matched: the impl form changed")
+        raise SystemExit("no linear unit declarations matched: the catalog form changed")
     for markers in units.values():
         markers.sort()
     return units

@@ -1,9 +1,6 @@
 //! Eligible roots for decimal and binary prefixes.
 
-use crate::unit::{
-    LinearUnit, UnitDimension,
-    private::{BinaryPrefixBase, DecimalPrefixBase},
-};
+use crate::unit::private::{BinaryPrefixBase, DecimalPrefixBase};
 
 use super::{
     Ampere, ArcsecondAs, AtomicMassUnit, Bar, Barn, Becquerel, Bit, Byte, Candela, Celsius,
@@ -16,7 +13,7 @@ macro_rules! prefix_bases {
     ($base:ident; $($unit:ident;)*) => {
         $(
             impl $base for $unit {
-                const SYMBOL: &'static str = <$unit as LinearUnit<<$unit as UnitDimension>::Dimension>>::SYMBOL;
+                const SYMBOL: &'static str = $unit::SYMBOL;
             }
         )*
     };
