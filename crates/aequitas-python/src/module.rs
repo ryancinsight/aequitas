@@ -29,6 +29,9 @@ fn _pyaequitas(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<crate::ct::PyShiftedCtNumber>()?;
     module.add_class::<crate::levels::PyAmplitudeLevel>()?;
     module.add_class::<crate::levels::PyPowerLevel>()?;
+    module.add_class::<crate::attenuation::PyAttenuationCoefficient>()?;
+    module.add_class::<crate::attenuation::PyAttenuationSlope>()?;
+    crate::constants::register(module)?;
     crate::quantity::classes::register(module)?;
     module.add_function(wrap_pyfunction!(quantity_names, module)?)?;
     module.add_function(wrap_pyfunction!(unit_symbols, module)?)?;

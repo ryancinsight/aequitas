@@ -412,10 +412,19 @@ INDEX_POINT = "IndexPosition"
 INDEX_PRODUCTS = {
     ("IndexOffset", "GridSpacing"): "Length",
     ("GridSpacing", "IndexOffset"): "Length",
+    ("GridSpacing", "GridSpacing"): "Area",
+    ("IndexOffset", "Dimensionless"): "IndexOffset",
+    ("Dimensionless", "IndexOffset"): "IndexOffset",
+    ("GridSpacing", "Dimensionless"): "GridSpacing",
+    ("Dimensionless", "GridSpacing"): "GridSpacing",
 }
 INDEX_QUOTIENTS = {
     ("Length", "GridSpacing"): "IndexOffset",
     ("Length", "IndexOffset"): "GridSpacing",
+    ("IndexOffset", "IndexOffset"): "Dimensionless",
+    ("GridSpacing", "GridSpacing"): "Dimensionless",
+    ("IndexOffset", "Dimensionless"): "IndexOffset",
+    ("GridSpacing", "Dimensionless"): "GridSpacing",
 }
 INDEX_NON_NORMALIZING = frozenset({INDEX_POINT, "IndexOffset", "GridSpacing"})
 NON_NORMALIZING = INDEX_NON_NORMALIZING | {"Position"}
@@ -447,6 +456,7 @@ def render_extension_stub(
                 for other in tags
                 if other not in NON_NORMALIZING and (t := combine(tag, tags[other], 1)) in named
             ]
+            products.extend((rhs, res) for (lhs, rhs), res in INDEX_PRODUCTS.items() if lhs == name)
             quotients = [
                 (other, named[t])
                 for other in tags
@@ -526,6 +536,8 @@ def render_package_stub(
         "from ._pyaequitas import (",
         "    AmplitudeLevel as AmplitudeLevel,",
         "    PowerLevel as PowerLevel,",
+        "    AttenuationCoefficient as AttenuationCoefficient,",
+        "    AttenuationSlope as AttenuationSlope,",
         "    StandardHu as StandardHu,",
         "    HuDifference as HuDifference,",
         "    ShiftedCtNumber as ShiftedCtNumber,",
@@ -537,6 +549,7 @@ def render_package_stub(
         "    Dimension as Dimension,",
         "    Quantity as Quantity,",
         "    base_value_of as base_value_of,",
+        "    constants as constants,",
         "    dimension_of as dimension_of,",
         "    quantity_names as quantity_names,",
         "    unit_symbols as unit_symbols,",

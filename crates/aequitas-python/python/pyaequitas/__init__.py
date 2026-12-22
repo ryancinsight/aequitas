@@ -32,6 +32,8 @@ from typing import Callable, Optional
 from ._pyaequitas import (
     AmplitudeLevel,
     PowerLevel,
+    AttenuationCoefficient,
+    AttenuationSlope,
     StandardHu,
     HuDifference,
     ShiftedCtNumber,
@@ -42,6 +44,7 @@ from ._pyaequitas import (
     UNITS,
     Quantity,
     base_value_of,
+    constants,
     dimension_of,
     quantity_names,
     unit_symbols,
@@ -50,6 +53,8 @@ from ._pyaequitas import (
 __all__ = [
     "AmplitudeLevel",
     "PowerLevel",
+    "AttenuationCoefficient",
+    "AttenuationSlope",
     "StandardHu",
     "HuDifference",
     "ShiftedCtNumber",
@@ -60,6 +65,7 @@ __all__ = [
     "UNITS",
     "Quantity",
     "base_value_of",
+    "constants",
     "dimension_of",
     "quantity_names",
     "unit_symbols",

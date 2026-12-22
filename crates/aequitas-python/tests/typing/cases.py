@@ -58,6 +58,10 @@ reference = aq.absolute_pressure(101_325.0, "Pa")
 gauge: aq.PressureDifference = reading - reference
 back: aq.AbsolutePressure = reference + gauge
 neg_radius: aq.Length = -radius
+pixel_area: aq.Area = aq.grid_spacing(0.5) * aq.grid_spacing(0.5)
+speed_of_light: aq.Velocity = aq.constants.SPEED_OF_LIGHT
+atten: aq.AttenuationCoefficient = aq.AttenuationCoefficient.from_reciprocal_length(aq.reciprocal_length(0.5))
+slope: aq.AttenuationSlope = aq.AttenuationSlope(0.5) + aq.AttenuationSlope(0.25)
 
 # --- MUST FAIL BELOW ---
 

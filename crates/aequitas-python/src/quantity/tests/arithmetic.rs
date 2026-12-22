@@ -304,7 +304,21 @@ fn index_offset_and_grid_spacing_follow_index_laws() {
 
         assert!(offset.__mul__(&offset_py).is_err());
         assert!(span.__mul__(&spacing_py).is_err());
-        assert!(offset.__truediv__(&offset_py).is_err());
+        let off_ratio = offset.__truediv__(&offset_py).expect("offset / offset");
+        assert_eq!(
+            off_ratio.tag(),
+            <dimensions::Dimensionless as TaggedDimension>::TAG
+        );
+        assert_exact(off_ratio.base_value(), 1.0);
+        let sp_ratio = spacing.__truediv__(&spacing_py).expect("spacing / spacing");
+        assert_eq!(
+            sp_ratio.tag(),
+            <dimensions::Dimensionless as TaggedDimension>::TAG
+        );
+        assert_exact(sp_ratio.base_value(), 1.0);
+        let pixel_area = spacing.__mul__(&spacing_py).expect("spacing * spacing");
+        assert_eq!(pixel_area.tag(), <dimensions::Area as TaggedDimension>::TAG);
+        assert_exact(pixel_area.base_value(), 0.25);
         assert!(offset.__rtruediv__(&one_f).is_err());
         assert!(spacing.__rtruediv__(&one_f).is_err());
         assert!(offset.reciprocal().is_err());

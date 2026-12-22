@@ -6,6 +6,8 @@ from typing import Dict, List, Optional
 from ._pyaequitas import (
     AmplitudeLevel as AmplitudeLevel,
     PowerLevel as PowerLevel,
+    AttenuationCoefficient as AttenuationCoefficient,
+    AttenuationSlope as AttenuationSlope,
     StandardHu as StandardHu,
     HuDifference as HuDifference,
     ShiftedCtNumber as ShiftedCtNumber,
@@ -17,6 +19,7 @@ from ._pyaequitas import (
     Dimension as Dimension,
     Quantity as Quantity,
     base_value_of as base_value_of,
+    constants as constants,
     dimension_of as dimension_of,
     quantity_names as quantity_names,
     unit_symbols as unit_symbols,

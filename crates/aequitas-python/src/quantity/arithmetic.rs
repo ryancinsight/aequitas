@@ -21,6 +21,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyAny, PyFloat, PyInt};
 
 use super::classes::Classed;
+use super::index::{combine_product, combine_quotient, is_index_point, is_non_normalizing};
 use super::model::PyQuantity;
 use super::wire::extract_quantity;
 use crate::consumer::carries_protocol;
@@ -160,67 +161,6 @@ impl Operand {
             Self::Scalar(scalar) => PyQuantity::from_base(scalar, DimensionTag::DIMENSIONLESS),
         }
     }
-}
-
-fn is_position(tag: DimensionTag) -> bool {
-    tag == dimensions::Position::TAG
-}
-
-fn is_index_point(tag: DimensionTag) -> bool {
-    tag == dimensions::IndexPosition::TAG
-}
-
-fn is_index_linear(tag: DimensionTag) -> bool {
-    tag == dimensions::IndexOffset::TAG || tag == dimensions::GridSpacing::TAG
-}
-
-fn is_non_normalizing(tag: DimensionTag) -> bool {
-    is_position(tag) || is_index_point(tag) || is_index_linear(tag)
-}
-
-fn combine_product(left: DimensionTag, right: DimensionTag) -> PyResult<DimensionTag> {
-    if is_position(left) || is_position(right) {
-        return Err(PyValueError::new_err("cannot multiply a position"));
-    }
-    if is_index_point(left) || is_index_point(right) {
-        return Err(PyValueError::new_err("cannot multiply an index position"));
-    }
-    if is_index_linear(left) || is_index_linear(right) {
-        let offset = dimensions::IndexOffset::TAG;
-        let spacing = dimensions::GridSpacing::TAG;
-        return if (left == offset && right == spacing) || (left == spacing && right == offset) {
-            Ok(dimensions::Length::TAG)
-        } else {
-            Err(PyValueError::new_err(
-                "index offset and grid spacing only multiply with each other to yield length",
-            ))
-        };
-    }
-    left.multiply(right)
-        .map_err(|error| PyValueError::new_err(error.to_string()))
-}
-
-fn combine_quotient(left: DimensionTag, right: DimensionTag) -> PyResult<DimensionTag> {
-    if is_position(left) || is_position(right) {
-        return Err(PyValueError::new_err("cannot divide a position"));
-    }
-    if is_index_point(left) || is_index_point(right) {
-        return Err(PyValueError::new_err("cannot divide an index position"));
-    }
-    if is_index_linear(left) || is_index_linear(right) {
-        let length = dimensions::Length::TAG;
-        let offset = dimensions::IndexOffset::TAG;
-        let spacing = dimensions::GridSpacing::TAG;
-        return match (left, right) {
-            (l, r) if l == length && r == spacing => Ok(offset),
-            (l, r) if l == length && r == offset => Ok(spacing),
-            _ => Err(PyValueError::new_err(
-                "index offset and grid spacing only divide length to yield their index-space partner",
-            )),
-        };
-    }
-    left.divide(right)
-        .map_err(|error| PyValueError::new_err(error.to_string()))
 }
 
 #[pymethods]

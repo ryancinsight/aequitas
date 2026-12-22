@@ -1,5 +1,20 @@
 # Changelog
 
+## Python 0.7.1
+
+Additive Python parity release for `aequitas-python` (crates.io and PyPI).
+
+### Added
+- [patch] Mirror `systems::si::laws::index` algebra in `aequitas-python` and
+  generated `.pyi` stubs (`IndexOffset / IndexOffset`, `GridSpacing /
+  GridSpacing`, `Dimensionless` scaling, and `GridSpacing * GridSpacing ->
+  Area`).
+- [patch] Add `+`, `-`, unary `-`, and ordering (`<`, `<=`, `>`, `>=`) on
+  `AmplitudeLevel` and `PowerLevel`.
+- [patch] Export `AttenuationCoefficient` (with `from_reciprocal_length`),
+  `AttenuationSlope`, and `pyaequitas.constants` (all 24 SI/CODATA 2022
+  constants as typed quantities).
+
 ## 0.14.0 (Runtime 0.6.0, Python 0.7.0)
 
 Breaking (pre-1.0 minor): tightens compile-time and runtime dimensional

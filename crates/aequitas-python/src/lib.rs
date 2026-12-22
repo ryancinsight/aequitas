@@ -24,6 +24,8 @@
 
 #![deny(missing_docs)]
 
+mod attenuation;
+mod constants;
 pub mod consumer;
 mod ct;
 mod levels;
