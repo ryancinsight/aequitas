@@ -49,10 +49,10 @@ impl<T: FloatElement> MolarEnergy<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         let t1_base = t1.into_base();
         let t2_base = t2.into_base();
-        // Divided one temperature at a time: 300 K · 310 K exceeds the range of
-        // a binary16 scalar.
+        // The temperatures are not multiplied together: 300 K · 310 K exceeds
+        // the range of a binary16 scalar.
         let exponent =
-            self.into_base() / gas.into_base() * ((t2_base - t1_base) / t1_base / t2_base);
+            self.into_base() / (gas.into_base() * t1_base) * ((t2_base - t1_base) / t2_base);
         Dimensionless::from_base(scaled_exp(known.into_base(), exponent))
     }
 }

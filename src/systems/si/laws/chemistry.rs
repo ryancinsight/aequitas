@@ -99,9 +99,9 @@ impl<T: FloatElement> ThermodynamicTemperature<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         let t = self.into_base();
         let dt = T::from_f64(10.0);
-        // Divided one temperature at a time: 300 K · 310 K exceeds the range of
-        // a binary16 scalar.
-        let exponent = activation_energy.into_base() / gas.into_base() * (dt / t / (t + dt));
+        // The temperatures are not multiplied together: 300 K · 310 K exceeds
+        // the range of a binary16 scalar.
+        let exponent = activation_energy.into_base() / (gas.into_base() * t) * (dt / (t + dt));
         Dimensionless::from_base(exponent.exp())
     }
 }

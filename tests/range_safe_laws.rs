@@ -11,8 +11,8 @@
 use aequitas::systems::si::{
     FractionError, NormalizedFrequencyError,
     quantities::{
-        DecayConstant, Dimensionless, FirstOrderRateConstant, Frequency, Intensity, Length,
-        MolarEnergy, NormalizedFrequency, ReciprocalLength, ReciprocalTime, SampleRate,
+        Activity, DecayConstant, Dimensionless, FirstOrderRateConstant, Frequency, Intensity,
+        Length, MolarEnergy, NormalizedFrequency, ReciprocalLength, ReciprocalTime, SampleRate,
         ThermodynamicTemperature, Time, VolumeFraction,
     },
 };
@@ -130,7 +130,14 @@ fn temperature_laws_hold_in_binary16() {
 }
 
 #[test]
-fn beer_lambert_intensity_survives_an_underflowing_transmittance() {
+fn decay_and_attenuation_survive_an_underflowing_fraction() {
+    let decayed =
+        Activity::from_base(1e10_f32).decayed(DecayConstant::from_base(2.0), Time::from_base(50.0));
+    assert_close(
+        f64::from(decayed.into_base()),
+        3.720_075_976_020_836e-34,
+        TOLERANCE_32,
+    );
     let deep_32 = Intensity::from_base(1e10_f32)
         .beer_lambert(ReciprocalLength::from_base(50.0), Length::from_base(2.0));
     assert_close(
@@ -138,6 +145,11 @@ fn beer_lambert_intensity_survives_an_underflowing_transmittance() {
         3.720_075_976_020_836e-34,
         TOLERANCE_32,
     );
+    let vacuum = Intensity::from_base(5.0_f64).beer_lambert(
+        ReciprocalLength::from_base(0.0),
+        Length::from_base(f64::INFINITY),
+    );
+    assert_exact(vacuum.into_base(), 5.0);
     let deep_64 = Intensity::from_base(1e10_f64)
         .beer_lambert(ReciprocalLength::from_base(360.0), Length::from_base(2.0));
     assert_close(
@@ -169,6 +181,32 @@ fn bateman_daughter_keeps_the_tail_of_a_large_population() {
         9.508_424_817_375_034e-27,
         TOLERANCE_64,
     );
+}
+
+#[test]
+fn bateman_daughter_keeps_a_subnormal_tail() {
+    // Each result is a subnormal of its type, where e^(-t) alone is already 0.
+    // One unit in the last place is the whole precision left.
+    for (got, want, ulp) in [
+        (daughters(1.0_f32, 1.0, 1.0, 105.0), 2.63e-44, 1.4e-45),
+        (daughters(1e23_f32, 1.0, 1.0, 157.0), 1.03e-43, 1.4e-45),
+        (daughters(1.0_f64, 1.0, 1.0, 750.0), 1.43e-323, 5.0e-324),
+        (
+            daughters(F16::from_f64(1.0), F16::ONE, F16::ONE, F16::from_f64(19.0)),
+            1.06e-7,
+            6.0e-8,
+        ),
+    ] {
+        assert!((got - want).abs() <= ulp, "{got:e} vs {want:e}");
+    }
+    assert!(daughters(1.0_f32, 1.0, 1.0001, 105.0) > 0.0);
+    // Past the range of N0 * growth the exponential still comes first.
+    assert_close(
+        daughters(1e308_f64, 1.0, 1.0, 100.0),
+        3.720_075_976_020_836e266,
+        TOLERANCE_64,
+    );
+    assert_exact(daughters(f64::MAX, 1.0, 1.0, f64::INFINITY), 0.0);
 }
 
 fn stable_species_reach_their_limits<T: RealField>() {

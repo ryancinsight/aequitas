@@ -62,9 +62,9 @@ impl<T: FloatElement> DecayConstant<T> {
     /// the difference of exponentials for near-equal constants (#260). The
     /// factor tends to one as `x → 0`, so equal constants return the limit
     /// `N₀·λt·e^(−λt)` rather than `0/0`, and anchoring the exponential on
-    /// the smaller constant keeps it from overflowing. `N₀` scales that
-    /// exponential before it can underflow, so a large initial population
-    /// keeps its tail.
+    /// the smaller constant keeps it from overflowing. That exponential is
+    /// applied to the rest of the product with [`scaled_exp`], so a population
+    /// keeps its tail down to the smallest representable value.
     ///
     /// A stable daughter (`λ₂ = 0`) accumulates `N₀·(1 − e^(−λ₁t))`, all of
     /// `N₀` at infinite time, and a stable parent (`λ₁ = 0`) has no daughter
@@ -86,17 +86,28 @@ impl<T: FloatElement> DecayConstant<T> {
         } else {
             parent_rate
         };
-        let survivors = scaled_exp(initial.into_base(), log_survival(slower, time));
+        let survival = log_survival(slower, time);
         let gap = (daughter_rate - parent_rate).abs();
         // λ₁·(1 − e^(−|Δ|t))/|Δ|, which is λ₁t at Δ = 0.
-        let growth = if gap != T::ZERO {
-            parent_rate * (T::ZERO - log_survival(gap, time).exp_m1()) / gap
-        } else if survivors == T::ZERO {
-            // Infinite time: nothing survives, and λ₁t is infinite.
-            T::ZERO
-        } else {
+        let growth = if gap == T::ZERO {
             T::ZERO - log_survival(parent_rate, time)
+        } else {
+            parent_rate * (T::ZERO - log_survival(gap, time).exp_m1()) / gap
         };
-        Dimensionless::from_base(survivors * growth)
+        let grown = initial.into_base() * growth;
+        Dimensionless::from_base(if grown.is_finite() {
+            // The exponential is applied last, to the whole scale, so nothing
+            // representable underflows on the way.
+            scaled_exp(grown, survival)
+        } else {
+            // N₀·growth left the range: a huge population, or λ₁t at infinite
+            // time, where no survivor is left to grow.
+            let survivors = scaled_exp(initial.into_base(), survival);
+            if survivors == T::ZERO && !growth.is_nan() {
+                T::ZERO
+            } else {
+                survivors * growth
+            }
+        })
     }
 }

@@ -29,7 +29,8 @@ pub(super) fn mean_life<T: FloatElement>(rate: T) -> T {
     T::from_f64(1.0) / rate
 }
 
-/// `−k·t`, the logarithm of the fraction surviving after `elapsed`.
+/// `−k·t`, the logarithm of the fraction surviving after `elapsed`. Beer–Lambert
+/// attenuation is the same law in distance.
 ///
 /// Zero when either factor is zero: a stable species (`k = 0`) never decays,
 /// however long the time, where the bare product of zero and infinity is NaN.
