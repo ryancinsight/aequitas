@@ -9,6 +9,54 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
+    power => Power, dimensions::Power {
+        Milliwatt: units::Milliwatt,
+        Watt: units::Watt,
+        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    power_per_length => PowerPerLength, dimensions::PowerPerLength {
+        MilliwattPerCentimeter: units::MilliwattPerCentimeter,
+        WattPerMeter: units::WattPerMeter,
+    },
+    power_frequency => PowerFrequency, dimensions::PowerFrequency {
+        MilliwattMegahertz: units::MilliwattMegahertz,
+        WattHertz: units::WattHertz,
+    },
+    heat_capacity => HeatCapacity, dimensions::HeatCapacity {
+        JoulePerKelvin: units::JoulePerKelvin,
+    },
+    specific_heat_capacity => SpecificHeatCapacity, dimensions::SpecificHeatCapacity {
+        JoulePerKilogramKelvin: units::JoulePerKilogramKelvin,
+    },
+    thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
+        WattPerMeterKelvin: units::WattPerMeterKelvin,
+    },
+    area_per_time => AreaPerTime, dimensions::AreaPerTime {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
+    },
+    thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
+    },
+    mass_density => MassDensity, dimensions::MassDensity {
+        GramPerCubicCentimeter: units::GramPerCubicCentimeter,
+        KilogramPerCubicMeter: units::KilogramPerCubicMeter,
+    },
+    mass_density_per_temperature => MassDensityPerTemperature, dimensions::MassDensityPerTemperature {
+        KilogramPerCubicMeterKelvin: units::KilogramPerCubicMeterKelvin,
+    },
+    mass_density_rate => MassDensityRate, dimensions::MassDensityRate {
+        KilogramPerCubicMeterSecond: units::KilogramPerCubicMeterSecond,
+    },
+    dynamic_viscosity => DynamicViscosity, dimensions::DynamicViscosity {
+        MillipascalSecond: units::MillipascalSecond,
+        PascalSecond: units::PascalSecond,
+    },
+    kinematic_viscosity => KinematicViscosity, dimensions::KinematicViscosity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
+    },
     mass_diffusivity => MassDiffusivity, dimensions::MassDiffusivity {
         SquareMeterPerSecond: units::SquareMeterPerSecond,
         SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
