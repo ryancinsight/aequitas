@@ -200,6 +200,23 @@ fn bateman_daughter_keeps_a_subnormal_tail() {
         assert!((got - want).abs() <= ulp, "{got:e} vs {want:e}");
     }
     assert!(daughters(1.0_f32, 1.0, 1.0001, 105.0) > 0.0);
+    // The same where N0 * growth is past the range of the type.
+    for (got, want, ulp) in [
+        (
+            daughters(
+                F16::from_f64(5000.0),
+                F16::ONE,
+                F16::ONE,
+                F16::from_f64(26.0),
+            ),
+            6.642e-7,
+            6.0e-8,
+        ),
+        (daughters(1e37_f32, 1.0, 1.0, 190.0), 5.792e-44, 1.4e-45),
+        (daughters(1e308_f64, 1.0, 1.0, 1455.0), 1.838e-321, 5.0e-324),
+    ] {
+        assert!((got - want).abs() <= ulp, "{got:e} vs {want:e}");
+    }
     // Past the range of N0 * growth the exponential still comes first.
     assert_close(
         daughters(1e308_f64, 1.0, 1.0, 100.0),

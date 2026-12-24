@@ -101,12 +101,15 @@ impl<T: FloatElement> DecayConstant<T> {
             scaled_exp(grown, survival)
         } else {
             // N₀·growth left the range: a huge population, or λ₁t at infinite
-            // time, where no survivor is left to grow.
-            let survivors = scaled_exp(initial.into_base(), survival);
+            // time, where no survivor is left to grow. Half the exponent on each
+            // side of the growth keeps the product in range on the way up and a
+            // subnormal result on the way down.
+            let half = survival / (T::ONE + T::ONE);
+            let survivors = scaled_exp(initial.into_base(), half);
             if survivors == T::ZERO && !growth.is_nan() {
                 T::ZERO
             } else {
-                survivors * growth
+                scaled_exp(survivors * growth, half)
             }
         })
     }
