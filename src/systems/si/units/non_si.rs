@@ -46,6 +46,20 @@ linear_units! {
     Angstrom, Length | Position | GridSpacing, "Å", 1.0e-10;
     /// International inch, exactly 0.0254 metres.
     Inch, Length | Position | GridSpacing, "in", 0.0254;
+    /// International foot, exactly 0.3048 metres (12 inches).
+    ///
+    /// The foot, yard, mile, pound and ounce follow the international yard
+    /// and pound agreement of 1959: 1 yd = 0.9144 m and 1 lb = 0.45359237 kg,
+    /// both exact.
+    Foot, Length | Position | GridSpacing, "ft", 0.3048;
+    /// International yard, exactly 0.9144 metres (3 feet).
+    Yard, Length | Position | GridSpacing, "yd", 0.9144;
+    /// International mile, exactly 1609.344 metres (1760 yards).
+    Mile, Length, "mi", 1609.344;
+    /// Avoirdupois pound, exactly 0.45359237 kilograms.
+    Pound, Mass, "lb", 0.453_592_37;
+    /// Avoirdupois ounce, exactly one sixteenth of a pound.
+    Ounce, Mass, "oz", Pound::SCALE / 16.0;
     /// Gal, one centimetre per second squared.
     Gal, Acceleration, "Gal", 1.0e-2;
     /// Dalton, one twelfth of a free neutral carbon-12 atom's mass at rest in its ground state.

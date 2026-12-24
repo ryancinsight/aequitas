@@ -43,7 +43,8 @@ fn qualified_readings_keep_the_same_bits_and_spelling() {
     check::<d::ShearRate, PerSecond>(PerSecond::SCALE, "s⁻¹");
     check::<d::DecayConstant, PerSecond>(1.0, PerSecond::SYMBOL);
 
-    let psi = (0.453_592_37_f64 * 9.806_65) / (0.0254 * 0.0254);
+    // 8896443230521 / 1290320000, rounded once.
+    let psi = 6_894.757_293_168_362_f64;
     assert_eq!(PoundPerSquareInch::SCALE.to_bits(), psi.to_bits());
     check::<d::PressureDifference, PoundPerSquareInch>(psi, "psi");
 }

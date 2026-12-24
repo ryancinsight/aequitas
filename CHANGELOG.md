@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- [patch] `Foot`, `Yard`, `Mile`, `Pound` and `Ounce`, exact by the 1959
+  international yard and pound agreement. `FootPerSecond` and `MilePerHour` now
+  take their scales from `Foot` and `Mile`; their values are unchanged (#296).
+- [patch] `Torr`, exactly 1/760 of a standard atmosphere. It differs from the
+  conventional `MillimeterOfMercury` in the seventh digit (#294).
+
+### Fixed
+- [patch] `PoundPerSquareInch::SCALE` is the binary64 value nearest to
+  8896443230521/1290320000 Pa (6894.757293168362); it was 1 ulp lower. Every
+  other composed scale in the catalog was checked against its exact definition
+  and is already correctly rounded (#295).
+
 ## Python 0.7.1
 
 Additive Python parity release for `aequitas-python` (crates.io and PyPI).
