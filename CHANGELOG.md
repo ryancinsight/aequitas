@@ -2,7 +2,20 @@
 
 ## Unreleased
 
+### Added
+- [patch] `Foot`, `Yard`, `Mile`, `Pound` and `Ounce`, exact by the 1959
+  international yard and pound agreement. `FootPerSecond` and `MilePerHour` now
+  take their scales from `Foot` and `Mile`; their values are unchanged (#296).
+- [patch] `Torr`, exactly 1/760 of a standard atmosphere. It differs from the
+  conventional `MillimeterOfMercury` in the seventh digit (#294).
+
 ### Fixed
+- [patch] `PoundPerSquareInch::SCALE` is the binary64 value nearest to
+  8896443230521/1290320000 Pa (6894.757293168362); it was 1 ulp lower. The
+  other named units with a composed scale were checked against their exact
+  definitions and are correctly rounded. A decimal prefix on a unit whose own
+  scale is not a power of ten, such as `Prefixed<Mega, ElectronVolt>`, can still
+  be 1 ulp off (#295).
 - [patch] `arrhenius_rate`, `vant_hoff_extrapolate`, `daughter_number`,
   `Activity::decayed` and `beer_lambert` evaluate their scaled exponential with
   `eunomia::scaled_exp`, so a representable result is no longer lost when the
@@ -10,7 +23,8 @@
   binary32 was 0, and a van 't Hoff constant of 2.5e13 in binary64 was infinite
   (#289, #290, #291). `vant_hoff_extrapolate`, `q10_factor` and
   `daughter_number` also regroup their factors, so ordinary results can differ
-  from before in the last digits; the others keep their bits.
+  from before in the last digits; the others keep their bits in binary32 and
+  binary64.
 - [patch] `daughter_number` and `remaining_fraction` accept a stable species
   (`λ = 0`) at infinite time: all parents become a stable daughter and a stable
   species survives, where both returned NaN (#291). `beer_lambert` likewise

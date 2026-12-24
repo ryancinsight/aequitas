@@ -1,4 +1,4 @@
-use super::Inch;
+use super::{Foot, Inch, Mile, Pound};
 
 linear_units! {
     /// Degree of arc, expressed with the ASCII symbol `deg`.
@@ -52,23 +52,34 @@ linear_units! {
     StandardAtmosphere, Pressure | Stress | AbsolutePressure | PressureDifference, "atm", 101_325.0;
     /// Pound per square inch: 1 lbf is exactly 0.45359237 kg times standard
     /// gravity 9.80665 m/s² (= 4.4482216152605 N) and 1 in is exactly 0.0254 m,
-    /// so 1 psi is that force over the square inch (= 6894.757293168... Pa).
+    /// so 1 psi is that force over the square inch, 6894.757293168361... Pa.
+    ///
+    /// The scale is one quotient of whole numbers: the pound in units of
+    /// 10⁻⁸ kg times gravity in 10⁻⁵ m/s², over the square inch in 10⁻⁸ m².
+    /// Both products are exact in binary64, so only the quotient rounds;
+    /// composing the decimal factors rounds four times and lands 1 ulp low.
     PoundPerSquareInch, Pressure | Stress | ElasticModulus | AbsolutePressure | PressureDifference, "psi",
-        (0.453_592_37 * 9.806_65) / (Inch::SCALE * Inch::SCALE);
+        (Pound::SCALE * 1.0e8 * 980_665.0)
+            / ((Inch::SCALE * 1.0e4) * (Inch::SCALE * 1.0e4) * 1.0e5);
     /// Conventional millimetre of mercury: the pressure of a 1 mm column of
     /// mercury with conventional density 13 595.1 kg/m³ under standard gravity
-    /// 9.80665 m/s², i.e. 133.322387415 Pa exactly. This is not the torr
-    /// (1 Torr = 101325/760 Pa); the two differ in the seventh digit.
+    /// 9.80665 m/s², i.e. 133.322387415 Pa exactly. This is not the
+    /// [`Torr`] (101325/760 Pa); the two differ in the seventh digit.
     MillimeterOfMercury, Pressure | Stress | AbsolutePressure | PressureDifference, "mmHg",
         13_595.1 * 9.80665 / 1000.0;
+    /// Torr: exactly 1/760 of a [`StandardAtmosphere`], 133.322368421... Pa.
+    /// This is not the conventional [`MillimeterOfMercury`]
+    /// (133.322387415 Pa), which is larger by 1.4 parts in 10⁷.
+    Torr, Pressure | Stress | AbsolutePressure | PressureDifference, "Torr",
+        StandardAtmosphere::SCALE / 760.0;
     /// Kilometre per hour: 1000 m per 3600 s.
     KilometerPerHour, Velocity, "km/h", 1000.0 / super::non_si::HOUR_IN_SECONDS;
     /// Mile per hour: the international mile is exactly 1609.344 m.
-    MilePerHour, Velocity, "mph", 1609.344 / super::non_si::HOUR_IN_SECONDS;
+    MilePerHour, Velocity, "mph", Mile::SCALE / super::non_si::HOUR_IN_SECONDS;
     /// Knot: one international nautical mile (exactly 1852 m) per hour.
     Knot, Velocity, "kn", super::non_si::NAUTICAL_MILE_IN_METERS / super::non_si::HOUR_IN_SECONDS;
     /// Foot per second: the international foot is exactly 0.3048 m.
-    FootPerSecond, Velocity, "ft/s", 0.3048;
+    FootPerSecond, Velocity, "ft/s", Foot::SCALE;
     /// Electronvolt.
     ElectronVolt, Energy, "eV", *crate::systems::si::constants::ELEMENTARY_CHARGE.as_base();
     /// Megaelectronvolt.
