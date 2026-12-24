@@ -3,7 +3,7 @@
 //! Ideal-gas state, Fickian diffusion flux and Arrhenius kinetics. Scalar
 //! transcendence runs through [`eunomia::FloatElement`].
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, scaled_exp};
 
 use super::super::constants::MOLAR_GAS_CONSTANT;
 use super::super::quantities::{
@@ -69,7 +69,10 @@ impl<T: FloatElement> MolarEnergy<T> {
     ///
     /// The activation energy carries its own dimension; the molar gas
     /// constant and the absolute temperature resolve the exponent
-    /// dimensionlessly with no raw scalar.
+    /// dimensionlessly with no raw scalar. The rate is nonzero and finite
+    /// whenever its exact value is representable, even where the exponential
+    /// alone is not. A negative activation energy, as in apparent Arrhenius
+    /// fits, gives a rate above the pre-exponential factor.
     #[inline]
     #[must_use]
     pub fn arrhenius_rate(
@@ -79,7 +82,7 @@ impl<T: FloatElement> MolarEnergy<T> {
     ) -> ReciprocalTime<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         let exponent = self.into_base() / (gas.into_base() * temperature.into_base());
-        ReciprocalTime::from_base(pre_exponential.into_base() * (T::ZERO - exponent).exp())
+        ReciprocalTime::from_base(scaled_exp(pre_exponential.into_base(), T::ZERO - exponent))
     }
 }
 
@@ -96,7 +99,9 @@ impl<T: FloatElement> ThermodynamicTemperature<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         let t = self.into_base();
         let dt = T::from_f64(10.0);
-        let exponent = activation_energy.into_base() / gas.into_base() * (dt / (t * (t + dt)));
+        // The temperatures are not multiplied together: 300 K · 310 K exceeds
+        // the range of a binary16 scalar.
+        let exponent = activation_energy.into_base() / (gas.into_base() * t) * (dt / (t + dt));
         Dimensionless::from_base(exponent.exp())
     }
 }

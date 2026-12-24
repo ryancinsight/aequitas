@@ -29,10 +29,25 @@ pub(super) fn mean_life<T: FloatElement>(rate: T) -> T {
     T::from_f64(1.0) / rate
 }
 
+/// `−k·t`, the logarithm of the fraction surviving after `elapsed`. Beer–Lambert
+/// attenuation is the same law in distance.
+///
+/// Zero when either factor is zero: a stable species (`k = 0`) never decays,
+/// however long the time, where the bare product of zero and infinity is NaN.
+/// A NaN factor still gives NaN.
+#[inline]
+pub(super) fn log_survival<T: FloatElement>(rate: T, elapsed: T) -> T {
+    if (rate == T::ZERO && !elapsed.is_nan()) || (elapsed == T::ZERO && !rate.is_nan()) {
+        T::ZERO
+    } else {
+        T::ZERO - rate * elapsed
+    }
+}
+
 /// `e^(−k·t)`: the fraction surviving after `elapsed`.
 #[inline]
 pub(super) fn surviving_fraction<T: FloatElement>(rate: T, elapsed: T) -> T {
-    (T::ZERO - rate * elapsed).exp()
+    log_survival(rate, elapsed).exp()
 }
 
 impl<T: FloatElement> FirstOrderRateConstant<T> {
@@ -57,7 +72,8 @@ impl<T: FloatElement> FirstOrderRateConstant<T> {
         Time::from_base(mean_life(self.into_base()))
     }
 
-    /// Remaining fraction `A/A₀ = e^(−k·t)` after `elapsed`.
+    /// Remaining fraction `A/A₀ = e^(−k·t)` after `elapsed`; 1 for `k = 0`,
+    /// at infinite time too.
     #[inline]
     #[must_use]
     pub fn remaining_fraction(self, elapsed: Time<T>) -> Dimensionless<T> {

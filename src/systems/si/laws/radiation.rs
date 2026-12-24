@@ -4,26 +4,30 @@
 //! the absorbed-dose bridge. Scalar transcendence runs through
 //! [`eunomia::FloatElement`].
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, scaled_exp};
 
 use super::super::quantities::{
     AbsorbedDose, Activity, DecayConstant, Dimensionless, DoseEquivalent, Intensity, Length,
     MassDensity, Power, RadiantIntensity, ReciprocalLength, SpecificAbsorptionRate, Time,
     VolumetricPowerDensity,
 };
+use super::first_order::log_survival;
 
 impl<T: FloatElement> Activity<T> {
     /// Radioactive decay `A(t) = A₀ · e^(−λt)`.
     ///
     /// Takes a [`DecayConstant`], not an untagged `ReciprocalTime`, so a
-    /// frequency or a perfusion rate cannot stand in for `λ`. The surviving
-    /// fraction comes from [`DecayConstant::remaining_fraction`], the one
-    /// source of `e^(−λt)`; build `λ` from a half-life with
-    /// [`DecayConstant::from_half_life`].
+    /// frequency or a perfusion rate cannot stand in for `λ`; build `λ` from a
+    /// half-life with [`DecayConstant::from_half_life`]. The result is nonzero
+    /// whenever it is representable, even where the surviving fraction
+    /// [`DecayConstant::remaining_fraction`] alone is not.
     #[inline]
     #[must_use]
     pub fn decayed(self, decay: DecayConstant<T>, elapsed: Time<T>) -> Self {
-        Self::from_base(self.into_base() * decay.remaining_fraction(elapsed).into_base())
+        Self::from_base(scaled_exp(
+            self.into_base(),
+            log_survival(decay.into_base(), elapsed.into_base()),
+        ))
     }
 }
 
@@ -58,11 +62,15 @@ impl<T: FloatElement> Intensity<T> {
     }
 
     /// Beer–Lambert transmission `I(x) = I₀ · e^(−μx)`.
+    ///
+    /// Nonzero whenever the transmitted intensity is representable, even where
+    /// the transmittance alone is not. A medium that does not attenuate
+    /// (`μ = 0`) transmits `I₀` over any path, an infinite one included.
     #[inline]
     #[must_use]
     pub fn beer_lambert(self, attenuation: ReciprocalLength<T>, path: Length<T>) -> Self {
-        let depth = attenuation.into_base() * path.into_base();
-        Self::from_base(self.into_base() * (T::ZERO - depth).exp())
+        let log_transmittance = log_survival(attenuation.into_base(), path.into_base());
+        Self::from_base(scaled_exp(self.into_base(), log_transmittance))
     }
 }
 
