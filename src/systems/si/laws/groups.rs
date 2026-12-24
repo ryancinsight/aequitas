@@ -60,14 +60,20 @@ impl<T: RealField> VolumeFraction<T> {
         try_unit_interval(value).map(Self::from_base)
     }
 
-    /// `percent / 100`. 45 means 45 %, which is the fraction 0.45.
+    /// `percent / 100` for a percentage in `[0, 100]`. 45 means 45 %, which is
+    /// the fraction 0.45.
     ///
     /// # Errors
     ///
-    /// Returns the same errors as [`Self::try_new`] when the converted
-    /// fraction is non-finite or outside `[0, 1]`.
+    /// Returns [`FractionError::NonFinite`] for NaN or infinity and
+    /// [`FractionError::OutOfRange`] outside `[0, 100]`.
     #[inline]
     pub fn try_from_percent(percent: T) -> Result<Self, FractionError> {
+        // Read before dividing: a tiny negative percentage rounds to −0, which
+        // the interval check would accept.
+        if percent.is_finite() && percent < T::ZERO {
+            return Err(FractionError::OutOfRange);
+        }
         Self::try_new(percent / T::from_f64(100.0))
     }
 

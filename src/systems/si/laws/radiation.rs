@@ -4,7 +4,7 @@
 //! the absorbed-dose bridge. Scalar transcendence runs through
 //! [`eunomia::FloatElement`].
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, scaled_exp};
 
 use super::super::quantities::{
     AbsorbedDose, Activity, DecayConstant, Dimensionless, DoseEquivalent, Intensity, Length,
@@ -58,11 +58,14 @@ impl<T: FloatElement> Intensity<T> {
     }
 
     /// Beer–Lambert transmission `I(x) = I₀ · e^(−μx)`.
+    ///
+    /// Nonzero whenever the transmitted intensity is representable, even where
+    /// the transmittance alone is not.
     #[inline]
     #[must_use]
     pub fn beer_lambert(self, attenuation: ReciprocalLength<T>, path: Length<T>) -> Self {
         let depth = attenuation.into_base() * path.into_base();
-        Self::from_base(self.into_base() * (T::ZERO - depth).exp())
+        Self::from_base(scaled_exp(self.into_base(), T::ZERO - depth))
     }
 }
 

@@ -10,7 +10,7 @@
 //! temperature dependence of rate constants belongs to proteus. Nothing
 //! here names a species or a mechanism.
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, scaled_exp};
 
 use super::super::constants::MOLAR_GAS_CONSTANT;
 use super::super::quantities::{Dimensionless, MolarEnergy, ThermodynamicTemperature};
@@ -35,7 +35,9 @@ impl<T: FloatElement> MolarEnergy<T> {
     ///
     /// Takes the standard reaction enthalpy (temperature-independent over
     /// the interval) and the known constant at `t1`; returns the constant
-    /// at `t2`.
+    /// at `t2`. The constant is finite whenever its exact value is, even where
+    /// the exponential alone overflows or underflows, and `t1 == t2` returns
+    /// `known` unchanged. Temperatures are positive and finite.
     #[inline]
     #[must_use]
     pub fn vant_hoff_extrapolate(
@@ -47,9 +49,11 @@ impl<T: FloatElement> MolarEnergy<T> {
         let gas = MOLAR_GAS_CONSTANT.cast::<T>();
         let t1_base = t1.into_base();
         let t2_base = t2.into_base();
+        // Divided one temperature at a time: 300 K · 310 K exceeds the range of
+        // a binary16 scalar.
         let exponent =
-            self.into_base() / gas.into_base() * ((t2_base - t1_base) / (t1_base * t2_base));
-        Dimensionless::from_base(known.into_base() * exponent.exp())
+            self.into_base() / gas.into_base() * ((t2_base - t1_base) / t1_base / t2_base);
+        Dimensionless::from_base(scaled_exp(known.into_base(), exponent))
     }
 }
 

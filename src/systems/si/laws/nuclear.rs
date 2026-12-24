@@ -9,10 +9,10 @@
 //! [`FirstOrderRateConstant`](super::super::quantities::FirstOrderRateConstant)
 //! in [`first_order`](super::first_order).
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, scaled_exp};
 
 use super::super::quantities::{Activity, DecayConstant, Dimensionless, Time};
-use super::first_order::{ln2_over, mean_life, surviving_fraction};
+use super::first_order::{ln2_over, log_survival, mean_life, surviving_fraction};
 
 impl<T: FloatElement> DecayConstant<T> {
     /// Decay constant `λ = ln 2 / t½` from the half-life.
@@ -36,7 +36,8 @@ impl<T: FloatElement> DecayConstant<T> {
         Time::from_base(mean_life(self.into_base()))
     }
 
-    /// Surviving fraction `N/N₀ = e^(−λt)` after `elapsed`.
+    /// Surviving fraction `N/N₀ = e^(−λt)` after `elapsed`; 1 for a stable
+    /// nuclide (`λ = 0`), at infinite time too.
     #[inline]
     #[must_use]
     pub fn remaining_fraction(self, elapsed: Time<T>) -> Dimensionless<T> {
@@ -61,7 +62,14 @@ impl<T: FloatElement> DecayConstant<T> {
     /// the difference of exponentials for near-equal constants (#260). The
     /// factor tends to one as `x → 0`, so equal constants return the limit
     /// `N₀·λt·e^(−λt)` rather than `0/0`, and anchoring the exponential on
-    /// the smaller constant keeps it from overflowing.
+    /// the smaller constant keeps it from overflowing. `N₀` scales that
+    /// exponential before it can underflow, so a large initial population
+    /// keeps its tail.
+    ///
+    /// A stable daughter (`λ₂ = 0`) accumulates `N₀·(1 − e^(−λ₁t))`, all of
+    /// `N₀` at infinite time, and a stable parent (`λ₁ = 0`) has no daughter
+    /// at any time. Rates and the elapsed time are nonnegative; the elapsed
+    /// time may be infinite.
     #[inline]
     #[must_use]
     pub fn daughter_number(
@@ -78,20 +86,17 @@ impl<T: FloatElement> DecayConstant<T> {
         } else {
             parent_rate
         };
+        let survivors = scaled_exp(initial.into_base(), log_survival(slower, time));
         let gap = (daughter_rate - parent_rate).abs();
-        // λ₁·(1 − e^(−|Δ|t))/|Δ|, which is λ₁t at Δ = 0. Kept finite so the
-        // decaying exponential, applied last, takes t → ∞ to 0 rather than ∞·0.
-        if gap == T::ZERO {
-            let x = parent_rate * time;
-            let decay = (T::ZERO - x).exp();
-            let factor = if decay == T::ZERO && x > T::ZERO {
-                T::ZERO
-            } else {
-                decay * x
-            };
-            return Dimensionless::from_base(initial.into_base() * factor);
-        }
-        let growth = parent_rate * (T::ZERO - (T::ZERO - gap * time).exp_m1()) / gap;
-        Dimensionless::from_base(initial.into_base() * (T::ZERO - slower * time).exp() * growth)
+        // λ₁·(1 − e^(−|Δ|t))/|Δ|, which is λ₁t at Δ = 0.
+        let growth = if gap != T::ZERO {
+            parent_rate * (T::ZERO - log_survival(gap, time).exp_m1()) / gap
+        } else if survivors == T::ZERO {
+            // Infinite time: nothing survives, and λ₁t is infinite.
+            T::ZERO
+        } else {
+            T::ZERO - log_survival(parent_rate, time)
+        };
+        Dimensionless::from_base(survivors * growth)
     }
 }

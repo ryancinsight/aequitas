@@ -103,8 +103,8 @@ impl<T: RealField> NormalizedFrequency<T> {
     ///
     /// Returns [`NormalizedFrequencyError::NonFinite`] when `frequency` or
     /// `sample_rate` is NaN or infinite, and
-    /// [`NormalizedFrequencyError::OutOfRange`] when `sample_rate <= 0` or the
-    /// ratio falls outside `[0, 0.5]`.
+    /// [`NormalizedFrequencyError::OutOfRange`] when `sample_rate <= 0`,
+    /// `frequency < 0` or the ratio exceeds 0.5.
     #[inline]
     pub fn try_from_ratio(
         frequency: Frequency<T>,
@@ -115,14 +115,16 @@ impl<T: RealField> NormalizedFrequency<T> {
         if !freq.is_finite() || !rate.is_finite() {
             return Err(NormalizedFrequencyError::NonFinite);
         }
-        if rate <= T::ZERO {
+        // The sign is read before dividing: a tiny negative ratio rounds to
+        // −0, which the interval check would accept.
+        if rate <= T::ZERO || freq < T::ZERO {
             return Err(NormalizedFrequencyError::OutOfRange);
         }
         let ratio = freq / rate;
-        if ratio < T::ZERO || ratio > T::from_f64(0.5) {
+        if ratio > T::from_f64(0.5) {
             return Err(NormalizedFrequencyError::OutOfRange);
         }
-        Self::try_from_sample_fraction(ratio)
+        Ok(Self::from_base(ratio))
     }
 
     /// This normalized frequency as a fraction of the Nyquist frequency (`2 * f / f_s`).

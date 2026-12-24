@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- [patch] `arrhenius_rate`, `vant_hoff_extrapolate`, `daughter_number` and
+  `beer_lambert` evaluate their scaled exponential with `eunomia::scaled_exp`,
+  so a representable result is no longer lost when the exponential alone
+  overflows or underflows. An Arrhenius rate of 1.3e-35 s⁻¹ in binary32 was 0,
+  and a van 't Hoff constant of 2.5e13 in binary64 was infinite (#289, #290,
+  #291). Results in the ordinary range keep their bits.
+- [patch] `daughter_number` and `remaining_fraction` accept a stable species
+  (`λ = 0`) at infinite time: all parents become a stable daughter and a stable
+  species survives, where both returned NaN (#291).
+- [patch] `vant_hoff_extrapolate` and `q10_factor` no longer multiply two
+  temperatures, which overflowed binary16 at 300 K and returned the factor 1.
+- [patch] `NormalizedFrequency::try_from_ratio` and
+  `VolumeFraction::try_from_percent` reject a negative input whose quotient
+  rounds to −0 (#292).
+
+### Changed
+- [patch] Require `eunomia` 0.13.15 (`scaled_exp` since 0.13.14).
+
 ## Python 0.7.1
 
 Additive Python parity release for `aequitas-python` (crates.io and PyPI).
