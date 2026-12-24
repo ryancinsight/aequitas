@@ -8,10 +8,12 @@
 use aequitas::systems::si::{
     quantities::{Length, Mass, Pressure, Stress},
     units::{
-        Arcminute, Arcsecond, Degree, Foot, FootPerSecond, Inch, Kilogram, KilometerPerHour, Knot,
-        LiterPerMoleCentimeter, Meter, MicrogramPerKilogramMinute, MicrosievertPerHour, Mile,
-        MilePerHour, MilligramPerKilogramHour, MillimeterOfMercury, Ounce, PerHour, PerMinute,
-        Pound, PoundPerSquareInch, StandardAtmosphere, Torr, TurnoversPerMinute, Yard,
+        Arcminute, Arcsecond, Day, Degree, DegreeFahrenheit, Foot, FootPerSecond, Hour, Inch,
+        Kilogram, KilometerPerHour, Knot, LiterPerMoleCentimeter, Meter,
+        MicrogramPerKilogramMinute, MicrosievertPerHour, Mile, MilePerHour,
+        MilligramPerKilogramHour, MillimeterOfMercury, MilliwattMegahertz, MilliwattPerCentimeter,
+        Ounce, PerHour, PerMinute, Pound, PoundPerSquareInch, StandardAtmosphere, Torr,
+        TurnoversPerMinute, Yard,
     },
 };
 
@@ -21,95 +23,112 @@ fn nearest(decimal: &str) -> f64 {
         .expect("invariant: the literal is a valid float")
 }
 
+/// Each named unit with a composed or customary scale, and its exact definition.
+const DEFINITIONS: &[(&str, f64, &str)] = &[
+    (
+        "Degree",
+        Degree::SCALE,
+        "0.01745329251994329576923690768488612713443",
+    ),
+    (
+        "Arcminute",
+        Arcminute::SCALE,
+        "0.0002908882086657215961539484614147687855738",
+    ),
+    (
+        "Arcsecond",
+        Arcsecond::SCALE,
+        "0.000004848136811095359935899141023579479759564",
+    ),
+    // 5 / 9
+    (
+        "DegreeFahrenheit",
+        DegreeFahrenheit::SCALE,
+        "0.5555555555555555555555555555555555555556",
+    ),
+    (
+        "MilliwattPerCentimeter",
+        MilliwattPerCentimeter::SCALE,
+        "0.1",
+    ),
+    ("MilliwattMegahertz", MilliwattMegahertz::SCALE, "1000"),
+    ("Hour", Hour::SCALE, "3600"),
+    ("Day", Day::SCALE, "86400"),
+    // 8896443230521 / 1290320000
+    (
+        "PoundPerSquareInch",
+        PoundPerSquareInch::SCALE,
+        "6894.757293168361336722673445346890693781",
+    ),
+    (
+        "MillimeterOfMercury",
+        MillimeterOfMercury::SCALE,
+        "133.322387415",
+    ),
+    // 101325 / 760
+    (
+        "Torr",
+        Torr::SCALE,
+        "133.3223684210526315789473684210526315789",
+    ),
+    (
+        "KilometerPerHour",
+        KilometerPerHour::SCALE,
+        "0.2777777777777777777777777777777777777778",
+    ),
+    ("MilePerHour", MilePerHour::SCALE, "0.44704"),
+    (
+        "Knot",
+        Knot::SCALE,
+        "0.5144444444444444444444444444444444444444",
+    ),
+    ("FootPerSecond", FootPerSecond::SCALE, "0.3048"),
+    (
+        "PerMinute",
+        PerMinute::SCALE,
+        "0.01666666666666666666666666666666666666667",
+    ),
+    (
+        "PerHour",
+        PerHour::SCALE,
+        "0.0002777777777777777777777777777777777777778",
+    ),
+    (
+        "TurnoversPerMinute",
+        TurnoversPerMinute::SCALE,
+        "0.01666666666666666666666666666666666666667",
+    ),
+    (
+        "MicrosievertPerHour",
+        MicrosievertPerHour::SCALE,
+        "2.777777777777777777777777777777777777778e-10",
+    ),
+    (
+        "MilligramPerKilogramHour",
+        MilligramPerKilogramHour::SCALE,
+        "2.777777777777777777777777777777777777778e-10",
+    ),
+    (
+        "MicrogramPerKilogramMinute",
+        MicrogramPerKilogramMinute::SCALE,
+        "1.666666666666666666666666666666666666667e-11",
+    ),
+    (
+        "LiterPerMoleCentimeter",
+        LiterPerMoleCentimeter::SCALE,
+        "0.1",
+    ),
+    ("Inch", Inch::SCALE, "0.0254"),
+    ("Foot", Foot::SCALE, "0.3048"),
+    ("Yard", Yard::SCALE, "0.9144"),
+    ("Mile", Mile::SCALE, "1609.344"),
+    ("Pound", Pound::SCALE, "0.45359237"),
+    ("Ounce", Ounce::SCALE, "0.028349523125"),
+];
+
 #[test]
-fn composed_scales_are_correctly_rounded() {
-    for (unit, scale, exact) in [
-        (
-            "Degree",
-            Degree::SCALE,
-            "0.01745329251994329576923690768488612713443",
-        ),
-        (
-            "Arcminute",
-            Arcminute::SCALE,
-            "0.0002908882086657215961539484614147687855738",
-        ),
-        (
-            "Arcsecond",
-            Arcsecond::SCALE,
-            "0.000004848136811095359935899141023579479759564",
-        ),
-        // 8896443230521 / 1290320000
-        (
-            "PoundPerSquareInch",
-            PoundPerSquareInch::SCALE,
-            "6894.757293168361336722673445346890693781",
-        ),
-        (
-            "MillimeterOfMercury",
-            MillimeterOfMercury::SCALE,
-            "133.322387415",
-        ),
-        // 101325 / 760
-        (
-            "Torr",
-            Torr::SCALE,
-            "133.3223684210526315789473684210526315789",
-        ),
-        (
-            "KilometerPerHour",
-            KilometerPerHour::SCALE,
-            "0.2777777777777777777777777777777777777778",
-        ),
-        ("MilePerHour", MilePerHour::SCALE, "0.44704"),
-        (
-            "Knot",
-            Knot::SCALE,
-            "0.5144444444444444444444444444444444444444",
-        ),
-        ("FootPerSecond", FootPerSecond::SCALE, "0.3048"),
-        (
-            "PerMinute",
-            PerMinute::SCALE,
-            "0.01666666666666666666666666666666666666667",
-        ),
-        (
-            "PerHour",
-            PerHour::SCALE,
-            "0.0002777777777777777777777777777777777777778",
-        ),
-        (
-            "TurnoversPerMinute",
-            TurnoversPerMinute::SCALE,
-            "0.01666666666666666666666666666666666666667",
-        ),
-        (
-            "MicrosievertPerHour",
-            MicrosievertPerHour::SCALE,
-            "2.777777777777777777777777777777777777778e-10",
-        ),
-        (
-            "MilligramPerKilogramHour",
-            MilligramPerKilogramHour::SCALE,
-            "2.777777777777777777777777777777777777778e-10",
-        ),
-        (
-            "MicrogramPerKilogramMinute",
-            MicrogramPerKilogramMinute::SCALE,
-            "1.666666666666666666666666666666666666667e-11",
-        ),
-        (
-            "LiterPerMoleCentimeter",
-            LiterPerMoleCentimeter::SCALE,
-            "0.1",
-        ),
-        ("Inch", Inch::SCALE, "0.0254"),
-        ("Foot", Foot::SCALE, "0.3048"),
-        ("Yard", Yard::SCALE, "0.9144"),
-        ("Mile", Mile::SCALE, "1609.344"),
-        ("Pound", Pound::SCALE, "0.45359237"),
-        ("Ounce", Ounce::SCALE, "0.028349523125"),
-    ] {
+fn composed_scales_of_named_units_are_correctly_rounded() {
+    for &(unit, scale, exact) in DEFINITIONS {
         assert_eq!(
             scale.to_bits(),
             nearest(exact).to_bits(),

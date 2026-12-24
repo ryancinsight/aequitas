@@ -11,9 +11,11 @@
 
 ### Fixed
 - [patch] `PoundPerSquareInch::SCALE` is the binary64 value nearest to
-  8896443230521/1290320000 Pa (6894.757293168362); it was 1 ulp lower. Every
-  other composed scale in the catalog was checked against its exact definition
-  and is already correctly rounded (#295).
+  8896443230521/1290320000 Pa (6894.757293168362); it was 1 ulp lower. The
+  other named units with a composed scale were checked against their exact
+  definitions and are correctly rounded. A decimal prefix on a unit whose own
+  scale is not a power of ten, such as `Prefixed<Mega, ElectronVolt>`, can still
+  be 1 ulp off (#295).
 
 ## Python 0.7.1
 

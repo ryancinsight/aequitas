@@ -1,4 +1,4 @@
-use super::{Foot, Mile};
+use super::{Foot, Inch, Mile, Pound};
 
 linear_units! {
     /// Degree of arc, expressed with the ASCII symbol `deg`.
@@ -54,12 +54,13 @@ linear_units! {
     /// gravity 9.80665 m/s² (= 4.4482216152605 N) and 1 in is exactly 0.0254 m,
     /// so 1 psi is that force over the square inch, 6894.757293168361... Pa.
     ///
-    /// The scale is one quotient of whole numbers, the pound in units of
-    /// 10⁻⁸ kg times gravity in 10⁻⁵ m/s² over the square inch in 10⁻⁸ m².
+    /// The scale is one quotient of whole numbers: the pound in units of
+    /// 10⁻⁸ kg times gravity in 10⁻⁵ m/s², over the square inch in 10⁻⁸ m².
     /// Both products are exact in binary64, so only the quotient rounds;
     /// composing the decimal factors rounds four times and lands 1 ulp low.
     PoundPerSquareInch, Pressure | Stress | ElasticModulus | AbsolutePressure | PressureDifference, "psi",
-        (45_359_237.0 * 980_665.0) / (254.0 * 254.0 * 1.0e5);
+        (Pound::SCALE * 1.0e8 * 980_665.0)
+            / ((Inch::SCALE * 1.0e4) * (Inch::SCALE * 1.0e4) * 1.0e5);
     /// Conventional millimetre of mercury: the pressure of a 1 mm column of
     /// mercury with conventional density 13 595.1 kg/m³ under standard gravity
     /// 9.80665 m/s², i.e. 133.322387415 Pa exactly. This is not the
