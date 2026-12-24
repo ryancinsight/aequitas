@@ -614,13 +614,24 @@ def main() -> int:
         )
     units = resolve_units(units, covered, dimension_types)
     affine = resolve_units(affine, covered, dimension_types)
-    # Keep complete, ordered quantity rows in each generated leaf.
-    midpoint = len(quantities) // 2
-    if not midpoint:
+    # Keep complete, ordered quantity rows in each generated leaf, and split
+    # where the longer leaf is shortest: the lengths carry most of the units,
+    # so halving the quantity count leaves the first file over the size limit.
+    if len(quantities) < 2:
         raise SystemExit("two non-empty inventory leaves are required")
+    head, tail = min(
+        (
+            tuple(
+                render(rows, units, affine, prefixes)
+                for rows in (quantities[:at], quantities[at:])
+            )
+            for at in range(1, len(quantities))
+        ),
+        key=lambda leaves: max(leaf.count("\n") for leaf in leaves),
+    )
     rendered = {
-        "inventory_head": render(quantities[:midpoint], units, affine, prefixes),
-        "inventory_tail": render(quantities[midpoint:], units, affine, prefixes),
+        "inventory_head": head,
+        "inventory_tail": tail,
         "classes": render_classes(classes),
         "extension_stub": render_extension_stub(classes, dimension_types),
         "package_stub": render_package_stub(quantities, units, affine),
