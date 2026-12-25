@@ -1,0 +1,30 @@
+name: Pressure qualification
+on:
+  push:
+    branches: [qualify/pressure-codegen-a201ce8]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a201ce8bfa2a4990824069f874d045666764b757
+          persist-credentials: false
+      - run: |
+          git rev-parse HEAD
+          rustc -Vv
+          cargo build --locked --release -p aequitas
+          cat > /tmp/probe.rs <<'EOF'
+          use aequitas::systems::si::{quantities::Pressure, units::{MillimeterOfMercury, Torr}};
+          #[unsafe(no_mangle)]
+          pub extern "C" fn convert_torr(x:f64)->f64 {Pressure::from_unit::<Torr>(x).into_base()}
+          #[unsafe(no_mangle)]
+          pub extern "C" fn convert_mercury(x:f64)->f64 {Pressure::from_unit::<MillimeterOfMercury>(x).into_base()}
+          EOF
+          rustc --edition=2024 -O --crate-type=lib --emit=asm /tmp/probe.rs -L dependency=target/release/deps --extern aequitas=target/release/libaequitas.rlib -o /tmp/probe.s
+          cat /tmp/probe.s
+      - if: always()
+        run: cargo test --locked -p aequitas --all-features
