@@ -1,5 +1,7 @@
 //! Value-semantic checks for generic linear-unit composition.
 
+mod support;
+
 use core::fmt::Debug;
 
 use aequitas::{
@@ -16,7 +18,8 @@ use aequitas::{
     },
     unit::{LinearUnit, Power as UnitPower, Product, Quotient},
 };
-use eunomia::{Complex32, Complex64, UnitScalar};
+use eunomia::{Complex32, Complex64, FloatElement, UnitScalar};
+use tracing::info_span;
 use typenum::{N1, N2147483648, P1, P2, P20, P35, P2147483647, Z0};
 
 fn assert_composed_intensity_matches_named<T>(value: T)
@@ -147,30 +150,35 @@ fn composed_unit_converts_complex_values_componentwise() {
 fn small_power_scale_converts_native_single_precision_once() {
     type Tiny = UnitPower<Centimeter, P20>;
 
+    let _trace = support::trace_phases();
+    let arrange = info_span!("arrange").entered();
     let exact_scale = Quantity::from_unit::<Tiny>(1.0_f64).into_base();
-    #[allow(clippy::cast_possible_truncation)]
-    let nearest_scale = exact_scale as f32;
+    let nearest_scale = exact_scale.to_f32();
     let spacing_bound = f32::from_bits(1) / nearest_scale;
+    drop(arrange);
 
+    let act = info_span!("act").entered();
     let stored = Quantity::from_unit::<Tiny>(1.0_f32);
+    let recovered = stored.in_unit::<Tiny>();
+    let zero = Quantity::from_unit::<Tiny>(0.0_f32).in_unit::<Tiny>();
+    let complex = Quantity::from_unit::<Tiny>(Complex32::new(1.0, 0.0));
+    let complex_recovered = complex.in_unit::<Tiny>();
+    let complex_zero = Quantity::from_unit::<Tiny>(Complex32::new(0.0, 0.0)).in_unit::<Tiny>();
+    drop(act);
+
+    let _assert = info_span!("assert").entered();
+    // Exact rational 1/10^40, nearest binary32 subnormal (ties to even).
+    assert_eq!(nearest_scale.to_bits(), 0x0001_16c2);
     assert_eq!(stored.as_base().to_bits(), nearest_scale.to_bits());
     assert!(nearest_scale.is_subnormal());
-    let recovered = stored.in_unit::<Tiny>();
     assert!(recovered.is_finite());
     assert!((recovered - 1.0).abs() <= spacing_bound);
-
-    let zero = Quantity::from_unit::<Tiny>(0.0_f32).in_unit::<Tiny>();
     assert_eq!(zero.to_bits(), 0.0_f32.to_bits());
-
-    let stored = Quantity::from_unit::<Tiny>(Complex32::new(1.0, 0.0));
-    assert_eq!(stored.as_base().re.to_bits(), nearest_scale.to_bits());
-    let recovered = stored.in_unit::<Tiny>();
-    assert!((recovered.re - 1.0).abs() <= spacing_bound);
-    assert_eq!(recovered.im.to_bits(), 0.0_f32.to_bits());
-
-    let zero = Quantity::from_unit::<Tiny>(Complex32::new(0.0, 0.0)).in_unit::<Tiny>();
-    assert_eq!(zero.re.to_bits(), 0.0_f32.to_bits());
-    assert_eq!(zero.im.to_bits(), 0.0_f32.to_bits());
+    assert_eq!(complex.as_base().re.to_bits(), nearest_scale.to_bits());
+    assert!((complex_recovered.re - 1.0).abs() <= spacing_bound);
+    assert_eq!(complex_recovered.im.to_bits(), 0.0_f32.to_bits());
+    assert_eq!(complex_zero.re.to_bits(), 0.0_f32.to_bits());
+    assert_eq!(complex_zero.im.to_bits(), 0.0_f32.to_bits());
 }
 
 #[test]

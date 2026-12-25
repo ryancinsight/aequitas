@@ -7,7 +7,7 @@
 
 use core::fmt;
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, convert::IntegerTarget};
 
 use crate::unit::Unit;
 
@@ -47,12 +47,7 @@ fn positive_integer_scale(scale: f64) -> Result<u64, IntegerUnitError> {
     if truncated.to_bits() != scale.to_bits() || truncated >= TWO_POW_64 {
         return Err(IntegerUnitError::NonIntegerScale);
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "truncation equality and the 2^64 bound make this an exact u64"
-    )]
-    Ok(truncated as u64)
+    Ok(u64::from_truncated(truncated))
 }
 
 impl<D> Quantity<u64, D> {
@@ -128,5 +123,49 @@ impl<D> Quantity<usize, D> {
         } else {
             Err(IntegerUnitError::NotDivisible)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{IntegerUnitError, TWO_POW_64, positive_integer_scale};
+    use tracing::info_span;
+    use tracing_subscriber::fmt::format::FmtSpan;
+
+    #[test]
+    fn whole_unsigned_scale_acceptance_at_integer_boundaries() {
+        let _trace = tracing::subscriber::set_default(
+            tracing_subscriber::fmt()
+                .with_span_events(FmtSpan::FULL)
+                .with_test_writer()
+                .finish(),
+        );
+        let arrange = info_span!("arrange").entered();
+        let accepted = [
+            (1.0, 1),
+            (9_007_199_254_740_992.0, 1_u64 << 53),
+            // The spacing immediately below 2^64 is 2^11.
+            (f64::from_bits(0x43ef_ffff_ffff_ffff), u64::MAX - 2047),
+        ];
+        let rejected = [
+            f64::NEG_INFINITY,
+            -1.0,
+            -0.0,
+            0.0,
+            0.5,
+            1.5,
+            TWO_POW_64,
+            f64::from_bits(0x43f0_0000_0000_0001),
+            f64::INFINITY,
+            f64::NAN,
+        ];
+        drop(arrange);
+        let act = info_span!("act").entered();
+        let whole = accepted.map(|(scale, _)| positive_integer_scale(scale));
+        let others = rejected.map(positive_integer_scale);
+        drop(act);
+        let _assert = info_span!("assert").entered();
+        assert_eq!(whole, accepted.map(|(_, expected)| Ok(expected)));
+        assert_eq!(others, [Err(IntegerUnitError::NonIntegerScale); 10]);
     }
 }
