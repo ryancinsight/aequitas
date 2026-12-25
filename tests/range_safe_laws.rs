@@ -19,7 +19,8 @@ use aequitas::systems::si::{
 use eunomia::{F16, FloatElement, NumericElement, RealField};
 
 const TOLERANCE_64: f64 = 4.0 * 750.0 * f64::EPSILON;
-const TOLERANCE_32: f64 = 4.0 * 120.0 * f32::EPSILON as f64;
+// Binary32 epsilon is exactly 2^-23.
+const TOLERANCE_32: f64 = 4.0 * 120.0 / 8_388_608.0;
 
 #[track_caller]
 fn assert_close(got: f64, want: f64, tolerance: f64) {
