@@ -92,3 +92,18 @@ def test_radiation_units_keep_their_meaning_and_scale() -> None:
     assert aq.radiation_exposure(1.0, "R").in_unit("C/kg") == 2.58e-4
     assert aq.Activity is not aq.Frequency
     assert aq.DoseEquivalent is not aq.AbsorbedDose
+
+
+def test_pressure_and_customary_units() -> None:
+    for make in (aq.pressure, aq.stress, aq.absolute_pressure, aq.pressure_difference):
+        assert make(760.0, "Torr").base == 101325.0
+        assert make(1.0, "mmHg").base == 133.322387415
+        assert make(1.0, "Torr").base != make(1.0, "mmHg").base
+        assert make(1.0, "psi").base == 6894.757293168362
+
+    assert aq.length(1.0, "in").base == 0.0254
+    assert aq.length(1.0, "ft").base == 0.3048
+    assert aq.length(1.0, "yd").base == 0.9144
+    assert aq.length(1.0, "mi").base == 1609.344
+    assert aq.mass(1.0, "lb").base == 0.45359237
+    assert aq.mass(1.0, "oz").base == 0.028349523125
