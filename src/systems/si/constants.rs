@@ -13,7 +13,7 @@ use super::{
     },
     units::StandardAtmosphere,
 };
-use crate::unit::LinearUnit;
+use crate::unit::{DecimalScale, LinearUnit};
 
 /// Speed of light in vacuum.
 pub const SPEED_OF_LIGHT: Velocity = Velocity::from_base(299_792_458.0);
@@ -28,8 +28,12 @@ pub const BOLTZMANN_CONSTANT: HeatCapacity = HeatCapacity::from_base(1.380_649e-
 /// Planck constant, action per cycle.
 pub const PLANCK_CONSTANT: Action = Action::from_base(6.626_070_15e-34);
 
+// The SI fixed elementary charge also defines the electronvolt.
+pub(super) const ELEMENTARY_CHARGE_DECIMAL: DecimalScale = DecimalScale::new(1_602_176_634, -28);
+
 /// Elementary charge, the positive magnitude of the electron's charge.
-pub const ELEMENTARY_CHARGE: ElectricCharge = ElectricCharge::from_base(1.602_176_634e-19);
+pub const ELEMENTARY_CHARGE: ElectricCharge =
+    ElectricCharge::from_base(ELEMENTARY_CHARGE_DECIMAL.rounded());
 
 /// Caesium-133 unperturbed ground-state hyperfine transition frequency (exact SI).
 pub const CESIUM_HYPERFINE_TRANSITION_FREQUENCY: Frequency = Frequency::from_base(9_192_631_770.0);

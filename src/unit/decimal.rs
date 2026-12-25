@@ -13,6 +13,9 @@
 //! as `10^0`), which spans every decimal prefix and decade root; the composed
 //! exponent must stay within `|a±b| <= 22`, where one rounding is provable.
 
+mod finite;
+pub(crate) use finite::DecimalScale;
+
 /// Largest `n` for which `10^n` is exactly representable in binary64.
 ///
 /// `10^n = 2^n · 5^n` and `5^22 < 2^53`, so the odd factor fits the 53-bit

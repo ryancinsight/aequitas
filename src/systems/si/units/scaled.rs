@@ -83,7 +83,8 @@ linear_units! {
     /// Electronvolt.
     ElectronVolt, Energy, "eV", *crate::systems::si::constants::ELEMENTARY_CHARGE.as_base();
     /// Megaelectronvolt.
-    MegaElectronVolt, Energy, "MeV", 1.602_176_634e-13;
+    MegaElectronVolt, Energy, "MeV",
+        crate::systems::si::constants::ELEMENTARY_CHARGE_DECIMAL.shifted(6).rounded();
     /// Gram per cubic centimetre.
     GramPerCubicCentimeter, MassDensity, "g/cm³", 1.0e3;
     /// Millipascal second, a common dynamic-viscosity unit.
