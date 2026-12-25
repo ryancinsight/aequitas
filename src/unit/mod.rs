@@ -12,6 +12,7 @@ mod quotient;
 
 pub use affine::AffineUnit;
 pub use coordinate::{CoordinateDescriptor, CoordinateKind, CoordinateWireError};
+pub(crate) use decimal::DecimalScale;
 pub use expression::{Unit, UnitDimension};
 pub use linear::LinearUnit;
 pub use power::Power;

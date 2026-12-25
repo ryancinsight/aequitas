@@ -1,15 +1,20 @@
 //! Linear non-SI units including those from the SI Brochure.
 //!
 //! Decimal coefficients are exact definitions apart from the CODATA dalton
-//! estimate. The definitions and any irrational ratios are stored as
-//! binary64 metadata and converted by the selected scalar's native operations.
+//! estimate. Conversions use binary64 metadata and the selected scalar's
+//! native operations. The dalton scale is rounded directly from its declared
+//! decimal estimate.
 
 use super::Degree;
+use crate::unit::DecimalScale;
 
 pub(super) const MINUTE_IN_SECONDS: f64 = 60.0;
 pub(super) const HOUR_IN_SECONDS: f64 = 60.0 * MINUTE_IN_SECONDS;
 pub(super) const NAUTICAL_MILE_IN_METERS: f64 = 1852.0;
 pub(super) const LITER_IN_CUBIC_METERS: f64 = 1.0e-3;
+
+// The pinned CODATA 2022 central estimate, not an exact physical constant.
+pub(super) const DALTON_DECIMAL: DecimalScale = DecimalScale::new(166_053_906_892, -38);
 
 linear_units! {
     /// Catalytic events per active site per second.
@@ -65,7 +70,7 @@ linear_units! {
     /// Dalton, one twelfth of a free neutral carbon-12 atom's mass at rest in its ground state.
     ///
     /// The 2022 CODATA estimate is 1.660 539 068 92(52) × 10⁻²⁷ kg.
-    Dalton, Mass, "Da", 1.660_539_068_92e-27;
+    Dalton, Mass, "Da", DALTON_DECIMAL.rounded();
     /// Unified atomic mass unit, the same unit as the dalton.
     AtomicMassUnit, Mass, "u", Dalton::SCALE;
     /// International nautical mile, exactly 1852 metres. The catalogue uses `nmi`.

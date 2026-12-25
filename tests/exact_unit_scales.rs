@@ -5,17 +5,21 @@
 //! shares no code with the scale arithmetic. Each literal holds the defining
 //! rational (or multiple of pi) to 30 or more digits.
 
+mod support;
+
 use aequitas::systems::si::{
     quantities::{Length, Mass, Pressure, Stress},
     units::{
-        Arcminute, Arcsecond, Day, Degree, DegreeFahrenheit, Foot, FootPerSecond, Hour, Inch,
-        Kilogram, KilometerPerHour, Knot, LiterPerMoleCentimeter, Meter,
-        MicrogramPerKilogramMinute, MicrosievertPerHour, Mile, MilePerHour,
-        MilligramPerKilogramHour, MillimeterOfMercury, MilliwattMegahertz, MilliwattPerCentimeter,
-        Ounce, PerHour, PerMinute, Pound, PoundPerSquareInch, StandardAtmosphere, Torr,
-        TurnoversPerMinute, Yard,
+        Arcminute, Arcsecond, AtomicMassUnit, Dalton, Day, Degree, DegreeFahrenheit, ElectronVolt,
+        Foot, FootPerSecond, Hour, Inch, Kilogram, KilometerPerHour, Knot, LiterPerMoleCentimeter,
+        MegaElectronVolt, Meter, MicrogramPerKilogramMinute, MicrosievertPerHour, Mile,
+        MilePerHour, MilligramPerKilogramHour, MillimeterOfMercury, MilliwattMegahertz,
+        MilliwattPerCentimeter, Ounce, PerHour, PerMinute, Pound, PoundPerSquareInch,
+        StandardAtmosphere, Torr, TurnoversPerMinute, Yard,
     },
 };
+
+use tracing::info_span;
 
 fn nearest(decimal: &str) -> f64 {
     decimal
@@ -25,6 +29,15 @@ fn nearest(decimal: &str) -> f64 {
 
 /// Each named unit with a composed or customary scale, and its exact definition.
 const DEFINITIONS: &[(&str, f64, &str)] = &[
+    ("ElectronVolt", ElectronVolt::SCALE, "1.602176634e-19"),
+    (
+        "MegaElectronVolt",
+        MegaElectronVolt::SCALE,
+        "1.602176634e-13",
+    ),
+    // The pinned CODATA estimate, not an exact physical constant.
+    ("Dalton", Dalton::SCALE, "1.66053906892e-27"),
+    ("AtomicMassUnit", AtomicMassUnit::SCALE, "1.66053906892e-27"),
     (
         "Degree",
         Degree::SCALE,
@@ -128,13 +141,23 @@ const DEFINITIONS: &[(&str, f64, &str)] = &[
 
 #[test]
 fn composed_scales_of_named_units_are_correctly_rounded() {
-    for &(unit, scale, exact) in DEFINITIONS {
-        assert_eq!(
-            scale.to_bits(),
-            nearest(exact).to_bits(),
-            "{unit}: {scale:e} is not the binary64 value nearest to {exact}"
-        );
-    }
+    let _trace = support::trace_phases();
+    let definitions = info_span!("arrange").in_scope(|| DEFINITIONS);
+    let expected = info_span!("act").in_scope(|| {
+        definitions
+            .iter()
+            .map(|(_, _, exact)| nearest(exact).to_bits())
+            .collect::<Vec<_>>()
+    });
+    info_span!("assert").in_scope(|| {
+        for (&(unit, scale, exact), bits) in definitions.iter().zip(expected) {
+            assert_eq!(
+                scale.to_bits(),
+                bits,
+                "{unit}: {scale:e} is not the binary64 value nearest to {exact}"
+            );
+        }
+    });
 }
 
 #[test]
