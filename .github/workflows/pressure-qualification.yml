@@ -1,0 +1,50 @@
+name: Pressure qualification
+on:
+  push:
+    branches: [qualify/pressure-294-a201ce8]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a201ce8bfa2a4990824069f874d045666764b757
+          persist-credentials: false
+      - run: |
+          git rev-parse HEAD
+          rustc -Vv
+          mkdir -p examples
+          cat > examples/pressure_probe.rs <<'EOF'
+          use std::{hint::black_box, time::Instant};
+          use aequitas::systems::si::{quantities::Pressure, units::{MillimeterOfMercury, Torr}};
+          fn measure(f: impl Fn(f64)->f64) -> u128 {
+              let t=Instant::now();
+              for i in 0..1000000 { black_box(f(black_box(f64::from(i%99+1)))); }
+              t.elapsed().as_nanos()
+          }
+          fn compare(name:&str, f:impl Fn(f64)->f64, g:impl Fn(f64)->f64){
+              let _=(measure(&f),measure(&g));
+              let mut ratios=vec![];
+              for i in 0..21 {
+                  let (x,y)=if i%2==0 {(measure(&f),measure(&g))} else {let y=measure(&g);(measure(&f),y)};
+                  println!("{name} ns/1M {x} {y}");
+                  ratios.push(y as f64/x as f64);
+              }
+              ratios.sort_by(f64::total_cmp);
+              println!("{name} ratio median={} p10={} p90={}", ratios[10], ratios[2], ratios[18]);
+          }
+          fn main(){
+              assert_eq!(size_of::<Pressure>(),8);
+              compare("mmHg", |x|x*133.322387415, |x|Pressure::from_unit::<MillimeterOfMercury>(x).into_base());
+              compare("Torr", |x|x*(101325.0/760.0), |x|Pressure::from_unit::<Torr>(x).into_base());
+          }
+          EOF
+          cargo run --locked --release -p aequitas --example pressure_probe
+          rm examples/pressure_probe.rs
+      - if: always()
+        run: cargo test --locked -p aequitas --test exact_unit_scales
+      - if: always()
+        run: cargo fmt --all -- --check
