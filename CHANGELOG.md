@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.1 (Python 0.7.2)
 
 ### Added
 - [patch] `Foot`, `Yard`, `Mile`, `Pound` and `Ounce`, exact by the 1959
