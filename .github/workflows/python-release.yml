@@ -229,7 +229,8 @@ jobs:
         with:
           working-directory: crates/aequitas-python
           command: sdist
-          args: --out dist
+          # Keep the archive outside the source tree so it cannot include itself.
+          args: --out ${{ runner.temp }}/aequitas-sdist
       - uses: dtolnay/rust-toolchain@a5f673d0ba8626c3977bb416a1612774bc82181b
       - name: Build and test from the source distribution
         shell: bash
@@ -238,12 +239,12 @@ jobs:
         # carry everything the build needs -- the path dependency included.
         run: |
           python -m pip install pytest
-          python -m pip install dist/*.tar.gz
+          python -m pip install "$RUNNER_TEMP"/aequitas-sdist/*.tar.gz
           python -m pytest tests -q
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: dist-sdist
-          path: crates/aequitas-python/dist/*.tar.gz
+          path: ${{ runner.temp }}/aequitas-sdist/*.tar.gz
           if-no-files-found: error
 
   metadata:
