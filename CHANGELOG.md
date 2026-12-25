@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+- [patch] Decimal prefixes on the electronvolt, dalton and unified atomic mass
+  unit now round the declared decimal scale only once; the named base scales
+  are unchanged. Generic zeptoelectronvolts were two binary64 steps low.
+  Arcsecond prefix rounding and general non-decade product/quotient rounding
+  remain separate work (#300).
+
+## 0.14.1 (Python 0.7.2)
+
 ### Added
 - [patch] `Foot`, `Yard`, `Mile`, `Pound` and `Ounce`, exact by the 1959
   international yard and pound agreement. `FootPerSecond` and `MilePerHour` now
@@ -13,12 +22,9 @@
 - [patch] `PoundPerSquareInch::SCALE` is the binary64 value nearest to
   8896443230521/1290320000 Pa (6894.757293168362); it was 1 ulp lower. The
   other named units with a composed scale were checked against their exact
-  definitions and are correctly rounded (#295).
-- [patch] Decimal prefixes on the electronvolt, dalton and unified atomic mass
-  unit now round the declared decimal scale only once; the named base scales
-  are unchanged. Generic zeptoelectronvolts were two binary64 steps low.
-  Arcsecond prefix rounding and general non-decade product/quotient rounding
-  remain separate work (#300).
+  definitions and are correctly rounded. A decimal prefix on a unit whose own
+  scale is not a power of ten, such as `Prefixed<Mega, ElectronVolt>`, can still
+  be 1 ulp off (#295).
 - [patch] `arrhenius_rate`, `vant_hoff_extrapolate`, `daughter_number`,
   `Activity::decayed` and `beer_lambert` evaluate their scaled exponential with
   `eunomia::scaled_exp`, so a representable result is no longer lost when the
