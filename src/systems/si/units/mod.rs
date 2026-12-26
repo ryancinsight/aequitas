@@ -26,6 +26,7 @@ mod brochure;
 mod derived;
 mod non_si;
 mod prefix_bases;
+pub(crate) use prefix_bases::exact_decimal_prefix;
 mod scaled;
 mod scaled_electrical;
 mod temperature;

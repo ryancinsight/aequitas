@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- [patch] Decimal prefixes on the electronvolt, dalton and unified atomic mass
+  unit now round the declared decimal scale only once; the named base scales
+  are unchanged. Generic zeptoelectronvolts were two binary64 steps low.
+  Arcsecond prefix rounding and general non-decade product/quotient rounding
+  remain separate work (#300).
+
 ## 0.14.1 (Python 0.7.2)
 
 ### Added

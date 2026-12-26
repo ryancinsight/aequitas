@@ -2,8 +2,8 @@
 //!
 //! Decimal coefficients are exact definitions apart from the CODATA dalton
 //! estimate. Conversions use binary64 metadata and the selected scalar's
-//! native operations. The dalton scale is rounded directly from its declared
-//! decimal estimate.
+//! native operations. The dalton also retains its decimal estimate for
+//! single-rounding prefix composition.
 
 use super::Degree;
 use crate::unit::DecimalScale;

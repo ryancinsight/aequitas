@@ -1,8 +1,9 @@
 use core::marker::PhantomData;
 
+use crate::systems::si::units::exact_decimal_prefix;
 use crate::unit::{
     AffineUnit, LinearUnit, UnitDimension,
-    decimal::product_scale,
+    decimal::{decade_of, product_scale},
     expression::checked_scale,
     private::{Named, Sealed},
 };
@@ -16,6 +17,8 @@ use super::{Prefix, symbol::Symbol};
 /// the nearest binary64 to `10^(a+b)`. In compound expressions the entire
 /// prefixed token is raised to a power. Celsius retains its affine origin when
 /// prefixed as an absolute temperature.
+/// The electronvolt and the dalton (including the atomic mass unit spelling)
+/// instead compose a decimal prefix with the unrounded decimal definition.
 ///
 /// ```
 /// use aequitas::{systems::si::{quantities::Length, units::Meter},
@@ -62,7 +65,15 @@ impl<P: Prefix<U>, U: Named> Prefixed<P, U> {
     /// Prefix and root symbol joined at compile time.
     pub const SYMBOL: &'static str = Self::JOINED.as_str();
     /// Scale of the prefixed token, excluding any affine offset.
-    pub const SCALE: f64 = checked_scale(product_scale(U::UNIT_SCALE, P::FACTOR));
+    pub const SCALE: f64 = checked_scale(
+        if let Some(exponent) = decade_of(P::FACTOR)
+            && let Some(scale) = exact_decimal_prefix(P::ROOT_SYMBOL, U::UNIT_SCALE, exponent)
+        {
+            scale
+        } else {
+            product_scale(U::UNIT_SCALE, P::FACTOR)
+        },
+    );
 }
 
 impl<P: Prefix<U>, U: Named> Sealed for Prefixed<P, U> {}

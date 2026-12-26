@@ -1,4 +1,5 @@
 use super::{Foot, Inch, Mile, Pound};
+use crate::unit::{Prefixed, prefixes::Mega};
 
 linear_units! {
     /// Degree of arc, expressed with the ASCII symbol `deg`.
@@ -83,8 +84,7 @@ linear_units! {
     /// Electronvolt.
     ElectronVolt, Energy, "eV", *crate::systems::si::constants::ELEMENTARY_CHARGE.as_base();
     /// Megaelectronvolt.
-    MegaElectronVolt, Energy, "MeV",
-        crate::systems::si::constants::ELEMENTARY_CHARGE_DECIMAL.shifted(6).rounded();
+    MegaElectronVolt, Energy, "MeV", Prefixed::<Mega, ElectronVolt>::SCALE;
     /// Gram per cubic centimetre.
     GramPerCubicCentimeter, MassDensity, "g/cm³", 1.0e3;
     /// Millipascal second, a common dynamic-viscosity unit.
