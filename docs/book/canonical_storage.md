@@ -63,5 +63,6 @@ assert!(edge < unit.count(limit));
 
 A local quantity has the arithmetic of its dimension. It does not mix with a
 quantity in SI units, and no unit symbol can be printed for it. The type does
-not say which owner the number came from.
+not say which owner the number came from. Nor does it say that a local speed and
+a local length were counted in units that fit together.
 [ADR 0025](../adr/0025-local-units.md) records the rules.

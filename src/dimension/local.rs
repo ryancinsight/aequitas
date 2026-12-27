@@ -45,7 +45,7 @@ use super::{
 /// # Rules
 ///
 /// - `Local<A>` and `Local<B>` multiply and divide to `Local` of what `A` and
-///   `B` give. A result without a power of any unit, such as the ratio of two
+///   `B` give. A result whose exponents are all zero, such as the ratio of two
 ///   lengths, is a plain dimensionless quantity. Powers, roots and reciprocals
 ///   follow the same rule.
 /// - Two local quantities add, subtract and compare if their dimensions agree
@@ -56,9 +56,18 @@ use super::{
 ///   [`WireDimension`](super::WireDimension), so nothing prints it with a unit
 ///   symbol or records it as SI.
 ///
+/// # What the type does not catch
+///
 /// The marker says that the unit is stated elsewhere, not where. Two meshes in
 /// different units have coordinates of one type, and combining them is a check
 /// for the running program.
+///
+/// Counts of different dimensions fit together only if their units do. A speed
+/// in kilometres per hour times a time in seconds over a length in millimetres
+/// has no exponent left and comes out as a plain number, but the units have not
+/// cancelled. Count the speed in millimetres per second, or convert first.
+///
+/// # What does not compile
 ///
 /// ```compile_fail,E0308
 /// use aequitas::{Quantity, dimension::Local, systems::si::{dimensions, quantities::Length}};

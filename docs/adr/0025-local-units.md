@@ -28,11 +28,12 @@ the unit that the owner states. `from_base` and `into_base` mean that unit.
 
 **Algebra.** The laws are those of `D`. Local quantities multiply, divide, take
 powers and roots to local ones, and like ones add, subtract and compare. The
-result is plain when no exponent is left, because the units have cancelled. All
-seven exponents count: a local velocity over a local length still counts the
-unit of time. The other operand of a product may also be a pure number or a
-dimensionless quantity, which is the same in every unit. No other SI quantity
-mixes with a local one, since pascals times square millimetres are neither.
+result is plain when no exponent is left. For counts of one unit and its powers,
+as in a mesh, the unit has then cancelled too. All seven exponents count: a
+local velocity over a local length still counts the unit of time. The other
+operand of a product may also be a pure number or a dimensionless quantity,
+which is the same in every unit. No other SI quantity mixes with a local one,
+since pascals times square millimetres are neither.
 
 **The unit is a value here, not in each consumer.** `LocalUnit<B>` is a linear
 unit of dimension `B`, made from a named aequitas unit type and from nothing
@@ -42,13 +43,15 @@ step in microseconds and a pressure in kilopascals use the same type. It has no
 default, since a default unit is a decision of the owner.
 
 **Powers.** A unit of length also converts areas and volumes. It holds the
-scales of its square and cube, each the nearest binary64 to the exact value. The
-same number is `Power<U, P2>::SCALE` or `Power<U, P3>::SCALE`. That needed those
-scales to be rounded once for units that are not powers of ten (ADR 0018):
-`Power<Foot, P3>` was one binary64 step high. `PowerOf<B>` lists what a unit of
-`B` converts. Another power is one more line and one more scale. The scale of
-the unit itself is stored inline and the rest behind a static reference, so a
-unit takes two words beside the coordinates that it belongs to.
+scales of its square and cube, which are `Power<U, P2>::SCALE` and
+`Power<U, P3>::SCALE`. For every unit of length in the catalog, and for the metre
+with any prefix, they are the nearest binary64 to the exact value. That needed
+`Power` to round once for units that are not powers of ten, and for powers of ten past
+10^±22 (ADR 0018): `Power<Foot, P3>` was one binary64 step high. `PowerOf<B>`
+lists what a unit of `B` converts. Another power is one more line and one more
+scale. The scale of the unit itself is stored inline and the rest behind a
+static reference, so a unit takes two words beside the coordinates that it
+belongs to.
 
 **Positions.** `Local<Position>` is a point and `Local<Length>` its interval,
 with the affine laws of ADR 0024. The zero of a position is the same point in
@@ -103,6 +106,12 @@ that the answer is nearby: local to the owner. `LocalUnit` names the answer.
 - Two owners with different units share one type. Combining them stays a check
   in the running program. The same holds for one owner with a unit of length and
   an unrelated `LocalUnit<Area>`: a product of its lengths belongs to the former.
+- Exponents can cancel where units do not. Take 1 m/s counted in km/h, times 1 s,
+  over 1 m counted in mm. That compiles to a plain `Dimensionless` of 0.0036, and
+  the ratio is 1. An owner that states units of several dimensions has to choose
+  them coherent, here mm/s for mm and s, or convert each factor before combining
+  them. Units of independent dimensions, such as one length and one time, always
+  are.
 - `from_base`, `into_base` and `cast` pass through the marker as they do for
   every dimension.
 - Type errors name `Local<..>`, but still print long exponent types.
