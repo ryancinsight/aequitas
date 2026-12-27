@@ -2,6 +2,7 @@
 
 mod algebra;
 mod exponent;
+mod local;
 mod model;
 mod pow;
 mod root;
@@ -13,6 +14,8 @@ pub use exponent::{
     AddExponent, AddMagnitude, Bit0, Bit1, DimensionExponent, MulMagnitude, NegateExponent,
     Negative, Positive, SubExponent, SubMagnitude, Zero,
 };
+pub use local::Local;
+pub(crate) use local::{Counted, Localize};
 pub use model::{
     AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
     BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,

@@ -12,11 +12,11 @@ use core::iter::Sum;
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
 use crate::{
-    dimension::{AdditiveSemantics, Dimension},
+    dimension::{AdditiveSemantics, Dimension, Local},
     quantity::Quantity,
 };
 
-trait AdditiveDimension {}
+pub(super) trait AdditiveDimension {}
 
 impl<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics> AdditiveDimension
     for Dimension<Length, Mass, Time, Current, Temperature, Amount, Luminosity, Semantics>
@@ -24,6 +24,8 @@ where
     Semantics: AdditiveSemantics,
 {
 }
+
+impl<D: AdditiveDimension> AdditiveDimension for Local<D> {}
 
 /// Like quantities add and keep their semantic marker:
 ///

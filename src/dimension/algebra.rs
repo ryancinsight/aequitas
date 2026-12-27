@@ -65,7 +65,8 @@ signed_axis_operation!(SubtractAxis, SubExponent);
 /// Multiplication adds the corresponding SI base exponents.
 #[diagnostic::on_unimplemented(
     message = "these Aequitas dimensions cannot be multiplied",
-    note = "use Dimension<...> with supported canonical integer exponents"
+    note = "use Dimension<...> with supported canonical integer exponents",
+    note = "a `Local` dimension meets only another `Local` one or a pure number: convert with `LocalUnit` first"
 )]
 pub trait MultiplyDimension<Rhs> {
     /// Dimension produced by multiplication.
@@ -78,7 +79,8 @@ pub trait MultiplyDimension<Rhs> {
 /// exponents.
 #[diagnostic::on_unimplemented(
     message = "these Aequitas dimensions cannot be divided",
-    note = "use Dimension<...> with supported canonical integer exponents"
+    note = "use Dimension<...> with supported canonical integer exponents",
+    note = "a `Local` dimension meets only another `Local` one or a pure number: convert with `LocalUnit` first"
 )]
 pub trait DivideDimension<Rhs> {
     /// Dimension produced by division.
