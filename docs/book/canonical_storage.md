@@ -53,9 +53,9 @@ let file_says_inches = false;
 let unit: LocalUnit<Length> =
     if file_says_inches { LocalUnit::of::<Inch>() } else { LocalUnit::of::<Millimeter>() };
 
-let edge = Quantity::<f64, Local<Length>>::from_base(20.0);
+let edge = Quantity::<f64, Local<Length>>::from_base(2.0);
 let area: Area = unit.to_si(edge * edge);
-assert_eq!(area.into_base(), 4.0e-4);
+assert_eq!(area.into_base(), 4.0e-6);
 
 let limit = quantities::Length::from_unit::<Inch>(1.0);
 assert!(edge < unit.count(limit));
