@@ -8,6 +8,10 @@
   are unchanged. Generic zeptoelectronvolts were two binary64 steps low.
   Arcsecond prefix rounding and general non-decade product/quotient rounding
   remain separate work (#300).
+- [patch] `Power<U, P>` rounds once for every unit whose scale is a decimal of
+  at most twelve digits, not only for powers of ten. The cubic foot, mile,
+  astronomical unit and nanometre and the squared and cubed pound were one or
+  two binary64 steps off, and so were most reciprocal powers of customary units.
 
 ## 0.14.1 (Python 0.7.2)
 

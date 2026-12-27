@@ -7,6 +7,8 @@ Accepted — 2026-09-21.
 Revised 2026-11-23: decade-scale powers and prefixes round once, not per
 multiplication.
 
+Revised 2026-12-26: so do powers of every scale that is a short decimal.
+
 ## Context
 
 AEQ-UNIT-COMPOSITION (delivered in [#78](https://github.com/ryancinsight/aequitas/pull/78)) requires users
@@ -39,14 +41,16 @@ a conversion to a distinct semantic marker.
 Degree Celsius and Fahrenheit contribute temperature intervals, never offsets.
 Compound expressions cannot construct affine absolute temperatures. Integer
 powers use signed-32-bit-bounded Typenum exponents. A scale that is the
-nearest binary64 to a decade `10^n` (`0 < |n| <= 30`) is raised by exponent
-addition and rounded once, `(10^n)^p = 10^(n·p)`, while `|n·p| <= 22`. A
-prefix on a decade root composes the same way, `10^a · 10^b = 10^(a+b)` for `0
-< |a|, |b| <= 30` and `|a+b| <= 22`, so such a prefixed unit is itself a
-decade base. Since `5^22 < 2^53`, `10^k` is exact for `0 <= k <= 22` and
-`10^-k` is one correctly rounded division. Every other scale is raised by
-const exponentiation by squaring and rounds at each multiplication, and other
-products, quotients and prefixed scales use one floating-point operation. The
+nearest binary64 to a decimal `m·10^n` of at most twelve digits is raised as
+that decimal and rounded once, while `m^|p| < 2^96` and `|n·p| <= 68`. Two
+such decimals never share a nearest binary64, so the scale alone identifies
+its definition, and the longest one in the catalog has twelve digits. A prefix
+on a decade root composes by exponent addition, `10^a · 10^b = 10^(a+b)` for `0
+< |a|, |b| <= 30` and `|a+b| <= 22`. Since `5^22 < 2^53`, `10^k` is exact for
+`0 <= k <= 22` and `10^-k` is one correctly rounded division. Every other
+scale is raised by const exponentiation by squaring and rounds at each
+multiplication, and other products, quotients and prefixed scales use one
+floating-point operation. The
 type bounds prevent truncated scale exponents. A composed scale outside the
 finite positive f64 metadata range fails const evaluation; the scalar
 conversion still executes through `UnitScalar` at its own precision. Inverse
@@ -72,8 +76,8 @@ not numerically interchangeable without conversion.
 
 ## Verification
 
-Decade-scale tests compare `SCALE` bits with float-parser results, an oracle
-independent of the scale arithmetic. Value tests compare named and composed
+Decimal-scale tests compare `SCALE` bits with float-parser results, an oracle
+independent of the scale arithmetic, on literals from exact fractions. Value tests compare named and composed
 units, positive/negative/zero powers, scaled denominators, nested expressions,
 unnamed dimensions and formatting. Compile-fail doctests reject dimension and
 semantic mismatches. Existing quantity and binding tests guard named-unit
