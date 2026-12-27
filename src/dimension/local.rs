@@ -198,29 +198,29 @@ pub(crate) trait Localize {
 pub(crate) trait Counted {}
 impl<D> Counted for Local<D> {}
 
-/// One axis of [`Localize`]: `Counted` if the exponent `Self` is not zero,
+/// One axis of [`Localize`]: `Marked` if the exponent `Self` is not zero,
 /// else whatever the axes before it chose.
-trait LocalizeAxis<Chosen, Counted> {
+trait LocalizeAxis<Chosen, Marked> {
     type Output;
 }
 
-impl<Chosen, Counted> LocalizeAxis<Chosen, Counted> for Z0 {
+impl<Chosen, Marked> LocalizeAxis<Chosen, Marked> for Z0 {
     type Output = Chosen;
 }
-impl<U: Unsigned + NonZero, Chosen, Counted> LocalizeAxis<Chosen, Counted> for PInt<U> {
-    type Output = Counted;
+impl<U: Unsigned + NonZero, Chosen, Marked> LocalizeAxis<Chosen, Marked> for PInt<U> {
+    type Output = Marked;
 }
-impl<U: Unsigned + NonZero, Chosen, Counted> LocalizeAxis<Chosen, Counted> for NInt<U> {
-    type Output = Counted;
+impl<U: Unsigned + NonZero, Chosen, Marked> LocalizeAxis<Chosen, Marked> for NInt<U> {
+    type Output = Marked;
 }
-impl<Chosen, Counted> LocalizeAxis<Chosen, Counted> for Zero {
+impl<Chosen, Marked> LocalizeAxis<Chosen, Marked> for Zero {
     type Output = Chosen;
 }
-impl<Magnitude, Chosen, Counted> LocalizeAxis<Chosen, Counted> for Positive<Magnitude> {
-    type Output = Counted;
+impl<Magnitude, Chosen, Marked> LocalizeAxis<Chosen, Marked> for Positive<Magnitude> {
+    type Output = Marked;
 }
-impl<Magnitude, Chosen, Counted> LocalizeAxis<Chosen, Counted> for Negative<Magnitude> {
-    type Output = Counted;
+impl<Magnitude, Chosen, Marked> LocalizeAxis<Chosen, Marked> for Negative<Magnitude> {
+    type Output = Marked;
 }
 
 impl<L, M, T, I, Th, N, J, S, AfterL, AfterM, AfterT, AfterI, AfterTh, AfterN, AfterJ> Localize

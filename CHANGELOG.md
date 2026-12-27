@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+- [minor] `dimension::Local<D>` marks a quantity that is counted in a unit
+  stated at run time, such as a mesh coordinate. `Quantity<T, Local<Length>>`
+  stores the count unchanged, has the arithmetic of a length, and does not mix
+  with SI quantities. `Quantity` therefore stores the base unit of its
+  dimension, which is still the SI unit for every `Dimension` (ADR 0025).
+- [minor] `unit::LocalUnit<B>` is that unit as a value, made from an aequitas
+  unit type. `to_si` and `count` convert with one rounding. A unit of length
+  also converts positions, grid spacings, areas and volumes, each with the
+  nearest binary64 to the exact power of the unit (`unit::PowerOf`).
+
 ### Fixed
 - [patch] Decimal prefixes on the electronvolt, dalton and unified atomic mass
   unit now round the declared decimal scale only once; the named base scales

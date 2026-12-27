@@ -32,3 +32,4 @@
 | [0022](0022-si-brochure-units.md) | Complete the SI Brochure unit catalog | Proposed |
 | [0023](0023-runtime-fractional-dimensions.md) | Represent fractional SI dimensions at runtime | Accepted |
 | [0024](0024-affine-position-and-time-boundary.md) | Affine length position, and the horae time-point boundary | Accepted |
+| [0025](0025-local-units.md) | Count a quantity in a unit stated at run time | Accepted |

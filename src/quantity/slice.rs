@@ -22,7 +22,7 @@ use core::slice;
 use super::Quantity;
 
 impl<T, D> Quantity<T, D> {
-    /// View a slice of canonical SI base values as a slice of quantities
+    /// View a slice of values in the base unit of `D` as a slice of quantities
     /// without copying.
     ///
     /// Callers using type aliases that carry domain invariants by convention
@@ -44,11 +44,11 @@ impl<T, D> Quantity<T, D> {
         unsafe { slice::from_raw_parts(raw.as_ptr().cast::<Self>(), raw.len()) }
     }
 
-    /// Mutably view a slice of canonical SI base values as a slice of
+    /// Mutably view a slice of values in the base unit of `D` as a slice of
     /// quantities without copying.
     ///
-    /// Each write through the returned slice must remain in the canonical unit
-    /// for `D`. Callers using bounded semantic aliases must validate values
+    /// Each write through the returned slice must remain in the base unit of
+    /// `D`. Callers using bounded semantic aliases must validate values
     /// before and after mutation.
     #[inline]
     #[must_use]
@@ -68,8 +68,8 @@ impl<T, D> Quantity<T, D> {
         unsafe { slice::from_raw_parts_mut(raw.as_mut_ptr().cast::<Self>(), raw.len()) }
     }
 
-    /// View a slice of quantities as a slice of their canonical SI base values
-    /// without copying.
+    /// View a slice of quantities as a slice of their values in the base unit of
+    /// `D` without copying.
     #[inline]
     #[must_use]
     #[expect(
@@ -87,10 +87,10 @@ impl<T, D> Quantity<T, D> {
         unsafe { slice::from_raw_parts(values.as_ptr().cast::<T>(), values.len()) }
     }
 
-    /// Mutably view a slice of quantities as a slice of their canonical SI base
-    /// values without copying.
+    /// Mutably view a slice of quantities as a slice of their values in the base
+    /// unit of `D` without copying.
     ///
-    /// Writes must remain in the canonical unit for `D`. Callers using bounded
+    /// Writes must remain in the base unit of `D`. Callers using bounded
     /// semantic aliases (such as `VolumeFraction` or `NormalizedFrequency`)
     /// must re-validate domain invariants after mutating through the returned
     /// slice.
