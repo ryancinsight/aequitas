@@ -3,12 +3,13 @@
 //! A decimal unit such as the decimetre has a scale that is the binary64
 //! rounding of `10^n`. Raising that rounded scale to a power by repeated
 //! multiplication rounds again at every step: `0.1 * 0.1` is one binary64 step
-//! above the nearest double to `0.01`. A scale that is itself `10^n` is
-//! instead raised by exponent addition, `(10^n)^p = 10^(n·p)`, and rounded
-//! once. A prefix applied to a decade root, and a `Product` or `Quotient` of
-//! decade units, compose the same way, as `10^a · 10^b = 10^(a+b)` and
-//! `10^a / 10^b = 10^(a−b)`. A composed result that is itself a decade is
-//! recognised again, so nested compositions round once at any depth.
+//! above the nearest double to `0.01`. A scale that is a short decimal, such as
+//! the foot's `0.3048`, is instead raised as an exact decimal and rounded once
+//! ([`DecimalScale::power`]). A prefix applied to a decade root, and a `Product`
+//! or `Quotient` of decade units, compose by exponent addition and round once
+//! as well, as `10^a · 10^b = 10^(a+b)` and `10^a / 10^b = 10^(a−b)`. A composed
+//! result that is itself a decade is recognised again, so nested compositions
+//! round once at any depth.
 //! Operands with `|n| <= 30` are recognised (the coherent scale `1.0` counts
 //! as `10^0`), which spans every decimal prefix and decade root; the composed
 //! exponent must stay within `|a±b| <= 22`, where one rounding is provable.
@@ -75,18 +76,6 @@ pub(super) const fn decade_of(scale: f64) -> Option<i32> {
     None
 }
 
-/// `scale^exponent` as one correctly rounded power of ten, when `scale` is a
-/// decade and the product of exponents stays in the exact range.
-pub(super) const fn decade_power(scale: f64, exponent: i32) -> Option<f64> {
-    match decade_of(scale) {
-        Some(decade) => match decade.checked_mul(exponent) {
-            Some(product) => power_of_ten(product),
-            None => None,
-        },
-        None => None,
-    }
-}
-
 /// The exponent `n` when `scale` is `10^n` for `|n| <= 30`, counting the
 /// coherent scale `1.0` as `10^0`.
 ///
@@ -134,9 +123,13 @@ mod tests {
     use std::format;
 
     use super::{
-        MAX_EXACT_DECADE, MAX_OPERAND_DECADE, decade_of, decade_power, power_of_ten, product_scale,
+        DecimalScale, MAX_EXACT_DECADE, MAX_OPERAND_DECADE, decade_of, power_of_ten, product_scale,
         quotient_scale,
     };
+
+    fn power(scale: f64, exponent: i32) -> Option<f64> {
+        DecimalScale::recognised(scale)?.power(exponent)
+    }
 
     /// Rust's float parser rounds to nearest, independent of the multiply and
     /// divide used by [`power_of_ten`].
@@ -168,26 +161,27 @@ mod tests {
     #[test]
     fn a_decade_power_is_one_rounding_of_the_summed_exponent() {
         for decade in (-MAX_EXACT_DECADE..=MAX_EXACT_DECADE).filter(|n| *n != 0) {
-            for power in -8..=8 {
-                let expected = decade * power;
-                let observed = decade_power(nearest(decade), power);
-                if expected.abs() <= MAX_EXACT_DECADE {
+            for exponent in -8..=8 {
+                let expected = decade * exponent;
+                let observed = power(nearest(decade), exponent);
+                // The exact decimal holds 10^±109; `power_of_ten` stopped at 22.
+                if expected.abs() <= 109 {
                     assert_eq!(
                         observed.expect("in range").to_bits(),
                         nearest(expected).to_bits(),
-                        "(1e{decade})^{power}"
+                        "(1e{decade})^{exponent}"
                     );
                 } else {
-                    assert!(observed.is_none(), "(1e{decade})^{power}");
+                    assert!(observed.is_none(), "(1e{decade})^{exponent}");
                 }
             }
         }
     }
 
     #[test]
-    fn repeated_multiplication_is_the_defect_the_decade_path_removes() {
+    fn repeated_multiplication_is_the_defect_the_decimal_path_removes() {
         assert_ne!((0.1_f64 * 0.1).to_bits(), nearest(-2).to_bits());
-        assert_eq!(decade_power(0.1, 2), Some(nearest(-2)));
+        assert_eq!(power(0.1, 2), Some(nearest(-2)));
     }
 
     #[test]

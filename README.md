@@ -27,6 +27,28 @@ conversion factors, including expressions without catalog names. Compound
 formatting preserves the expression; it does not select a named-unit spelling.
 See [linear units](docs/book/linear_units.md) and [the composition decision](docs/adr/0018-unit-composition.md).
 
+## Units known only at run time
+
+The coordinates of a mesh count the unit that its file names. `Local<D>` marks a
+dimension counted in such a unit, and `LocalUnit` is the unit as a value:
+
+```rust
+use aequitas::{
+    Quantity,
+    dimension::Local,
+    systems::si::{dimensions::Length, quantities::Volume, units::Millimeter},
+    unit::LocalUnit,
+};
+
+let unit = LocalUnit::<Length>::of::<Millimeter>(); // chosen while reading the file
+let edge = Quantity::<f64, Local<Length>>::from_base(2.0);
+let volume: Volume = unit.to_si(edge * edge * edge);
+assert_eq!(volume.into_base(), 8.0e-9);
+```
+
+A local quantity has the arithmetic of its dimension and does not mix with SI
+quantities. See [the decision](docs/adr/0025-local-units.md).
+
 ## CT attenuation coordinates
 
 `systems::ct` provides transparent, checked non-SI imaging coordinates:

@@ -2,9 +2,15 @@ use core::{fmt, marker::PhantomData};
 
 /// Physical quantity with scalar value `T` and type-level dimension `D`.
 ///
-/// Values are stored in the canonical SI base unit for `D`. `D` is carried by
-/// [`PhantomData`] and occupies no storage, so this type has the size and
-/// alignment of `T`.
+/// Values are stored in the base unit of `D`. For a
+/// [`Dimension`](crate::dimension::Dimension) that is the coherent SI unit. For
+/// a [`Local`](crate::dimension::Local) dimension it is the unit that the owner
+/// of the number states at run time, and only a
+/// [`LocalUnit`](crate::unit::LocalUnit) relates it to SI.
+///
+/// `D` is carried by [`PhantomData`] and occupies no storage, so this type has
+/// the size and alignment of `T`. The `serde` feature writes the stored number
+/// alone, so whoever writes local quantities has to write their unit as well.
 #[repr(transparent)]
 pub struct Quantity<T, D> {
     pub(super) value: T,
@@ -12,8 +18,8 @@ pub struct Quantity<T, D> {
 }
 
 impl<T, D> Quantity<T, D> {
-    /// Construct a quantity from a value already expressed in its canonical SI
-    /// base unit.
+    /// Construct a quantity from a value already expressed in the base unit of
+    /// `D`.
     #[inline]
     #[must_use]
     pub const fn from_base(value: T) -> Self {
@@ -23,24 +29,24 @@ impl<T, D> Quantity<T, D> {
         }
     }
 
-    /// Borrow the value in its canonical SI base unit without conversion.
+    /// Borrow the value in the base unit of `D` without conversion.
     #[inline]
     #[must_use]
     pub const fn as_base(&self) -> &T {
         &self.value
     }
 
-    /// Mutably borrow the value in its canonical SI base unit.
+    /// Mutably borrow the value in the base unit of `D`.
     ///
     /// For an array or buffer, this gives a numerical kernel direct access to
-    /// its existing storage. Each write must use the canonical unit for `D`.
+    /// its existing storage. Each write must use the base unit of `D`.
     #[inline]
     #[must_use]
     pub const fn as_base_mut(&mut self) -> &mut T {
         &mut self.value
     }
 
-    /// Move the value out in its canonical SI base unit.
+    /// Move the value out in the base unit of `D`.
     #[inline]
     #[must_use]
     pub fn into_base(self) -> T {

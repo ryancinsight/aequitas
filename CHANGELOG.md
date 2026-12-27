@@ -2,12 +2,30 @@
 
 ## Unreleased
 
+### Added
+- [minor] `dimension::Local<D>` marks a quantity that is counted in a unit
+  stated at run time, such as a mesh coordinate. `Quantity<T, Local<Length>>`
+  stores the count unchanged, has the arithmetic of a length, and does not mix
+  with SI quantities. `Quantity` therefore stores the base unit of its
+  dimension, which is still the SI unit for every `Dimension` (ADR 0025).
+- [minor] `unit::LocalUnit<B>` is that unit as a value, made from an aequitas
+  unit type. `to_si` and `count` convert with one rounding. A unit of length
+  also converts positions, grid spacings, areas and volumes, each with the
+  nearest binary64 to the exact power of the unit (`unit::PowerOf`).
+
 ### Fixed
 - [patch] Decimal prefixes on the electronvolt, dalton and unified atomic mass
   unit now round the declared decimal scale only once; the named base scales
   are unchanged. Generic zeptoelectronvolts were two binary64 steps low.
   Arcsecond prefix rounding and general non-decade product/quotient rounding
   remain separate work (#300).
+- [patch] `Power<U, P>` rounds once for every unit whose scale is a decimal of
+  at most twelve digits, not only for powers of ten up to 10^±22. The cubic foot,
+  mile, astronomical unit, nanometre and quettametre and the squared and cubed
+  pound were one or two binary64 steps off, and so were most reciprocal powers of
+  customary units. `Product` still multiplies rounded scales, so `Power<Foot, P3>`
+  and `Product<Product<Foot, Foot>, Foot>`, which had the same scale, now differ
+  by one step (#303).
 
 ## 0.14.1 (Python 0.7.2)
 

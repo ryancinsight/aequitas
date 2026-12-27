@@ -17,7 +17,8 @@ consumer-owned.
   disappears after monomorphization.
 - **Canonical storage** — SI quantities are stored in the coherent SI base
   unit for their dimension; conversion happens at input and output, not inside
-  formulas.
+  formulas. A quantity whose unit is known only at run time is marked `Local`
+  and keeps its count.
 - **Type-level dimension safety** — multiplying a `Velocity` by a `MassDensity`
   produces an `AcousticImpedance`; adding a `Pressure` to a `Velocity` is a
   compile error.

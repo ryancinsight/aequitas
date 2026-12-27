@@ -1,14 +1,12 @@
 use core::ops::Neg;
 
-use crate::{
-    dimension::{AdditiveSemantics, Dimension},
-    quantity::Quantity,
-};
+use super::additive::AdditiveDimension;
+use crate::quantity::Quantity;
 
-impl<T, L, M, Ti, I, Th, N, J, S> Neg for Quantity<T, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> Neg for Quantity<T, D>
 where
     T: Neg<Output = T>,
-    S: AdditiveSemantics,
+    D: AdditiveDimension,
 {
     type Output = Self;
 

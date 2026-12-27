@@ -4,9 +4,7 @@ use typenum::{B1, Integer, IsGreaterOrEqual, IsLessOrEqual, N2147483648, P214748
 
 use crate::dimension::PowDimension;
 
-use super::{
-    Unit, UnitDimension, decimal::decade_power, expression::checked_scale, private::Sealed,
-};
+use super::{DecimalScale, Unit, UnitDimension, expression::checked_scale, private::Sealed};
 
 /// Integer power of a linear unit, using a Typenum integer exponent.
 /// The exponent must fit a signed 32-bit integer; larger type-level values
@@ -15,12 +13,13 @@ use super::{
 /// `Power<Meter, typenum::P2>` is compatible with square metres;
 /// `Power<Second, typenum::N1>` is compatible with hertz.
 ///
-/// A base whose scale is the nearest binary64 to `10^n` (`0 < |n| <= 30`) has
-/// the nearest binary64 to `10^(n·p)` as its `p`-th power scale while
-/// `|n·p| <= 22`. A prefixed unit is such a base when its root and prefix are
-/// both such decades (`0 < |n| <= 30`) and their exponents sum to at most 22 in
-/// magnitude. Other scales are raised by squaring and round at each
-/// multiplication.
+/// A base whose scale is the nearest binary64 to a decimal `m·10^n` of at most
+/// twelve digits, as every decimal, customary and astronomical unit of length
+/// is, has the nearest binary64 to the exact `m^p·10^(n·p)` as its `p`-th power
+/// scale, while `m^|p| < 2^128` and `m^|p|·5^|n·p| < 2^254`. That covers the
+/// squares, cubes and reciprocals of every unit of length, prefixed metres
+/// included. Other scales, such as the degree's π/180, are raised by squaring
+/// and round at each multiplication.
 ///
 /// Normalized exponents do not bypass semantic distinctions:
 ///
@@ -81,12 +80,14 @@ where
     }
 }
 
-// A decimal base keeps its exponent exact (`decimal.rs`) and is rounded once.
-// Any other base uses exponentiation by squaring, which takes logarithmic
-// const-evaluation work and rounds at every multiplication. Invert first for
-// negative powers so a representable reciprocal does not overflow.
-const fn scale_power(mut base: f64, exponent: i32) -> f64 {
-    if let Some(scale) = decade_power(base, exponent) {
+// A decimal base is raised exactly (`decimal.rs`) and rounded once. Any other
+// base uses exponentiation by squaring, which takes logarithmic const-evaluation
+// work and rounds at every multiplication. Invert first for negative powers so a
+// representable reciprocal does not overflow.
+pub(super) const fn scale_power(mut base: f64, exponent: i32) -> f64 {
+    if let Some(decimal) = DecimalScale::recognised(base)
+        && let Some(scale) = decimal.power(exponent)
+    {
         return checked_scale(scale);
     }
     let mut remaining = exponent.unsigned_abs();

@@ -19,7 +19,9 @@ let distance = Length::from_base(1.5);
 assert_eq!(distance.into_base(), 1.5);
 ```
 
-`from_base` accepts a value already expressed in the canonical SI base unit.
+`from_base` accepts a value already expressed in the base unit of the dimension:
+the coherent SI unit, or for a `Local` dimension the unit that its owner states
+at run time (see [units known only at run time](canonical_storage.md#units-known-only-at-run-time)).
 `as_base` borrows that value and `into_base` moves it out. Unit-aware
 construction and extraction are covered in the next chapter; these methods are
 useful at formula and storage boundaries where the base representation is

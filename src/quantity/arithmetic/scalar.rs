@@ -2,13 +2,23 @@ use core::ops::{Div, DivAssign, Mul, MulAssign};
 
 use eunomia::{Complex, FloatElement, RealField};
 
-use crate::dimension::{Dimension, ScalableSemantics};
+use crate::dimension::{Dimension, Local, ScalableSemantics};
 use crate::quantity::Quantity;
 
-impl<T, L, M, Ti, I, Th, N, J, S> Mul<T> for Quantity<T, Dimension<L, M, Ti, I, Th, N, J, S>>
+/// Dimensions whose quantities a bare number may scale.
+trait ScalableDimension {}
+
+impl<L, M, Ti, I, Th, N, J, S> ScalableDimension for Dimension<L, M, Ti, I, Th, N, J, S> where
+    S: ScalableSemantics
+{
+}
+
+impl<D: ScalableDimension> ScalableDimension for Local<D> {}
+
+impl<T, D> Mul<T> for Quantity<T, D>
 where
     T: FloatElement,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     type Output = Self;
 
@@ -18,10 +28,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> Div<T> for Quantity<T, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> Div<T> for Quantity<T, D>
 where
     T: FloatElement,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     type Output = Self;
 
@@ -31,10 +41,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> MulAssign<T> for Quantity<T, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> MulAssign<T> for Quantity<T, D>
 where
     T: FloatElement + MulAssign,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     #[inline]
     fn mul_assign(&mut self, rhs: T) {
@@ -42,10 +52,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> DivAssign<T> for Quantity<T, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> DivAssign<T> for Quantity<T, D>
 where
     T: FloatElement + DivAssign,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     #[inline]
     fn div_assign(&mut self, rhs: T) {
@@ -53,11 +63,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> Mul<T>
-    for Quantity<Complex<T>, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> Mul<T> for Quantity<Complex<T>, D>
 where
     T: RealField,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     type Output = Self;
 
@@ -67,11 +76,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> Div<T>
-    for Quantity<Complex<T>, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> Div<T> for Quantity<Complex<T>, D>
 where
     T: RealField,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     type Output = Self;
 
@@ -81,11 +89,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> MulAssign<T>
-    for Quantity<Complex<T>, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> MulAssign<T> for Quantity<Complex<T>, D>
 where
     T: RealField,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     #[inline]
     fn mul_assign(&mut self, rhs: T) {
@@ -93,11 +100,10 @@ where
     }
 }
 
-impl<T, L, M, Ti, I, Th, N, J, S> DivAssign<T>
-    for Quantity<Complex<T>, Dimension<L, M, Ti, I, Th, N, J, S>>
+impl<T, D> DivAssign<T> for Quantity<Complex<T>, D>
 where
     T: RealField,
-    S: ScalableSemantics,
+    D: ScalableDimension,
 {
     #[inline]
     fn div_assign(&mut self, rhs: T) {
@@ -111,29 +117,29 @@ where
 // impls for the concrete primitive scalars instead, mirroring `Quantity * scalar`.
 macro_rules! impl_scalar_mul_quantity {
     ($($t:ty),+ $(,)?) => {$(
-        impl<L, M, Ti, I, Th, N, J, S> Mul<Quantity<$t, Dimension<L, M, Ti, I, Th, N, J, S>>> for $t
+        impl<D> Mul<Quantity<$t, D>> for $t
         where
-            S: ScalableSemantics,
+            D: ScalableDimension,
         {
-            type Output = Quantity<$t, Dimension<L, M, Ti, I, Th, N, J, S>>;
+            type Output = Quantity<$t, D>;
 
             #[inline]
-            fn mul(self, rhs: Quantity<$t, Dimension<L, M, Ti, I, Th, N, J, S>>) -> Self::Output {
+            fn mul(self, rhs: Quantity<$t, D>) -> Self::Output {
                 Quantity::from_base(self * rhs.value)
             }
         }
 
-        impl<L, M, Ti, I, Th, N, J, S> Mul<Quantity<Complex<$t>, Dimension<L, M, Ti, I, Th, N, J, S>>>
+        impl<D> Mul<Quantity<Complex<$t>, D>>
             for $t
         where
-            S: ScalableSemantics,
+            D: ScalableDimension,
         {
-            type Output = Quantity<Complex<$t>, Dimension<L, M, Ti, I, Th, N, J, S>>;
+            type Output = Quantity<Complex<$t>, D>;
 
             #[inline]
             fn mul(
                 self,
-                rhs: Quantity<Complex<$t>, Dimension<L, M, Ti, I, Th, N, J, S>>,
+                rhs: Quantity<Complex<$t>, D>,
             ) -> Self::Output {
                 Quantity::from_base(rhs.value.scale(self))
             }

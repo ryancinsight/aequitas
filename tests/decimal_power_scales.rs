@@ -10,15 +10,16 @@ use aequitas::{
             ThermodynamicTemperature, Volume,
         },
         units::{
-            Are, Bar, Barn, Centimeter, CubicCentimeter, CubicDecimeter, CubicMillimeter, Degree,
-            DegreeFahrenheit, Fahrenheit, Gal, Gram, Hectare, Kilometer, Liter, LiterLowercase,
-            Meter, Millimeter, SquareCentimeter, SquareDecameter, SquareDecimeter,
-            SquareHectometer, SquareKilometer, SquareMillimeter, Tonne,
+            Angstrom, Are, AstronomicalUnit, Bar, Barn, Centimeter, CubicCentimeter,
+            CubicDecimeter, CubicMillimeter, Degree, DegreeFahrenheit, Fahrenheit, Foot, Gal, Gram,
+            Hectare, Inch, Kilometer, Liter, LiterLowercase, Meter, Mile, Millimeter, Nanometer,
+            NauticalMile, Pound, SquareCentimeter, SquareDecameter, SquareDecimeter,
+            SquareHectometer, SquareKilometer, SquareMillimeter, Tonne, Yard,
         },
     },
     unit::{
-        AffineUnit, LinearUnit, Power, Prefixed, Unit,
-        prefixes::{Deci, Micro, Milli, Nano},
+        AffineUnit, LinearUnit, Power, Prefixed, Product, Unit,
+        prefixes::{self, Deci, Micro, Milli, Nano},
     },
 };
 use typenum::{N1, N2, N3, P2, P3, P4};
@@ -105,6 +106,109 @@ fn a_power_of_a_non_decimal_unit_keeps_repeated_multiplication() {
         <Power<Degree, P2> as Unit<_>>::SCALE.to_bits(),
         (degree * degree).to_bits()
     );
+}
+
+macro_rules! assert_powers {
+    ($($unit:ident: $square:literal, $cube:literal, $inverse:literal, $inverse_square:literal,
+        $inverse_cube:literal;)+) => {
+        $(
+            for (power, observed, exact) in [
+                (2, <Power<$unit, P2> as Unit<_>>::SCALE, $square),
+                (3, <Power<$unit, P3> as Unit<_>>::SCALE, $cube),
+                (-1, <Power<$unit, N1> as Unit<_>>::SCALE, $inverse),
+                (-2, <Power<$unit, N2> as Unit<_>>::SCALE, $inverse_square),
+                (-3, <Power<$unit, N3> as Unit<_>>::SCALE, $inverse_cube),
+            ] {
+                assert_eq!(observed.to_bits(), nearest(exact), "{}^{power}", stringify!($unit));
+            }
+        )+
+    };
+}
+
+/// References from exact rational arithmetic on the definitions:
+///
+/// ```python
+/// from fractions import Fraction
+/// from decimal import Decimal, getcontext
+/// getcontext().prec = 60
+/// y = Fraction(Decimal("0.3048")) ** 3
+/// format(Decimal(y.numerator) / Decimal(y.denominator), "f")  # 0.028316846592
+/// ```
+///
+/// The positive powers are complete. The reciprocals do not end, and are cut
+/// at 31 digits, which round to the same binary64 as the fraction.
+#[test]
+fn a_power_of_a_customary_unit_is_rounded_once() {
+    // Two roundings leave the cubic foot one step above its definition.
+    assert_ne!(
+        (0.3048_f64 * (0.3048 * 0.3048)).to_bits(),
+        nearest("0.028316846592")
+    );
+    assert_powers! {
+        Inch: "0.00064516", "0.000016387064", "3.937007874015748031496062992126e+1",
+            "1.550003100006200012400024800050e+3", "6.102374409473228395275688189172e+4";
+        Foot: "0.09290304", "0.028316846592", "3.280839895013123359580052493438e+0",
+            "1.076391041670972230833350555590e+1", "3.531466672148859025043801035400e+1";
+        Yard: "0.83612736", "0.764554857984", "1.093613298337707786526684164479e+0",
+            "1.195990046301080256481500617322e+0", "1.307950619314392231497704087185e+0";
+        Mile: "2589988.110336", "4168181825.440579584", "6.213711922373339696174341843633e-4",
+            "3.861021585424458472628811393731e-7", "2.399127585789277166739249901656e-10";
+        NauticalMile: "3429904", "6352182208", "5.399568034557235421166306695464e-4",
+            "2.915533495981228629139474457594e-7", "1.574262146858114810550472169327e-10";
+        AstronomicalUnit: "22379522917973918490000", "3347928975810748964239359243000000",
+            "6.684587122268445495995953370211e-12", "4.468370499519713749505896790957e-23",
+            "2.986921189861369965011070702998e-34";
+    }
+    assert_eq!(
+        <Power<Pound, P3> as Unit<_>>::SCALE.to_bits(),
+        nearest("0.093324833049966713325053")
+    );
+}
+
+/// `10^-27` and `10^-30` are past the 22 digits that one division reaches.
+#[test]
+fn a_decade_power_past_the_exact_doubles_is_rounded_once() {
+    assert_powers! {
+        Nanometer: "1e-18", "1e-27", "1e9", "1e18", "1e27";
+        Angstrom: "1e-20", "1e-30", "1e10", "1e20", "1e30";
+    }
+}
+
+/// The cube of the quettametre reaches 10^90, where repeated multiplication was
+/// two steps off.
+#[test]
+fn a_power_of_any_prefixed_metre_is_rounded_once() {
+    macro_rules! assert_prefixed_metres {
+        ($($prefix:ident $exponent:literal),+) => {$(
+            let exponent: i32 = $exponent;
+            for (power, observed) in [
+                (2, <Power<Prefixed<prefixes::$prefix, Meter>, P2> as Unit<Area>>::SCALE),
+                (3, <Power<Prefixed<prefixes::$prefix, Meter>, P3> as Unit<Volume>>::SCALE),
+                (-3, <Power<Prefixed<prefixes::$prefix, Meter>, N3> as Unit<_>>::SCALE),
+            ] {
+                assert_eq!(
+                    observed.to_bits(),
+                    nearest_decade(exponent * power),
+                    "{}^{power}",
+                    stringify!($prefix)
+                );
+            }
+        )+};
+    }
+    assert_prefixed_metres!(
+        Quetta 30, Ronna 27, Yotta 24, Zetta 21, Exa 18, Peta 15, Tera 12, Giga 9, Mega 6,
+        Kilo 3, Hecto 2, Deca 1, Deci -1, Centi -2, Milli -3, Micro -6, Nano -9, Pico -12,
+        Femto -15, Atto -18, Zepto -21, Yocto -24, Ronto -27, Quecto -30
+    );
+}
+
+/// `Product` multiplies rounded scales, so the two spellings of a cubic foot
+/// are one step apart (#303).
+#[test]
+fn a_product_of_customary_units_still_rounds_each_step() {
+    let product = <Product<Product<Foot, Foot>, Foot> as Unit<Volume>>::SCALE.to_bits();
+    let power = <Power<Foot, P3> as Unit<Volume>>::SCALE.to_bits();
+    assert_eq!(product, power + 1);
 }
 
 #[test]

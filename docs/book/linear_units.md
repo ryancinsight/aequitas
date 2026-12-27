@@ -77,8 +77,10 @@ type-level bounds.
 Dimension normalization is exact type-level integer arithmetic. Scale factors
 use f64 metadata arithmetic, so noncoherent expressions can differ by rounding
 when regrouped. Decade scales `10^n` with `0 < |n| <= 30` are rounded once from the combined
-exponent for prefixes, products, quotients, and powers while the result stays
-within 22 in magnitude (so `dm·dm` matches `dm²`). The coefficient is then
+exponent for prefixes, products and quotients while the result stays
+within 22 in magnitude (so `dm·dm` matches `dm²`). A power of a unit whose scale is
+a decimal of at most twelve digits is rounded once as well: `Power<Foot, P3>` is the
+nearest binary64 to 0.028316846592, one step below `Product<Product<Foot, Foot>, Foot>`. The coefficient is then
 rounded to the selected scalar's precision; its representable range and IEEE
 special-value behavior still apply.
 

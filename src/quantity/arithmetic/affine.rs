@@ -20,7 +20,7 @@
 
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
-use crate::{quantity::Quantity, systems::si::dimensions};
+use crate::{dimension::Local, quantity::Quantity, systems::si::dimensions};
 
 macro_rules! affine_pair {
     ($point:ty, $interval:ty) => {
@@ -99,5 +99,6 @@ affine_pair!(
     dimensions::TemperatureDifference
 );
 affine_pair!(dimensions::Position, dimensions::Length);
+affine_pair!(Local<dimensions::Position>, Local<dimensions::Length>);
 affine_pair!(dimensions::AbsolutePressure, dimensions::PressureDifference);
 affine_pair!(dimensions::IndexPosition, dimensions::IndexOffset);
