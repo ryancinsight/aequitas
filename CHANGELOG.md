@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.2
 
 ### Added
 - [minor] `dimension::Local<D>` marks a quantity that is counted in a unit
