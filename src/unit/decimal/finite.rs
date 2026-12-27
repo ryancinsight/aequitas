@@ -10,22 +10,13 @@ pub(crate) struct DecimalScale {
 }
 
 impl DecimalScale {
-    // Beyond this bound the catalog has no declared definitions. 68 covers
-    // the dalton's exponent -38 plus the smallest prefix, -30.
-    const LIMIT: i32 = 68;
-
-    /// Significands stay below this, which [`Wide`] needs. It admits the cube
-    /// of the astronomical unit, whose ten digits make 92 bits.
-    const SIGNIFICAND_LIMIT: u128 = 1 << 96;
-
     /// Most significant digits of a decimal that [`Self::recognised`] finds.
     /// The longest definition in the catalog, the conventional millimetre of
     /// mercury at 133.322387415 Pa, has twelve.
     const RECOGNISED_DIGITS: u32 = 12;
 
     pub(crate) const fn new(significand: u128, exponent: i32) -> Self {
-        assert!(significand != 0 && significand < Self::SIGNIFICAND_LIMIT);
-        assert!(exponent.unsigned_abs() <= Self::LIMIT.unsigned_abs());
+        assert!(significand != 0);
         Self {
             significand,
             exponent,
@@ -49,8 +40,8 @@ impl DecimalScale {
             return None;
         }
         let ceiling = 10_u64.pow(Self::RECOGNISED_DIGITS);
-        // Each step rounds, but fewer than 200 of them move the scaled value
-        // by far less than one half, so the integer below is the right one.
+        // Each step rounds, but the few hundred that binary64 allows move the
+        // scaled value by far less than one half, so the integer is right.
         #[expect(
             clippy::cast_precision_loss,
             reason = "a power of ten up to 10^22 is exact in binary64"
@@ -59,16 +50,10 @@ impl DecimalScale {
         while scaled * 10.0 < ceiling {
             scaled *= 10.0;
             exponent -= 1;
-            if exponent < -2 * Self::LIMIT {
-                return None;
-            }
         }
         while scaled >= ceiling {
             scaled /= 10.0;
             exponent += 1;
-            if exponent > Self::LIMIT {
-                return None;
-            }
         }
         #[expect(
             clippy::cast_possible_truncation,
@@ -80,37 +65,29 @@ impl DecimalScale {
             significand /= 10;
             exponent += 1;
         }
-        if exponent.unsigned_abs() > Self::LIMIT.unsigned_abs() {
-            return None;
-        }
-        let decimal = Self::new(significand, exponent);
-        if decimal.rounded().to_bits() == scale.to_bits() {
-            Some(decimal)
-        } else {
-            None
+        match rounded_quotient(significand, 1, exponent) {
+            Some(rounded) if rounded.to_bits() == scale.to_bits() => {
+                Some(Self::new(significand, exponent))
+            }
+            _ => None,
         }
     }
 
-    /// The binary64 nearest to the exact `self^power`, or `None` where the
-    /// exact power does not fit this kernel.
+    /// The binary64 nearest to the exact `self^power`. `None` only where the
+    /// exact power does not fit this kernel: for `self = m·10^n`, where `m^|p|`
+    /// reaches 2^128 or `m^|p|·5^|n·p|` reaches 2^254.
     pub(crate) const fn power(self, power: i32) -> Option<f64> {
         let Some(exponent) = self.exponent.checked_mul(power) else {
             return None;
         };
-        if exponent.unsigned_abs() > Self::LIMIT.unsigned_abs() {
-            return None;
-        }
         let mut significand = 1_u128;
         let mut remaining = power.unsigned_abs();
         // A significand of one is its own power, whatever the exponent. Any
-        // other passes the limit within 96 steps.
+        // other overflows within 128 steps.
         while remaining != 0 && self.significand != 1 {
             let Some(product) = significand.checked_mul(self.significand) else {
                 return None;
             };
-            if product >= Self::SIGNIFICAND_LIMIT {
-                return None;
-            }
             significand = product;
             remaining -= 1;
         }
@@ -119,32 +96,39 @@ impl DecimalScale {
         } else {
             (significand, 1)
         };
-        Some(rounded_quotient(numerator, denominator, exponent))
+        rounded_quotient(numerator, denominator, exponent)
     }
 
-    /// Round m·10^e directly.
+    /// Round m·10^e directly. A definition outside the kernel does not compile.
     pub(crate) const fn rounded(self) -> f64 {
-        rounded_quotient(self.significand, 1, self.exponent)
+        match rounded_quotient(self.significand, 1, self.exponent) {
+            Some(rounded) => rounded,
+            None => panic!("the decimal definition does not fit the rounding kernel"),
+        }
     }
 }
 
 /// The binary64 nearest to `numerator / denominator · 10^exponent`, from the
-/// exact power of five and a carried power of two.
-///
-/// One of the two integers is one, the other is below 2^96, and the exponent
-/// is within [`DecimalScale::LIMIT`].
-const fn rounded_quotient(numerator: u128, denominator: u128, exponent: i32) -> f64 {
+/// exact power of five and a carried power of two. `None` where the power of
+/// five does not fit [`Wide`].
+const fn rounded_quotient(numerator: u128, denominator: u128, exponent: i32) -> Option<f64> {
     let mut numerator = Wide::new(numerator);
     let mut denominator = Wide::new(denominator);
     let mut biased = 1023_u64;
     let mut remaining = exponent;
     while remaining > 0 {
-        numerator = numerator.mul_five();
+        numerator = match numerator.mul_five() {
+            Some(product) => product,
+            None => return None,
+        };
         biased += 1;
         remaining -= 1;
     }
     while remaining < 0 {
-        denominator = denominator.mul_five();
+        denominator = match denominator.mul_five() {
+            Some(product) => product,
+            None => return None,
+        };
         biased -= 1;
         remaining += 1;
     }
@@ -179,13 +163,13 @@ const fn rounded_quotient(numerator: u128, denominator: u128, exponent: i32) -> 
         mantissa >>= 1;
         biased += 1;
     }
-    // The admitted range is strictly within the normal binary64 binades.
-    f64::from_bits((biased << 52) | (mantissa - (1 << 52)))
+    // Below 2^255, every quotient is within the normal binary64 binades.
+    Some(f64::from_bits((biased << 52) | (mantissa - (1 << 52))))
 }
 
-/// Two limbs are sufficient: a 96-bit significand times 5^68 is less
-/// than 2^254. Normalization and the remainder comparison require at most
-/// one additional bit. No generic wide-integer arithmetic is exposed.
+/// Two limbs hold every exact fraction that [`Self::mul_five`] admits, below
+/// 2^255, and the one more bit that normalization and the remainder comparison
+/// need. No generic wide-integer arithmetic is exposed.
 #[derive(Clone, Copy)]
 struct Wide {
     hi: u128,
@@ -204,13 +188,17 @@ impl Wide {
         }
     }
 
-    const fn mul_five(self) -> Self {
+    /// `None` from 2^252, where the product passes 2^254.
+    const fn mul_five(self) -> Option<Self> {
+        if self.hi >= 1 << 124 {
+            return None;
+        }
         let four = self.double().double();
         let (lo, carry) = four.lo.overflowing_add(self.lo);
-        Self {
+        Some(Self {
             hi: four.hi + self.hi + if carry { 1 } else { 0 },
             lo,
-        }
+        })
     }
 
     const fn ge(self, other: Self) -> bool {
@@ -258,7 +246,7 @@ mod tests {
         let mut differences = std::vec::Vec::new();
         info_span!("act").in_scope(|| {
             for significand in significands {
-                for exponent in -DecimalScale::LIMIT..=DecimalScale::LIMIT {
+                for exponent in -68..=68 {
                     let actual = DecimalScale::new(significand, exponent).rounded();
                     let expected = format!("{significand}e{exponent}")
                         .parse::<f64>()
@@ -304,16 +292,31 @@ mod tests {
         }
     }
 
+    /// The bound is on the exact fraction, so a short significand reaches
+    /// further than a long one: 5^109 < 2^254 < 5^110.
     #[test]
-    fn a_power_outside_the_kernel_is_declined() {
+    fn a_power_is_exact_until_the_fraction_outgrows_the_kernel() {
+        let ten = DecimalScale::new(1, 1);
+        for power in -109..=109 {
+            let expected: f64 = format!("1e{power}").parse().expect("valid literal");
+            assert_eq!(ten.power(power).map(f64::to_bits), Some(expected.to_bits()));
+        }
+        assert!(ten.power(110).is_none());
+        assert!(ten.power(-110).is_none());
+
         let foot = DecimalScale::new(3_048, -4);
-        // 3048^8 is below 2^96 and 3048^9 is above it.
-        assert!(foot.power(8).is_some());
-        assert!(foot.power(-8).is_some());
-        assert!(foot.power(9).is_none());
+        // 3048^11 is below 2^128 and 3048^12 is above it.
+        assert!(foot.power(11).is_some());
+        assert!(foot.power(-11).is_some());
+        assert!(foot.power(12).is_none());
         assert!(foot.power(i32::MIN).is_none());
         // A power of one needs no multiplication, however large the exponent.
         assert_eq!(DecimalScale::new(1, 0).power(i32::MIN), Some(1.0));
-        assert!(DecimalScale::new(1, -30).power(3).is_none());
+    }
+
+    #[test]
+    #[should_panic(expected = "does not fit the rounding kernel")]
+    fn a_definition_outside_the_kernel_is_refused() {
+        let _ = DecimalScale::new(1, 110).rounded();
     }
 }

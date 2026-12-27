@@ -80,7 +80,7 @@ when regrouped. Decade scales `10^n` with `0 < |n| <= 30` are rounded once from 
 exponent for prefixes, products and quotients while the result stays
 within 22 in magnitude (so `dm·dm` matches `dm²`). A power of a unit whose scale is
 a decimal of at most twelve digits is rounded once as well: `Power<Foot, P3>` is the
-nearest binary64 to 0.028316846592. The coefficient is then
+nearest binary64 to 0.028316846592, one step below `Product<Product<Foot, Foot>, Foot>`. The coefficient is then
 rounded to the selected scalar's precision; its representable range and IEEE
 special-value behavior still apply.
 

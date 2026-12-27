@@ -91,10 +91,11 @@ impl PowerOf<dimensions::Length> for dimensions::Volume {
 /// Two units are equal if they have the same scale, whichever type they were
 /// made from. There is no default: an owner that has one says so itself.
 ///
-/// The scales of the square and the cube are the nearest binary64 to their
-/// exact values, as [`Power<U, P2>`](super::Power) and `Power<U, P3>` are.
-/// Multiplying the rounded scale three times misses that value for the
-/// centimetre, the micrometre and the foot.
+/// The scales of the square and the cube are those of
+/// [`Power<U, P2>`](super::Power) and `Power<U, P3>`. For every unit of length,
+/// prefixed metres included, that is the nearest binary64 to the exact value.
+/// Multiplying the rounded scale three times misses it for the centimetre, the
+/// micrometre and the foot.
 ///
 /// A unit converts the counts of its own owner. The type of a count does not
 /// name the owner, so handing a count of one mesh to the unit of another

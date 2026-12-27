@@ -42,8 +42,9 @@ Degree Celsius and Fahrenheit contribute temperature intervals, never offsets.
 Compound expressions cannot construct affine absolute temperatures. Integer
 powers use signed-32-bit-bounded Typenum exponents. A scale that is the
 nearest binary64 to a decimal `m·10^n` of at most twelve digits is raised as
-that decimal and rounded once, while `m^|p| < 2^96` and `|n·p| <= 68`. Two
-such decimals never share a nearest binary64, so the scale alone identifies
+that decimal and rounded once, while `m^|p| < 2^128` and
+`m^|p|·5^|n·p| < 2^254`, which the exact fraction needs to fit 256 bits. Two such
+decimals never share a nearest binary64, so the scale alone identifies
 its definition, and the longest one in the catalog has twelve digits. A prefix
 on a decade root composes by exponent addition, `10^a · 10^b = 10^(a+b)` for `0
 < |a|, |b| <= 30` and `|a+b| <= 22`. Since `5^22 < 2^53`, `10^k` is exact for

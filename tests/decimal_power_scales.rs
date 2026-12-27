@@ -18,8 +18,8 @@ use aequitas::{
         },
     },
     unit::{
-        AffineUnit, LinearUnit, Power, Prefixed, Unit,
-        prefixes::{Deci, Micro, Milli, Nano},
+        AffineUnit, LinearUnit, Power, Prefixed, Product, Unit,
+        prefixes::{self, Deci, Micro, Milli, Nano},
     },
 };
 use typenum::{N1, N2, N3, P2, P3, P4};
@@ -172,6 +172,43 @@ fn a_decade_power_past_the_exact_doubles_is_rounded_once() {
         Nanometer: "1e-18", "1e-27", "1e9", "1e18", "1e27";
         Angstrom: "1e-20", "1e-30", "1e10", "1e20", "1e30";
     }
+}
+
+/// The cube of the quettametre reaches 10^90, where repeated multiplication was
+/// two steps off.
+#[test]
+fn a_power_of_any_prefixed_metre_is_rounded_once() {
+    macro_rules! assert_prefixed_metres {
+        ($($prefix:ident $exponent:literal),+) => {$(
+            let exponent: i32 = $exponent;
+            for (power, observed) in [
+                (2, <Power<Prefixed<prefixes::$prefix, Meter>, P2> as Unit<Area>>::SCALE),
+                (3, <Power<Prefixed<prefixes::$prefix, Meter>, P3> as Unit<Volume>>::SCALE),
+                (-3, <Power<Prefixed<prefixes::$prefix, Meter>, N3> as Unit<_>>::SCALE),
+            ] {
+                assert_eq!(
+                    observed.to_bits(),
+                    nearest_decade(exponent * power),
+                    "{}^{power}",
+                    stringify!($prefix)
+                );
+            }
+        )+};
+    }
+    assert_prefixed_metres!(
+        Quetta 30, Ronna 27, Yotta 24, Zetta 21, Exa 18, Peta 15, Tera 12, Giga 9, Mega 6,
+        Kilo 3, Hecto 2, Deca 1, Deci -1, Centi -2, Milli -3, Micro -6, Nano -9, Pico -12,
+        Femto -15, Atto -18, Zepto -21, Yocto -24, Ronto -27, Quecto -30
+    );
+}
+
+/// `Product` multiplies rounded scales, so the two spellings of a cubic foot
+/// are one step apart (#303).
+#[test]
+fn a_product_of_customary_units_still_rounds_each_step() {
+    let product = <Product<Product<Foot, Foot>, Foot> as Unit<Volume>>::SCALE.to_bits();
+    let power = <Power<Foot, P3> as Unit<Volume>>::SCALE.to_bits();
+    assert_eq!(product, power + 1);
 }
 
 #[test]

@@ -164,8 +164,8 @@ mod tests {
             for exponent in -8..=8 {
                 let expected = decade * exponent;
                 let observed = power(nearest(decade), exponent);
-                // The exact decimal holds 10^±68; `power_of_ten` stopped at 22.
-                if expected.abs() <= 68 {
+                // The exact decimal holds 10^±109; `power_of_ten` stopped at 22.
+                if expected.abs() <= 109 {
                     assert_eq!(
                         observed.expect("in range").to_bits(),
                         nearest(expected).to_bits(),

@@ -16,9 +16,10 @@ use super::{DecimalScale, Unit, UnitDimension, expression::checked_scale, privat
 /// A base whose scale is the nearest binary64 to a decimal `m·10^n` of at most
 /// twelve digits, as every decimal, customary and astronomical unit of length
 /// is, has the nearest binary64 to the exact `m^p·10^(n·p)` as its `p`-th power
-/// scale, while `m^|p| < 2^96` and `|n·p| <= 68`. That covers their squares,
-/// cubes and reciprocals. Other scales, such as the degree's π/180, are raised
-/// by squaring and round at each multiplication.
+/// scale, while `m^|p| < 2^128` and `m^|p|·5^|n·p| < 2^254`. That covers the
+/// squares, cubes and reciprocals of every unit of length, prefixed metres
+/// included. Other scales, such as the degree's π/180, are raised by squaring
+/// and round at each multiplication.
 ///
 /// Normalized exponents do not bypass semantic distinctions:
 ///
