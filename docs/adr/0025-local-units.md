@@ -46,7 +46,9 @@ scales of its square and cube, each the nearest binary64 to the exact value. The
 same number is `Power<U, P2>::SCALE` or `Power<U, P3>::SCALE`. That needed those
 scales to be rounded once for units that are not powers of ten (ADR 0018):
 `Power<Foot, P3>` was one binary64 step high. `PowerOf<B>` lists what a unit of
-`B` converts. Another power is one more line and one more scale.
+`B` converts. Another power is one more line and one more scale. The scale of
+the unit itself is stored inline and the rest behind a static reference, so a
+unit takes two words beside the coordinates that it belongs to.
 
 **Positions.** `Local<Position>` is a point and `Local<Length>` its interval,
 with the affine laws of ADR 0024. The zero of a position is the same point in
@@ -62,7 +64,8 @@ claim a unit that the type does not know.
 - `Unit<Local<D>>` has no implementation and is sealed, so `from_unit`,
   `in_unit` and `display(Meter)` do not compile.
 - `WireDimension` has none either, so a `CoordinateDescriptor` cannot record a
-  local coordinate as SI.
+  local coordinate as SI. `RuntimeQuantity`, which reflects SI units, refuses a
+  local quantity as well.
 - `Debug` prints the number alone and stays.
 - `serde` writes the number alone, as it does for every quantity, and stays. The
   number is not wrong but incomplete, and its owner must write the unit too.
@@ -98,7 +101,8 @@ that the answer is nearby: local to the owner. `LocalUnit` names the answer.
 ## Consequences
 
 - Two owners with different units share one type. Combining them stays a check
-  in the running program.
+  in the running program. The same holds for one owner with a unit of length and
+  an unrelated `LocalUnit<Area>`: a product of its lengths belongs to the former.
 - `from_base`, `into_base` and `cast` pass through the marker as they do for
   every dimension.
 - Type errors name `Local<..>`, but still print long exponent types.

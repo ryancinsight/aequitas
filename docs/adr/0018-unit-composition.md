@@ -50,8 +50,7 @@ on a decade root composes by exponent addition, `10^a · 10^b = 10^(a+b)` for `0
 `0 <= k <= 22` and `10^-k` is one correctly rounded division. Every other
 scale is raised by const exponentiation by squaring and rounds at each
 multiplication, and other products, quotients and prefixed scales use one
-floating-point operation. The
-type bounds prevent truncated scale exponents. A composed scale outside the
+floating-point operation. The type bounds prevent truncated scale exponents. A composed scale outside the
 finite positive f64 metadata range fails const evaluation; the scalar
 conversion still executes through `UnitScalar` at its own precision. Inverse
 conversions use provider-owned native division, not multiplication by a
@@ -77,9 +76,10 @@ not numerically interchangeable without conversion.
 ## Verification
 
 Decimal-scale tests compare `SCALE` bits with float-parser results, an oracle
-independent of the scale arithmetic, on literals from exact fractions. Value tests compare named and composed
-units, positive/negative/zero powers, scaled denominators, nested expressions,
-unnamed dimensions and formatting. Compile-fail doctests reject dimension and
+independent of the scale arithmetic, on literals from exact fractions. Value
+tests compare named and composed units, positive/negative/zero powers, scaled
+denominators, nested expressions, unnamed dimensions and formatting.
+Compile-fail doctests reject dimension and
 semantic mismatches. Existing quantity and binding tests guard named-unit
 behavior. The no-default-features check guards no-std support;
 generated-surface freshness guards the unchanged Python catalog. No

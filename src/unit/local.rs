@@ -98,7 +98,8 @@ impl PowerOf<dimensions::Length> for dimensions::Volume {
 ///
 /// A unit converts the counts of its own owner. The type of a count does not
 /// name the owner, so handing a count of one mesh to the unit of another
-/// compiles.
+/// compiles. An area multiplied from local lengths belongs to the unit of
+/// length, not to a separate `LocalUnit` of area.
 ///
 /// A unit of length does not convert a pressure:
 ///
