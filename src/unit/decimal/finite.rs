@@ -43,7 +43,7 @@ impl DecimalScale {
     /// nearest binary64 values. A scale that is not defined by a decimal, such
     /// as the degree's π/180, agrees with one by accident for at most one
     /// binary64 value in 4000 (their relative spacings are 2^-52 and 10^-12),
-    /// and then differs from it by half a binary64 step.
+    /// and then differs from it by at most half a binary64 step.
     pub(crate) const fn recognised(scale: f64) -> Option<Self> {
         if !scale.is_finite() || scale <= 0.0 {
             return None;
@@ -273,6 +273,7 @@ mod tests {
             assert_eq!(differences, [], "rounding mismatch");
         });
     }
+
     #[test]
     fn a_short_decimal_is_recognised_across_the_range_and_a_long_one_is_not() {
         for significand in [1_u128, 254, 3_048, 1_602_176_634, 999_999_999_999] {
