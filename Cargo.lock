@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "aequitas"
-version = "0.14.2"
+version = "0.14.3"
 dependencies = [
  "eunomia",
  "proptest",
@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "aequitas-runtime"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "aequitas",
  "eunomia",
@@ -89,9 +89,9 @@ dependencies = [
 
 [[package]]
 name = "eunomia"
-version = "0.13.15"
+version = "0.13.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e389f0989e37f1de02f7f484c5a38982b06e81e234f4cc684149a6bfc2ba5aad"
+checksum = "66b927aee7e1ebe3a99fe9de2bce11520de8fe940a06a486f8f7331e01534608"
 dependencies = [
  "bytemuck",
  "libm",
