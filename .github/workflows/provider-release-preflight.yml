@@ -72,7 +72,7 @@ jobs:
   registry-semver:
     needs: scope
     if: needs.scope.outputs.packages != ''
-    uses: ryancinsight/atlas/.github/workflows/semver-gate.yml@50802ef4c975bdb1e668b94a700d8310f0348e9c
+    uses: ryancinsight/atlas/.github/workflows/semver-gate.yml@e8830407d7086bcb142a0cfa309041555a1faced
     with:
       package: ${{ needs.scope.outputs.packages }}
       release-gate: true
