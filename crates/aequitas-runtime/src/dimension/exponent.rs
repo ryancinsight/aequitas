@@ -1,42 +1,40 @@
 use core::fmt;
-use eunomia::RealField;
-use num_bigint::BigInt;
-use num_rational::BigRational;
+use eunomia::{BigInt, Rational, RealField};
 
 /// A reduced, exact rational exponent of a physical dimension.
 #[repr(transparent)]
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
-pub struct Exponent(pub(super) BigRational);
+pub struct Exponent(pub(super) Rational);
 
 impl Exponent {
     /// Zero exponent (`0`).
     #[must_use]
     pub fn zero() -> Self {
-        Self(BigRational::from_integer(0.into()))
+        Self(Rational::zero())
     }
 
     /// Unit exponent (`1`).
     #[must_use]
     pub fn one() -> Self {
-        Self(BigRational::from_integer(1.into()))
+        Self(Rational::one())
     }
 
     /// Whether this exponent equals zero.
     #[must_use]
     pub fn is_zero(&self) -> bool {
-        *self.0.numer() == BigInt::from(0)
+        self.0.is_zero()
     }
 
     /// Whether this exponent is an exact integer (denominator `1`).
     #[must_use]
     pub fn is_integer(&self) -> bool {
-        *self.0.denom() == BigInt::from(1)
+        self.0.is_integer()
     }
 
     /// Form an exact rational. A zero denominator has no value.
     #[must_use]
     pub fn ratio(numerator: i64, denominator: i64) -> Option<Self> {
-        (denominator != 0).then(|| Self(BigRational::new(numerator.into(), denominator.into())))
+        Rational::from_ratio(numerator, denominator).map(Self)
     }
 
     /// Reflect the exact binary value of a finite scalar as a rational.
@@ -77,16 +75,16 @@ impl Exponent {
         }
         let shift = usize::try_from(scale.unsigned_abs()).ok()?;
         Some(Self(if scale >= 0 {
-            BigRational::from_integer(integer << shift)
+            Rational::from_integer(integer << shift)
         } else {
-            BigRational::new(integer, BigInt::from(1) << shift)
+            Rational::new(integer, BigInt::from(1) << shift)
         }))
     }
 }
 
 impl From<i64> for Exponent {
     fn from(value: i64) -> Self {
-        Self(BigRational::from_integer(value.into()))
+        Self(Rational::from_integer(value.into()))
     }
 }
 

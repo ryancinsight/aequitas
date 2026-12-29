@@ -33,7 +33,7 @@ proptest! {
         let value = f64::from_bits(bits);
         prop_assume!(value.is_finite());
         let order = Exponent::from_scalar(value).expect("finite binary number");
-        prop_assert_eq!(order.to_string(), num_rational::BigRational::from_float(value).expect("finite").to_string());
+        prop_assert_eq!(order.to_string(), eunomia::Rational::from_f64_exact(value).expect("finite").to_string());
         let time = RuntimeDimension::of::<dimensions::Time>().power(&order);
         let pressure = RuntimeDimension::of::<dimensions::Pressure>();
         let out = pressure.quotient(&time);
@@ -44,7 +44,7 @@ proptest! {
 
 #[test]
 fn exact_rational_and_native_endpoints() {
-    use num_rational::BigRational;
+    use eunomia::Rational;
     for x in [
         f32::from_bits(1),
         -f32::MAX,
@@ -55,13 +55,13 @@ fn exact_rational_and_native_endpoints() {
     ] {
         assert_eq!(
             Exponent::from_scalar(x).expect("finite").to_string(),
-            BigRational::from_float(x).expect("finite").to_string()
+            Rational::from_f32_exact(x).expect("finite").to_string()
         );
     }
     for x in [f64::from_bits(1), -f64::MAX, 0.5_f64.next_down()] {
         assert_eq!(
             Exponent::from_scalar(x).expect("finite").to_string(),
-            BigRational::from_float(x).expect("finite").to_string()
+            Rational::from_f64_exact(x).expect("finite").to_string()
         );
     }
     let time = RuntimeDimension::of::<dimensions::Time>();
