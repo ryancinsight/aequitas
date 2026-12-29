@@ -1,7 +1,6 @@
 use super::{Exponent, RuntimeDimension};
 use aequitas::dimension::{Dimension, DimensionExponent};
-use num_bigint::BigInt;
-use num_rational::BigRational;
+use eunomia::{BigInt, Rational};
 
 // Read the full type-level integer through Aequitas's own `DimensionExponent`
 // trait so both typenum and native arbitrary-width exponents reflect identically
@@ -47,7 +46,7 @@ where
                 exponent_value::<N>(),
                 exponent_value::<J>(),
             ]
-            .map(|x| Exponent(BigRational::from_integer(x))),
+            .map(|x| Exponent(Rational::from_integer(x))),
         )
     }
 }
