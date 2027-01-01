@@ -37,16 +37,17 @@ pub use temperature::{Celsius, DegreeCelsius, DegreeFahrenheit, Fahrenheit, Rank
 
 pub use scaled::{
     Bar, Centimeter, Degree, ElectronVolt, FootPerSecond, Gram, GramPerCubicCentimeter,
-    JoulePerMilliliter, Kilohertz, Kilometer, KilometerPerHour, Kilopascal, Knot, MegaElectronVolt,
-    Megahertz, Megapascal, Megarayl, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
-    MillimeterOfMercury, MillipascalSecond, Millisecond, Milliwatt, MilliwattPerSquareCentimeter,
-    MolePerLiter, Nanometer, PerCentimeter, PoundPerSquareInch, SquareCentimeterPerGram,
-    StandardAtmosphere, Torr,
+    GramPerSquareMeter, JoulePerMilliliter, Kilohertz, Kilometer, KilometerPerHour, Kilopascal,
+    Knot, MegaElectronVolt, Megahertz, Megapascal, Megarayl, MicromolePerLiter, Microsecond,
+    MilePerHour, Millimeter, MillimeterOfMercury, MillipascalSecond, Millisecond, Milliwatt,
+    MilliwattPerSquareCentimeter, MolePerLiter, Nanometer, PerCentimeter, PoundPerSquareInch,
+    SquareCentimeterPerGram, StandardAtmosphere, Torr,
 };
 
 pub use scaled_electrical::{
-    MicroamperePerSquareCentimeter, Microfarad, MicrofaradPerSquareCentimeter, Millisiemens,
-    MillisiemensPerSquareCentimeter, Millivolt,
+    KilovoltPerMillimeter, MicroamperePerSquareCentimeter, Microfarad,
+    MicrofaradPerSquareCentimeter, Millisiemens, MillisiemensPerSquareCentimeter, Millivolt,
+    NanohenryPerMeter, PicofaradPerMeter, VoltPerMillimeter,
 };
 
 mod physical_constants;
@@ -63,9 +64,9 @@ pub use brochure::{
 };
 pub use non_si::{
     Angstrom, Arcminute, Arcsecond, ArcsecondAs, Are, AstronomicalUnit, AtomicMassUnit, Barn, Bit,
-    Dalton, Day, DegreeOfArc, Foot, Gal, Hectare, Hour, Inch, Liter, LiterLowercase, Mile, Minute,
-    NauticalMile, Ounce, PartsPerMillion, PerHour, PerMinute, Percent, Pound, Tonne,
-    TurnoversPerMinute, TurnoversPerSecond, Var, VoltAmpere, Yard,
+    Dalton, Day, DegreeOfArc, Foot, Gal, Hectare, Hour, Inch, Liter, LiterLowercase, Mil, Mile,
+    Minute, NauticalMile, Ounce, OuncePerSquareFoot, PartsPerMillion, PerHour, PerMinute, Percent,
+    Pound, Thou, Tonne, TurnoversPerMinute, TurnoversPerSecond, Var, VoltAmpere, Yard,
 };
 
 mod power_products;

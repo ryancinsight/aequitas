@@ -352,4 +352,14 @@ semantic_marker! {
     PhotonFluxSemantics,
     /// Photon flux per unit area (photon/(m²·s)).
     PhotonFluxDensitySemantics,
+    /// Sheet resistance (Ω/sq), semantically distinct from lumped electrical impedance.
+    SheetResistanceSemantics,
+    /// Transmission-line series resistance per unit length (Ω/m).
+    ResistancePerLengthSemantics,
+    /// Transmission-line series inductance per unit length (H/m), distinct from magnetic permeability.
+    InductancePerLengthSemantics,
+    /// Transmission-line shunt capacitance per unit length (F/m), distinct from permittivity.
+    CapacitancePerLengthSemantics,
+    /// Transmission-line shunt conductance per unit length (S/m), distinct from electrical conductivity.
+    ConductancePerLengthSemantics,
 }

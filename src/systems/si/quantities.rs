@@ -449,3 +449,18 @@ pub type Responsivity<T = f64> = Quantity<T, dimensions::Responsivity>;
 pub type PhotonFlux<T = f64> = Quantity<T, dimensions::PhotonFlux>;
 /// Photon flux per unit area (`photon/(m²·s)`).
 pub type PhotonFluxDensity<T = f64> = Quantity<T, dimensions::PhotonFluxDensity>;
+
+/// Thermal resistance (`K/W`).
+pub type ThermalResistance<T = f64> = Quantity<T, dimensions::ThermalResistance>;
+/// Sheet resistance (`Ω/sq`), distinct from lumped [`ElectricalImpedance`].
+pub type SheetResistance<T = f64> = Quantity<T, dimensions::SheetResistance>;
+/// Surface / areal mass density (`kg/m²`, `g/m²`, `oz/ft²`), aliasing [`SurfaceDensity`].
+pub type SurfaceMassDensity<T = f64> = Quantity<T, dimensions::SurfaceMassDensity>;
+/// Transmission-line series resistance per unit length (`Ω/m`).
+pub type ResistancePerLength<T = f64> = Quantity<T, dimensions::ResistancePerLength>;
+/// Transmission-line series inductance per unit length (`H/m`), distinct from [`MagneticPermeability`].
+pub type InductancePerLength<T = f64> = Quantity<T, dimensions::InductancePerLength>;
+/// Transmission-line shunt capacitance per unit length (`F/m`), distinct from [`Permittivity`].
+pub type CapacitancePerLength<T = f64> = Quantity<T, dimensions::CapacitancePerLength>;
+/// Transmission-line shunt conductance per unit length (`S/m`), distinct from [`ElectricalConductivity`].
+pub type ConductancePerLength<T = f64> = Quantity<T, dimensions::ConductancePerLength>;

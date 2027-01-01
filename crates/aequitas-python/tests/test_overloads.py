@@ -102,17 +102,19 @@ def test_every_named_product_and_quotient_is_declared() -> None:
         if method in ("__mul__", "__truediv__") and operand != "float"
     ]
     declared = {(cls, method, operand): result for cls, method, operand, result in declared_rows}
-    # A class with no precise quantity operand was over mypy's overload cap.
-    # Its products type as `Quantity`, so pair completeness does not apply.
-    precise = {
-        method: {cls for cls, declared_method, _, _ in declared_rows if declared_method == method}
-        for method in ("__mul__", "__truediv__")
-    }
+    # A class whose method hit mypy's overload cap (0 precise operands or
+    # truncated at the 48-group cap) falls back to `Quantity` for overflow
+    # products, so exhaustive pair completeness applies only below the cap.
+    groups_per_method: dict[tuple[str, str], set[str]] = {}
+    for cls, declared_method, _, result in _declarations():
+        if declared_method in ("__mul__", "__truediv__"):
+            groups_per_method.setdefault((cls, declared_method), set()).add(result)
     non_normalizing = {"Position", "IndexPosition", "IndexOffset", "GridSpacing"}
     classes = sorted(set(aq.CLASSES.values()), key=lambda cls: cls.__name__)
     wrong = []
     for left, right, method in itertools.product(classes, classes, ("__mul__", "__truediv__")):
-        if left.__name__ not in precise[method]:
+        group_count = len(groups_per_method.get((left.__name__, method), ()))
+        if group_count == 0 or group_count >= 48:
             continue
         key = (left.__name__, method, right.__name__)
         try:

@@ -32,10 +32,12 @@ crate::quantity_inventory! {
         Inch: units::Inch,
         Kilometer: units::Kilometer,
         Meter: units::Meter,
+        Mil: units::Mil,
         Mile: units::Mile,
         Millimeter: units::Millimeter,
         Nanometer: units::Nanometer,
         NauticalMile: units::NauticalMile,
+        Thou: units::Thou,
         Yard: units::Yard,
         @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
@@ -46,8 +48,10 @@ crate::quantity_inventory! {
         Inch: units::Inch,
         Kilometer: units::Kilometer,
         Meter: units::Meter,
+        Mil: units::Mil,
         Millimeter: units::Millimeter,
         Nanometer: units::Nanometer,
+        Thou: units::Thou,
         Yard: units::Yard,
         @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
@@ -473,5 +477,20 @@ crate::quantity_inventory! {
     },
     specific_heat_capacity => SpecificHeatCapacity, dimensions::SpecificHeatCapacity {
         JoulePerKilogramKelvin: units::JoulePerKilogramKelvin,
+    },
+    thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
+        WattPerMeterKelvin: units::WattPerMeterKelvin,
+    },
+    area_per_time => AreaPerTime, dimensions::AreaPerTime {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
+    },
+    thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
+        SquareMeterPerSecond: units::SquareMeterPerSecond,
+        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
+    },
+    mass_density => MassDensity, dimensions::MassDensity {
+        GramPerCubicCentimeter: units::GramPerCubicCentimeter,
+        KilogramPerCubicMeter: units::KilogramPerCubicMeter,
     },
 }

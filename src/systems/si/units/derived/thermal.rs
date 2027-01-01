@@ -20,4 +20,6 @@ linear_units! {
     /// Kilogram per cubic metre-kelvin, the coherent SI unit of a mass-density
     /// temperature derivative.
     KilogramPerCubicMeterKelvin, MassDensityPerTemperature, "kg/(m³·K)", 1.0;
+    /// Kelvin per watt, the coherent SI unit of thermal resistance.
+    KelvinPerWatt, ThermalResistance, "K/W", 1.0;
 }

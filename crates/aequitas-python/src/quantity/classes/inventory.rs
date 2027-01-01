@@ -169,7 +169,9 @@ crate::quantity_classes! {
     LuminousFlux: dimensions::LuminousFlux,
     Illuminance: dimensions::Illuminance,
     CatalyticActivity: dimensions::CatalyticActivity,
-    SurfaceDensity: dimensions::SurfaceDensity,
+    SurfaceDensity: dimensions::SurfaceDensity {
+        SurfaceMassDensity: dimensions::SurfaceMassDensity,
+    },
     SpecificVolume: dimensions::SpecificVolume,
     CurrentDensity: dimensions::CurrentDensity,
     MagneticFieldStrength: dimensions::MagneticFieldStrength,
@@ -240,4 +242,10 @@ crate::quantity_classes! {
     Responsivity: dimensions::Responsivity,
     PhotonFlux: dimensions::PhotonFlux,
     PhotonFluxDensity: dimensions::PhotonFluxDensity,
+    ThermalResistance: dimensions::ThermalResistance,
+    SheetResistance: dimensions::SheetResistance,
+    ResistancePerLength: dimensions::ResistancePerLength,
+    InductancePerLength: dimensions::InductancePerLength,
+    CapacitancePerLength: dimensions::CapacitancePerLength,
+    ConductancePerLength: dimensions::ConductancePerLength,
 }

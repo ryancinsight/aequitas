@@ -10,7 +10,7 @@ linear_units! {
     /// Siemens, the coherent SI unit of electric conductance.
     Siemens, ElectricConductance, "S", 1.0;
     /// Siemens per metre, the coherent SI unit of electrical conductivity.
-    SiemensPerMeter, ElectricalConductivity, "S/m", 1.0;
+    SiemensPerMeter, ElectricalConductivity | ConductancePerLength, "S/m", 1.0;
     /// Siemens per square metre, the coherent SI unit of electric conductance per unit area.
     SiemensPerSquareMeter, ConductancePerArea, "S/m²", 1.0;
     /// Siemens per square centimetre.
@@ -51,4 +51,8 @@ linear_units! {
     NewtonPerCoulomb, ElectricFieldStrength, "N/C", 1.0;
     /// Ampere per watt, the coherent SI unit of detector responsivity.
     AmperePerWatt, Responsivity, "A/W", 1.0;
+    /// Ohm per square, the coherent SI unit of sheet resistance.
+    OhmPerSquare, SheetResistance, "Ω/sq", 1.0;
+    /// Ohm per metre, the coherent SI unit of series resistance per unit length.
+    OhmPerMeter, ResistancePerLength, "Ω/m", 1.0;
 }
