@@ -342,7 +342,7 @@ def render_classes(classes: list[tuple[str, str, list[tuple[str, str]]]]) -> str
 # `Union` keeps ordinary classes under that cap. A class whose grouped
 # products still would not fit keeps the float scaling overload and the
 # catch-all; those products type as `Quantity`, which is sound.
-OVERLOAD_ITEM_LIMIT = 48
+OVERLOAD_ITEM_LIMIT = 49
 
 # Affine points and the intervals that translate them. A point is not an
 # `_AdditiveQuantity`: two points do not add, and their difference is the
