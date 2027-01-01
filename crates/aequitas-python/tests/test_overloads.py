@@ -106,8 +106,9 @@ def test_every_named_product_and_quotient_is_declared() -> None:
     # truncated at the 48-group cap) falls back to `Quantity` for overflow
     # products, so exhaustive pair completeness applies only below the cap.
     groups_per_method: dict[tuple[str, str], set[str]] = {}
-    for cls, declared_method, _, result in declared_rows:
-        groups_per_method.setdefault((cls, declared_method), set()).add(result)
+    for cls, declared_method, _, result in _declarations():
+        if declared_method in ("__mul__", "__truediv__"):
+            groups_per_method.setdefault((cls, declared_method), set()).add(result)
     non_normalizing = {"Position", "IndexPosition", "IndexOffset", "GridSpacing"}
     classes = sorted(set(aq.CLASSES.values()), key=lambda cls: cls.__name__)
     wrong = []
