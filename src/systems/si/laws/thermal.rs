@@ -92,3 +92,37 @@ impl<T: FloatElement> TemperatureDifference<T> {
         self / reference
     }
 }
+
+impl<T: core::ops::Mul<Output = T>> super::super::quantities::ThermalResistance<T> {
+    /// Steady-state temperature rise `ΔT = R_th · P` across a thermal resistance.
+    #[inline]
+    #[must_use]
+    pub fn temperature_rise(
+        self,
+        power: super::super::quantities::Power<T>,
+    ) -> TemperatureDifference<T> {
+        TemperatureDifference::from_base(self.into_base() * power.into_base())
+    }
+}
+
+impl<T: core::ops::Div<Output = T>> TemperatureDifference<T> {
+    /// Steady-state thermal resistance `R_th = ΔT / P`.
+    #[inline]
+    #[must_use]
+    pub fn thermal_resistance(
+        self,
+        power: super::super::quantities::Power<T>,
+    ) -> super::super::quantities::ThermalResistance<T> {
+        super::super::quantities::ThermalResistance::from_base(self.into_base() / power.into_base())
+    }
+
+    /// Steady-state heat flow `P = ΔT / R_th` across a thermal resistance.
+    #[inline]
+    #[must_use]
+    pub fn heat_flow(
+        self,
+        resistance: super::super::quantities::ThermalResistance<T>,
+    ) -> super::super::quantities::Power<T> {
+        super::super::quantities::Power::from_base(self.into_base() / resistance.into_base())
+    }
+}

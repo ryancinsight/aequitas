@@ -92,4 +92,10 @@ linear_units! {
     PerMinute, FirstOrderRateConstant | DecayConstant, "min⁻¹", 1.0 / MINUTE_IN_SECONDS;
     /// Per hour: a first-order rate of one e-fold per 3600 s.
     PerHour, FirstOrderRateConstant | DecayConstant, "h⁻¹", 1.0 / HOUR_IN_SECONDS;
+    /// Mil (one thousandth of an international inch, exactly `25.4 µm`).
+    Mil, Length | Position | GridSpacing, "mil", 2.54e-5;
+    /// Thou, alternative name for the mil (`0.001 in = 25.4 µm`).
+    Thou, Length | Position | GridSpacing, "th", Mil::SCALE;
+    /// Avoirdupois ounce per square international foot (PCB copper weight, ≈ `0.305152 kg/m²`).
+    OuncePerSquareFoot, SurfaceDensity, "oz/ft²", Ounce::SCALE / (Foot::SCALE * Foot::SCALE);
 }

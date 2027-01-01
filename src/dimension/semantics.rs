@@ -2,19 +2,20 @@
 
 use super::{
     AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
-    BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
-    CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
-    DecadicMolarAttenuationSemantics, ElasticComplianceSemantics, ElasticModulusSemantics,
-    EnergyDensitySemantics, FirstOrderRateConstantSemantics, GridSpacingSemantics,
-    IndexOffsetSemantics, IndexPositionSemantics, KinematicPressureSemantics,
+    BodyMassSpecificDoseRateSemantics, CapacitancePerLengthSemantics, CapillaryNumberSemantics,
+    CavitationNumberSemantics, ConductancePerLengthSemantics, CourantNumberSemantics,
+    DeanNumberSemantics, DeborahNumberSemantics, DecadicMolarAttenuationSemantics,
+    ElasticComplianceSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
+    FirstOrderRateConstantSemantics, GridSpacingSemantics, IndexOffsetSemantics,
+    IndexPositionSemantics, InductancePerLengthSemantics, KinematicPressureSemantics,
     KinematicViscositySemantics, MachNumberSemantics, NapierianMolarAttenuationSemantics,
     NormalizedFrequencySemantics, PecletNumberSemantics, PhotonFluxDensitySemantics,
     PhotonFluxSemantics, PositionSemantics, PowerSpectralDensitySemantics, PrandtlNumberSemantics,
-    PressureCoefficientSemantics, PressureDifferenceSemantics, ReynoldsNumberSemantics,
-    RoughnessPlusSemantics, SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
-    TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
-    WallDistancePlusSemantics, WallVelocityPlusSemantics, WeberNumberSemantics,
-    WomersleyNumberSemantics,
+    PressureCoefficientSemantics, PressureDifferenceSemantics, ResistancePerLengthSemantics,
+    ReynoldsNumberSemantics, RoughnessPlusSemantics, SampleRateSemantics, ShearRateSemantics,
+    SheetResistanceSemantics, StrouhalNumberSemantics, TurbulentDissipationRateSemantics,
+    TurbulentKineticEnergySemantics, VolumeFractionSemantics, WallDistancePlusSemantics,
+    WallVelocityPlusSemantics, WeberNumberSemantics, WomersleyNumberSemantics,
 };
 use super::{
     AbsoluteTemperatureSemantics, ActivityConcentrationSemantics, ActivitySemantics,
@@ -235,6 +236,16 @@ semantic_tags! {
     PhotonFlux => "photon_flux",
     /// Photon flux per unit area (photon/(m²·s)).
     PhotonFluxDensity => "photon_flux_density",
+    /// Sheet resistance (Ω/sq), distinct from lumped electrical impedance.
+    SheetResistance => "sheet_resistance",
+    /// Transmission-line series resistance per unit length (Ω/m).
+    ResistancePerLength => "resistance_per_length",
+    /// Transmission-line series inductance per unit length (H/m), distinct from magnetic permeability.
+    InductancePerLength => "inductance_per_length",
+    /// Transmission-line shunt capacitance per unit length (F/m), distinct from permittivity.
+    CapacitancePerLength => "capacitance_per_length",
+    /// Transmission-line shunt conductance per unit length (S/m), distinct from electrical conductivity.
+    ConductancePerLength => "conductance_per_length",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -371,6 +382,11 @@ tagged_semantics! {
     ElasticComplianceSemantics => ElasticCompliance, additive;
     PhotonFluxSemantics => PhotonFlux, additive;
     PhotonFluxDensitySemantics => PhotonFluxDensity, additive;
+    SheetResistanceSemantics => SheetResistance, additive;
+    ResistancePerLengthSemantics => ResistancePerLength, additive;
+    InductancePerLengthSemantics => InductancePerLength, additive;
+    CapacitancePerLengthSemantics => CapacitancePerLength, additive;
+    ConductancePerLengthSemantics => ConductancePerLength, additive;
 }
 
 impl SemanticTag {
@@ -458,6 +474,11 @@ impl SemanticTag {
             Self::ElasticCompliance => 74,
             Self::PhotonFlux => 75,
             Self::PhotonFluxDensity => 76,
+            Self::SheetResistance => 77,
+            Self::ResistancePerLength => 78,
+            Self::InductancePerLength => 79,
+            Self::CapacitancePerLength => 80,
+            Self::ConductancePerLength => 81,
         }
     }
 }

@@ -9,21 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
-        WattPerMeterKelvin: units::WattPerMeterKelvin,
-    },
-    area_per_time => AreaPerTime, dimensions::AreaPerTime {
-        SquareMeterPerSecond: units::SquareMeterPerSecond,
-        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
-    },
-    thermal_diffusivity => ThermalDiffusivity, dimensions::ThermalDiffusivity {
-        SquareMeterPerSecond: units::SquareMeterPerSecond,
-        SquareMillimeterPerSecond: units::SquareMillimeterPerSecond,
-    },
-    mass_density => MassDensity, dimensions::MassDensity {
-        GramPerCubicCentimeter: units::GramPerCubicCentimeter,
-        KilogramPerCubicMeter: units::KilogramPerCubicMeter,
-    },
     mass_density_per_temperature => MassDensityPerTemperature, dimensions::MassDensityPerTemperature {
         KilogramPerCubicMeterKelvin: units::KilogramPerCubicMeterKelvin,
     },
@@ -167,7 +152,9 @@ crate::quantity_inventory! {
         @prefixed Katal: units::Katal => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     surface_density => SurfaceDensity, dimensions::SurfaceDensity {
+        GramPerSquareMeter: units::GramPerSquareMeter,
         KilogramPerSquareMeter: units::KilogramPerSquareMeter,
+        OuncePerSquareFoot: units::OuncePerSquareFoot,
     },
     specific_volume => SpecificVolume, dimensions::SpecificVolume {
         CubicMeterPerKilogram: units::CubicMeterPerKilogram,
@@ -192,8 +179,10 @@ crate::quantity_inventory! {
         RadianPerSecondSquared: units::RadianPerSecondSquared,
     },
     electric_field_strength => ElectricFieldStrength, dimensions::ElectricFieldStrength {
+        KilovoltPerMillimeter: units::KilovoltPerMillimeter,
         NewtonPerCoulomb: units::NewtonPerCoulomb,
         VoltPerMeter: units::VoltPerMeter,
+        VoltPerMillimeter: units::VoltPerMillimeter,
     },
     radiant_intensity => RadiantIntensity, dimensions::RadiantIntensity {
         WattPerSteradian: units::WattPerSteradian,
@@ -388,8 +377,10 @@ crate::quantity_inventory! {
         Inch: units::Inch,
         Kilometer: units::Kilometer,
         Meter: units::Meter,
+        Mil: units::Mil,
         Millimeter: units::Millimeter,
         Nanometer: units::Nanometer,
+        Thou: units::Thou,
         Yard: units::Yard,
         @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
@@ -400,8 +391,10 @@ crate::quantity_inventory! {
         Inch: units::Inch,
         Kilometer: units::Kilometer,
         Meter: units::Meter,
+        Mil: units::Mil,
         Millimeter: units::Millimeter,
         Nanometer: units::Nanometer,
+        Thou: units::Thou,
         Yard: units::Yard,
         @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
@@ -412,8 +405,10 @@ crate::quantity_inventory! {
         Inch: units::Inch,
         Kilometer: units::Kilometer,
         Meter: units::Meter,
+        Mil: units::Mil,
         Millimeter: units::Millimeter,
         Nanometer: units::Nanometer,
+        Thou: units::Thou,
         Yard: units::Yard,
         @prefixed Meter: units::Meter => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Hecto, Deca, Deci, Micro, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
@@ -459,8 +454,10 @@ crate::quantity_inventory! {
         VoltMeterPerNewton: units::VoltMeterPerNewton,
     },
     piezoelectric_stiffness_constant => PiezoelectricStiffnessConstant, dimensions::PiezoelectricStiffnessConstant {
+        KilovoltPerMillimeter: units::KilovoltPerMillimeter,
         NewtonPerCoulomb: units::NewtonPerCoulomb,
         VoltPerMeter: units::VoltPerMeter,
+        VoltPerMillimeter: units::VoltPerMillimeter,
     },
     responsivity => Responsivity, dimensions::Responsivity {
         AmperePerWatt: units::AmperePerWatt,
@@ -471,5 +468,30 @@ crate::quantity_inventory! {
     photon_flux_density => PhotonFluxDensity, dimensions::PhotonFluxDensity {
         PhotonPerSquareCentimeterSecond: units::PhotonPerSquareCentimeterSecond,
         PhotonPerSquareMeterSecond: units::PhotonPerSquareMeterSecond,
+    },
+    thermal_resistance => ThermalResistance, dimensions::ThermalResistance {
+        KelvinPerWatt: units::KelvinPerWatt,
+    },
+    sheet_resistance => SheetResistance, dimensions::SheetResistance {
+        OhmPerSquare: units::OhmPerSquare,
+    },
+    surface_mass_density => SurfaceMassDensity, dimensions::SurfaceMassDensity {
+        GramPerSquareMeter: units::GramPerSquareMeter,
+        KilogramPerSquareMeter: units::KilogramPerSquareMeter,
+        OuncePerSquareFoot: units::OuncePerSquareFoot,
+    },
+    resistance_per_length => ResistancePerLength, dimensions::ResistancePerLength {
+        OhmPerMeter: units::OhmPerMeter,
+    },
+    inductance_per_length => InductancePerLength, dimensions::InductancePerLength {
+        HenryPerMeter: units::HenryPerMeter,
+        NanohenryPerMeter: units::NanohenryPerMeter,
+    },
+    capacitance_per_length => CapacitancePerLength, dimensions::CapacitancePerLength {
+        FaradPerMeter: units::FaradPerMeter,
+        PicofaradPerMeter: units::PicofaradPerMeter,
+    },
+    conductance_per_length => ConductancePerLength, dimensions::ConductancePerLength {
+        SiemensPerMeter: units::SiemensPerMeter,
     },
 }

@@ -104,6 +104,11 @@ fn prior_wire_vocabulary_and_new_ct_names_are_stable() {
         "elastic_compliance",
         "photon_flux",
         "photon_flux_density",
+        "sheet_resistance",
+        "resistance_per_length",
+        "inductance_per_length",
+        "capacitance_per_length",
+        "conductance_per_length",
     ];
     assert_eq!(SemanticTag::ALL.len(), names.len());
     for (&tag, name) in SemanticTag::ALL.iter().zip(names) {

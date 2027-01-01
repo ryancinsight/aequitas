@@ -149,7 +149,11 @@ def collect_dimension_types(root: Path) -> dict[str, str]:
     class's dimension and that no two classes share one, so a mistake in this
     parse fails the build rather than shipping wrong stubs.
     """
-    source = read(root / "src" / "systems" / "si" / "dimensions.rs")
+    dim_path = root / "src" / "systems" / "si" / "dimensions"
+    if dim_path.is_dir():
+        source = "\n".join(read(p) for p in sorted(dim_path.glob("*.rs")))
+    else:
+        source = read(root / "src" / "systems" / "si" / "dimensions.rs")
     declared: dict[str, str] = {}
     for statement in source.split(";"):
         start = statement.find("pub type ")
@@ -376,21 +380,22 @@ def grouped_overloads(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
 
 
 def within_overload_budget(grouped: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Drop quantity products when the grouped list would exceed mypy's cap.
+    """Cap grouped overloads to stay under mypy's 50-item performance limit.
 
-    A float scaling overload stays: it is one item, and the catch-all is the
-    other. Products of two quantities then type as `Quantity`.
+    Retains the first `OVERLOAD_ITEM_LIMIT - 1` grouped overloads in source
+    declaration order (plus the catch-all), ensuring any `float` scaling
+    overload is preserved. Excess products fall back soundly to `Quantity`.
     """
-    if len(grouped) + 1 <= OVERLOAD_ITEM_LIMIT:
+    budget = OVERLOAD_ITEM_LIMIT - 1
+    if len(grouped) <= budget:
         return grouped
-    kept: list[tuple[str, str]] = []
-    for operand, result in grouped:
-        if operand == "float":
-            kept.append((operand, result))
-        elif operand.startswith("Union[") and operand.endswith("]"):
-            parts = [part.strip() for part in operand[len("Union[") : -1].split(",")]
-            if "float" in parts:
-                kept.append(("float", result))
+    kept = list(grouped[:budget])
+    has_float = any(op == "float" or "float" in op for op, _ in kept)
+    if not has_float:
+        for operand, result in grouped[budget:]:
+            if operand == "float" or "float" in operand:
+                kept[-1] = ("float", result)
+                break
     return kept
 
 

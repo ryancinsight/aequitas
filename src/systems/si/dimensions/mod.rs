@@ -495,3 +495,6 @@ pub type Responsivity = Dimension<N2, N1, P3, P1, Z0, Z0, Z0>;
 pub type PhotonFlux = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, PhotonFluxSemantics>;
 /// Photon flux per unit area (photon/(m²·s)).
 pub type PhotonFluxDensity = Dimension<N2, Z0, N1, Z0, Z0, Z0, Z0, PhotonFluxDensitySemantics>;
+
+mod pcb;
+pub use pcb::*;

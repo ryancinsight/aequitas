@@ -91,4 +91,6 @@ linear_units! {
     MillipascalSecond, DynamicViscosity, "mPa·s", 1.0e-3;
     /// Megarayl, one million rayls (`10⁶ Pa·s/m`), standard in medical ultrasound.
     Megarayl, AcousticImpedance, "MRayl", 1.0e6;
+    /// Gram per square metre (`10⁻³ kg/m²`), a common areal mass density unit.
+    GramPerSquareMeter, SurfaceDensity, "g/m²", 1.0e-3;
 }

@@ -256,3 +256,69 @@ impl<T: Div<Output = T>> Power<T> {
         PowerSpectralDensity::from_base(self.into_base() / bandwidth.into_base())
     }
 }
+
+impl<T: Mul<Output = T> + Div<Output = T>> super::super::quantities::SheetResistance<T> {
+    /// Trace or film resistance `R = R_s · (L / W)` for a uniform rectangle.
+    #[inline]
+    #[must_use]
+    pub fn trace_resistance(self, length: Length<T>, width: Length<T>) -> ElectricalImpedance<T> {
+        ElectricalImpedance::from_base(self.into_base() * (length.into_base() / width.into_base()))
+    }
+}
+
+impl<T: Mul<Output = T>> super::super::quantities::SheetResistance<T> {
+    /// Resistance `R = R_s · N_sq` for a given square count.
+    #[inline]
+    #[must_use]
+    pub fn resistance_for_squares(
+        self,
+        squares: super::super::quantities::Dimensionless<T>,
+    ) -> ElectricalImpedance<T> {
+        self * squares
+    }
+}
+
+impl<T: Div<Output = T>> super::super::quantities::ElectricalResistivity<T> {
+    /// Sheet resistance `R_s = ρ / t` of a uniform conductor layer of thickness `thickness`.
+    #[inline]
+    #[must_use]
+    pub fn sheet_resistance(
+        self,
+        thickness: Length<T>,
+    ) -> super::super::quantities::SheetResistance<T> {
+        super::super::quantities::SheetResistance::from_base(
+            self.into_base() / thickness.into_base(),
+        )
+    }
+}
+
+impl<T: Mul<Output = T>> ElectricFieldStrength<T> {
+    /// Uniform-field voltage `V = E · d` (for example, dielectric breakdown voltage `V_br = E_bd · d`).
+    #[inline]
+    #[must_use]
+    pub fn breakdown_voltage(self, gap: Length<T>) -> ElectricPotential<T> {
+        self * gap
+    }
+}
+
+impl<T: FloatElement> super::super::quantities::InductancePerLength<T> {
+    /// Lossless transmission-line characteristic impedance `Z₀ = √(L' / C')`.
+    #[inline]
+    #[must_use]
+    pub fn characteristic_impedance(
+        self,
+        capacitance: super::super::quantities::CapacitancePerLength<T>,
+    ) -> ElectricalImpedance<T> {
+        ElectricalImpedance::from_base((self.into_base() / capacitance.into_base()).sqrt())
+    }
+
+    /// Lossless transmission-line phase velocity `v_p = 1 / √(L' · C')`.
+    #[inline]
+    #[must_use]
+    pub fn phase_velocity(
+        self,
+        capacitance: super::super::quantities::CapacitancePerLength<T>,
+    ) -> Velocity<T> {
+        Velocity::from_base(T::ONE / (self.into_base() * capacitance.into_base()).sqrt())
+    }
+}

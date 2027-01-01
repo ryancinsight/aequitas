@@ -9,9 +9,10 @@ mod transport;
 pub use electrical::{
     AmperePerWatt, Coulomb, CoulombMeter, CoulombPerCubicMeter, CoulombPerNewton,
     CoulombPerSquareMeter, Farad, FaradPerSquareCentimeter, FaradPerSquareMeter, FaradSquareMeter,
-    MeterPerVolt, MillivoltMeterPerNewton, NewtonPerCoulomb, Ohm, OhmMeter, PascalPerVolt,
-    PicocoulombPerNewton, Siemens, SiemensPerMeter, SiemensPerSquareCentimeter,
-    SiemensPerSquareMeter, Tesla, Volt, VoltMeterPerNewton, VoltPerPascal, WattPerHertz,
+    MeterPerVolt, MillivoltMeterPerNewton, NewtonPerCoulomb, Ohm, OhmMeter, OhmPerMeter,
+    OhmPerSquare, PascalPerVolt, PicocoulombPerNewton, Siemens, SiemensPerMeter,
+    SiemensPerSquareCentimeter, SiemensPerSquareMeter, Tesla, Volt, VoltMeterPerNewton,
+    VoltPerPascal, WattPerHertz,
 };
 pub use geometry::{
     CubicCentimeter, CubicDecimeter, CubicMeter, CubicMillimeter, Dioptre, PerCubicMeter, PerMeter,
@@ -39,7 +40,7 @@ pub use radiation::{
 };
 pub use thermal::{
     JoulePerCubicMeter, JoulePerKelvin, JoulePerKilogramKelvin, JoulePerMole, JoulePerMoleKelvin,
-    KilogramPerCubicMeter, KilogramPerCubicMeterKelvin, SquareMeterPerSecond, Watt,
+    KelvinPerWatt, KilogramPerCubicMeter, KilogramPerCubicMeterKelvin, SquareMeterPerSecond, Watt,
     WattPerMeterKelvin,
 };
 pub use transport::{

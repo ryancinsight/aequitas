@@ -296,3 +296,35 @@
 //! let s = ElasticCompliance::from_base(1.5e-11_f64);
 //! let c: Compliance = s;
 //! ```
+//!
+//! `SheetResistance` (`Ω/sq`) and lumped `ElectricalImpedance` (`Ω`) cannot mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{ElectricalImpedance, SheetResistance};
+//! let rs = SheetResistance::from_base(0.5e-3_f64);
+//! let _z: ElectricalImpedance = rs;
+//! ```
+//!
+//! `InductancePerLength` (`H/m`) and `MagneticPermeability` (`H/m`) cannot mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{InductancePerLength, MagneticPermeability};
+//! let l_prime = InductancePerLength::from_base(330.0e-9_f64);
+//! let _mu: MagneticPermeability = l_prime;
+//! ```
+//!
+//! `CapacitancePerLength` (`F/m`) and `Permittivity` (`F/m`) cannot mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{CapacitancePerLength, Permittivity};
+//! let c_prime = CapacitancePerLength::from_base(130.0e-12_f64);
+//! let _eps: Permittivity = c_prime;
+//! ```
+//!
+//! `ConductancePerLength` (`S/m`) and `ElectricalConductivity` (`S/m`) cannot mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{ConductancePerLength, ElectricalConductivity};
+//! let g_prime = ConductancePerLength::from_base(1.0e-6_f64);
+//! let _sigma: ElectricalConductivity = g_prime;
+//! ```
