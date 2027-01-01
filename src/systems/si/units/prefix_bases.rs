@@ -12,7 +12,7 @@ use super::{
     Ampere, ArcsecondAs, AtomicMassUnit, Bar, Barn, Becquerel, Bit, Byte, Candela, Celsius,
     Coulomb, Dalton, DegreeCelsius, ElectronVolt, Farad, Gal, Gram, Gray, Henry, Hertz, Joule,
     Katal, Kelvin, Liter, LiterLowercase, Lumen, Lux, Meter, Mole, Newton, Ohm, Pascal, Radian,
-    Second, Siemens, Sievert, Steradian, Tesla, Tonne, Var, Volt, VoltAmpere, Watt, Weber,
+    Rayl, Second, Siemens, Sievert, Steradian, Tesla, Tonne, Var, Volt, VoltAmpere, Watt, Weber,
     non_si::DALTON_DECIMAL,
 };
 
@@ -120,6 +120,7 @@ prefix_bases! {
     Liter;
     LiterLowercase;
     Tonne;
+    Rayl;
     Var;
     VoltAmpere;
 }

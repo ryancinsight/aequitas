@@ -36,4 +36,6 @@ linear_units! {
     KilonewtonPerCubicMeter, ForcePerVolume, "kN/m³", 1_000.0;
     /// Kilogram per second, the coherent SI unit of mechanical damping coefficient.
     KilogramPerSecond, DampingCoefficient | MechanicalImpedance | MassFlowRate, "kg/s", 1.0;
+    /// Reciprocal pascal, the coherent SI unit of elastic compliance (`m²/N`).
+    PerPascal, ElasticCompliance, "Pa⁻¹", 1.0;
 }

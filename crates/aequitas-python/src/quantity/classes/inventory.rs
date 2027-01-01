@@ -85,9 +85,12 @@ crate::quantity_classes! {
         VolumeChargeDensity: dimensions::VolumeChargeDensity,
     },
     ElectricPotentialPerPressure: dimensions::ElectricPotentialPerPressure,
-    LengthPerElectricPotential: dimensions::LengthPerElectricPotential,
+    LengthPerElectricPotential: dimensions::LengthPerElectricPotential {
+        PiezoelectricChargeConstant: dimensions::PiezoelectricChargeConstant,
+    },
     SurfaceChargeDensity: dimensions::SurfaceChargeDensity {
         ElectricDisplacement: dimensions::SurfaceChargeDensity,
+        PiezoelectricStressConstant: dimensions::PiezoelectricStressConstant,
     },
     SpringStiffness: dimensions::SpringStiffness,
     DampingCoefficient: dimensions::DampingCoefficient,
@@ -176,7 +179,9 @@ crate::quantity_classes! {
         AngularFrequency: dimensions::AngularVelocity,
     },
     AngularAcceleration: dimensions::AngularAcceleration,
-    ElectricFieldStrength: dimensions::ElectricFieldStrength,
+    ElectricFieldStrength: dimensions::ElectricFieldStrength {
+        PiezoelectricStiffnessConstant: dimensions::PiezoelectricStiffnessConstant,
+    },
     RadiantIntensity: dimensions::RadiantIntensity,
     Radiance: dimensions::Radiance,
     ReactivePower: dimensions::ReactivePower,
@@ -227,4 +232,12 @@ crate::quantity_classes! {
     },
     SecondMomentOfArea: dimensions::SecondMomentOfArea,
     BeamFlexuralRigidity: dimensions::BeamFlexuralRigidity,
+    ElectricalResistivity: dimensions::ElectricalResistivity,
+    PowerSpectralDensity: dimensions::PowerSpectralDensity,
+    PowerNoisePsd: dimensions::PowerNoisePsd,
+    ElasticCompliance: dimensions::ElasticCompliance,
+    PiezoelectricVoltageConstant: dimensions::PiezoelectricVoltageConstant,
+    Responsivity: dimensions::Responsivity,
+    PhotonFlux: dimensions::PhotonFlux,
+    PhotonFluxDensity: dimensions::PhotonFluxDensity,
 }

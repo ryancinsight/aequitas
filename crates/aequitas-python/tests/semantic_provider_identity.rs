@@ -100,6 +100,10 @@ fn prior_wire_vocabulary_and_new_ct_names_are_stable() {
         "index_position",
         "index_offset",
         "grid_spacing",
+        "power_spectral_density",
+        "elastic_compliance",
+        "photon_flux",
+        "photon_flux_density",
     ];
     assert_eq!(SemanticTag::ALL.len(), names.len());
     for (&tag, name) in SemanticTag::ALL.iter().zip(names) {

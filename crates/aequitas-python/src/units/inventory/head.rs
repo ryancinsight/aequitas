@@ -368,7 +368,9 @@ crate::quantity_inventory! {
         VoltPerPascal: units::VoltPerPascal,
     },
     length_per_electric_potential => LengthPerElectricPotential, dimensions::LengthPerElectricPotential {
+        CoulombPerNewton: units::CoulombPerNewton,
         MeterPerVolt: units::MeterPerVolt,
+        PicocoulombPerNewton: units::PicocoulombPerNewton,
     },
     surface_charge_density => SurfaceChargeDensity, dimensions::SurfaceChargeDensity {
         CoulombPerSquareMeter: units::CoulombPerSquareMeter,
@@ -452,5 +454,24 @@ crate::quantity_inventory! {
     },
     molar_heat_capacity => MolarHeatCapacity, dimensions::MolarHeatCapacity {
         JoulePerMoleKelvin: units::JoulePerMoleKelvin,
+    },
+    power => Power, dimensions::Power {
+        Milliwatt: units::Milliwatt,
+        Watt: units::Watt,
+        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
+    },
+    power_per_length => PowerPerLength, dimensions::PowerPerLength {
+        MilliwattPerCentimeter: units::MilliwattPerCentimeter,
+        WattPerMeter: units::WattPerMeter,
+    },
+    power_frequency => PowerFrequency, dimensions::PowerFrequency {
+        MilliwattMegahertz: units::MilliwattMegahertz,
+        WattHertz: units::WattHertz,
+    },
+    heat_capacity => HeatCapacity, dimensions::HeatCapacity {
+        JoulePerKelvin: units::JoulePerKelvin,
+    },
+    specific_heat_capacity => SpecificHeatCapacity, dimensions::SpecificHeatCapacity {
+        JoulePerKilogramKelvin: units::JoulePerKilogramKelvin,
     },
 }

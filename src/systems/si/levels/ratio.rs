@@ -3,6 +3,7 @@ use core::marker::PhantomData;
 use eunomia::{FloatElement, RealField, UnitScalar};
 
 use crate::Quantity;
+use crate::systems::si::quantities::Dimensionless;
 
 use super::{AmplitudeRatio, LogarithmicUnit, PowerRatio};
 
@@ -11,6 +12,10 @@ pub type AmplitudeLevel<T = f64> = LogRatio<T, AmplitudeRatio>;
 
 /// Logarithmic power ratio, conventionally measured in bels or decibels.
 pub type PowerLevel<T = f64> = LogRatio<T, PowerRatio>;
+
+/// Receiver or amplifier noise figure in decibels (`NF = 10 log₁₀ F`),
+/// aliasing [`PowerLevel`].
+pub type NoiseFigure<T = f64> = PowerLevel<T>;
 
 /// Logarithmic level stored as the natural logarithm of a ratio.
 ///
@@ -176,10 +181,63 @@ impl<T: UnitScalar + RealField> PowerLevel<T> {
     pub fn square_law_amplitude(self) -> AmplitudeLevel<T> {
         LogRatio::from_natural_log(self.log.scale_by_factor(0.5))
     }
+
+    /// Construct a power level from a positive linear power ratio (`10 log₁₀ r`).
+    ///
+    /// Returns `None` if `ratio` is nonpositive or nonfinite.
+    #[inline]
+    #[must_use]
+    pub fn from_linear_power_ratio(ratio: Dimensionless<T>) -> Option<Self> {
+        Self::from_ratio(ratio, Dimensionless::from_base(T::ONE))
+    }
+
+    /// Recover the linear power ratio `10^(dB / 10)` as a [`Dimensionless`] factor.
+    #[inline]
+    #[must_use]
+    pub fn linear_power_ratio(&self) -> Dimensionless<T> {
+        Dimensionless::from_base(self.ratio())
+    }
+
+    /// Construct a power level from a positive linear amplitude ratio (`20 log₁₀ r`).
+    ///
+    /// Returns `None` if `ratio` is nonpositive or nonfinite.
+    #[inline]
+    #[must_use]
+    pub fn from_linear_amplitude_ratio(ratio: Dimensionless<T>) -> Option<Self> {
+        AmplitudeLevel::from_ratio(ratio, Dimensionless::from_base(T::ONE))
+            .map(AmplitudeLevel::square_law_power)
+    }
+
+    /// Recover the linear amplitude ratio `10^(dB / 20)` as a [`Dimensionless`] factor.
+    #[inline]
+    #[must_use]
+    pub fn linear_amplitude_ratio(&self) -> Dimensionless<T> {
+        Dimensionless::from_base(self.square_law_amplitude().ratio())
+    }
+
+    /// Construct a noise figure from a linear noise factor `F ≥ 1` (`NF = 10 log₁₀ F`).
+    ///
+    /// Returns `None` if `factor` is less than `1` or nonfinite.
+    #[inline]
+    #[must_use]
+    pub fn from_noise_factor(factor: Dimensionless<T>) -> Option<Self> {
+        let f = factor.into_base();
+        if !(f.is_finite() && f >= T::ONE) {
+            return None;
+        }
+        Self::from_linear_power_ratio(Dimensionless::from_base(f))
+    }
+
+    /// Recover the linear noise factor `F = 10^(NF / 10)` as a [`Dimensionless`] factor.
+    #[inline]
+    #[must_use]
+    pub fn noise_factor(&self) -> Dimensionless<T> {
+        self.linear_power_ratio()
+    }
 }
 
 #[inline]
-fn positive_log_ratio<T: RealField>(larger: T, smaller: T) -> T {
+pub(super) fn positive_log_ratio<T: RealField>(larger: T, smaller: T) -> T {
     let difference = larger - smaller;
     if difference <= smaller {
         // Sterbenz's lemma makes subtraction exact within a factor of two.

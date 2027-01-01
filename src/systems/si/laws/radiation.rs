@@ -148,3 +148,27 @@ impl<T: FloatElement> RadiantIntensity<T> {
         self / (distance * distance)
     }
 }
+
+impl<T: core::ops::Div<Output = T>> super::super::quantities::PhotonFlux<T> {
+    /// Photon flux density `φ = Φ / A` over an irradiated area.
+    #[inline]
+    #[must_use]
+    pub fn flux_density(
+        self,
+        area: super::super::quantities::Area<T>,
+    ) -> super::super::quantities::PhotonFluxDensity<T> {
+        super::super::quantities::PhotonFluxDensity::from_base(self.into_base() / area.into_base())
+    }
+}
+
+impl<T: core::ops::Mul<Output = T>> super::super::quantities::PhotonFluxDensity<T> {
+    /// Total photon flux `Φ = φ · A` integrated over an area.
+    #[inline]
+    #[must_use]
+    pub fn photon_flux(
+        self,
+        area: super::super::quantities::Area<T>,
+    ) -> super::super::quantities::PhotonFlux<T> {
+        super::super::quantities::PhotonFlux::from_base(self.into_base() * area.into_base())
+    }
+}

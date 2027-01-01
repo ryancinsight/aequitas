@@ -9,25 +9,6 @@ use aequitas::systems::si::{dimensions, units};
 use crate::units::registry::Quantities;
 
 crate::quantity_inventory! {
-    power => Power, dimensions::Power {
-        Milliwatt: units::Milliwatt,
-        Watt: units::Watt,
-        @prefixed Watt: units::Watt => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Mega, Kilo, Hecto, Deca, Deci, Centi, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
-    },
-    power_per_length => PowerPerLength, dimensions::PowerPerLength {
-        MilliwattPerCentimeter: units::MilliwattPerCentimeter,
-        WattPerMeter: units::WattPerMeter,
-    },
-    power_frequency => PowerFrequency, dimensions::PowerFrequency {
-        MilliwattMegahertz: units::MilliwattMegahertz,
-        WattHertz: units::WattHertz,
-    },
-    heat_capacity => HeatCapacity, dimensions::HeatCapacity {
-        JoulePerKelvin: units::JoulePerKelvin,
-    },
-    specific_heat_capacity => SpecificHeatCapacity, dimensions::SpecificHeatCapacity {
-        JoulePerKilogramKelvin: units::JoulePerKilogramKelvin,
-    },
     thermal_conductivity => ThermalConductivity, dimensions::ThermalConductivity {
         WattPerMeterKelvin: units::WattPerMeterKelvin,
     },
@@ -68,7 +49,9 @@ crate::quantity_inventory! {
         CubicMeterPerSecond: units::CubicMeterPerSecond,
     },
     acoustic_impedance => AcousticImpedance, dimensions::AcousticImpedance {
+        Megarayl: units::Megarayl,
         Rayl: units::Rayl,
+        @prefixed Rayl: units::Rayl => [Quetta, Ronna, Yotta, Zetta, Exa, Peta, Tera, Giga, Kilo, Hecto, Deca, Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto, Zepto, Yocto, Ronto, Quecto],
     },
     intensity => Intensity, dimensions::Intensity {
         MilliwattPerSquareCentimeter: units::MilliwattPerSquareCentimeter,
@@ -209,6 +192,7 @@ crate::quantity_inventory! {
         RadianPerSecondSquared: units::RadianPerSecondSquared,
     },
     electric_field_strength => ElectricFieldStrength, dimensions::ElectricFieldStrength {
+        NewtonPerCoulomb: units::NewtonPerCoulomb,
         VoltPerMeter: units::VoltPerMeter,
     },
     radiant_intensity => RadiantIntensity, dimensions::RadiantIntensity {
@@ -450,5 +434,42 @@ crate::quantity_inventory! {
     },
     beam_flexural_rigidity => BeamFlexuralRigidity, dimensions::BeamFlexuralRigidity {
         NewtonSquareMeter: units::NewtonSquareMeter,
+    },
+    electrical_resistivity => ElectricalResistivity, dimensions::ElectricalResistivity {
+        OhmMeter: units::OhmMeter,
+    },
+    power_spectral_density => PowerSpectralDensity, dimensions::PowerSpectralDensity {
+        WattPerHertz: units::WattPerHertz,
+    },
+    power_noise_psd => PowerNoisePsd, dimensions::PowerNoisePsd {
+    },
+    elastic_compliance => ElasticCompliance, dimensions::ElasticCompliance {
+        PerPascal: units::PerPascal,
+    },
+    piezoelectric_charge_constant => PiezoelectricChargeConstant, dimensions::PiezoelectricChargeConstant {
+        CoulombPerNewton: units::CoulombPerNewton,
+        MeterPerVolt: units::MeterPerVolt,
+        PicocoulombPerNewton: units::PicocoulombPerNewton,
+    },
+    piezoelectric_stress_constant => PiezoelectricStressConstant, dimensions::PiezoelectricStressConstant {
+        CoulombPerSquareMeter: units::CoulombPerSquareMeter,
+    },
+    piezoelectric_voltage_constant => PiezoelectricVoltageConstant, dimensions::PiezoelectricVoltageConstant {
+        MillivoltMeterPerNewton: units::MillivoltMeterPerNewton,
+        VoltMeterPerNewton: units::VoltMeterPerNewton,
+    },
+    piezoelectric_stiffness_constant => PiezoelectricStiffnessConstant, dimensions::PiezoelectricStiffnessConstant {
+        NewtonPerCoulomb: units::NewtonPerCoulomb,
+        VoltPerMeter: units::VoltPerMeter,
+    },
+    responsivity => Responsivity, dimensions::Responsivity {
+        AmperePerWatt: units::AmperePerWatt,
+    },
+    photon_flux => PhotonFlux, dimensions::PhotonFlux {
+        PhotonPerSecond: units::PhotonPerSecond,
+    },
+    photon_flux_density => PhotonFluxDensity, dimensions::PhotonFluxDensity {
+        PhotonPerSquareCentimeterSecond: units::PhotonPerSquareCentimeterSecond,
+        PhotonPerSquareMeterSecond: units::PhotonPerSquareMeterSecond,
     },
 }

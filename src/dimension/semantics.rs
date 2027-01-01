@@ -4,13 +4,14 @@ use super::{
     AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
     BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
-    DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
-    FirstOrderRateConstantSemantics, GridSpacingSemantics, IndexOffsetSemantics,
-    IndexPositionSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
-    MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
-    PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
-    PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
-    SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
+    DecadicMolarAttenuationSemantics, ElasticComplianceSemantics, ElasticModulusSemantics,
+    EnergyDensitySemantics, FirstOrderRateConstantSemantics, GridSpacingSemantics,
+    IndexOffsetSemantics, IndexPositionSemantics, KinematicPressureSemantics,
+    KinematicViscositySemantics, MachNumberSemantics, NapierianMolarAttenuationSemantics,
+    NormalizedFrequencySemantics, PecletNumberSemantics, PhotonFluxDensitySemantics,
+    PhotonFluxSemantics, PositionSemantics, PowerSpectralDensitySemantics, PrandtlNumberSemantics,
+    PressureCoefficientSemantics, PressureDifferenceSemantics, ReynoldsNumberSemantics,
+    RoughnessPlusSemantics, SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
     TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
     WallDistancePlusSemantics, WallVelocityPlusSemantics, WeberNumberSemantics,
     WomersleyNumberSemantics,
@@ -226,6 +227,14 @@ semantic_tags! {
     IndexOffset => "index_offset",
     /// Physical length per pixel or voxel index step.
     GridSpacing => "grid_spacing",
+    /// Power spectral density in W/Hz, distinct from energy.
+    PowerSpectralDensity => "power_spectral_density",
+    /// Elastic compliance (1/Pa), reciprocal of elastic modulus.
+    ElasticCompliance => "elastic_compliance",
+    /// Photon rate (photon/s), distinct from cyclic frequency and activity.
+    PhotonFlux => "photon_flux",
+    /// Photon flux per unit area (photon/(m²·s)).
+    PhotonFluxDensity => "photon_flux_density",
 }
 
 /// Type-level marker with a runtime discriminant.
@@ -358,6 +367,10 @@ tagged_semantics! {
     IndexPositionSemantics => IndexPosition, index_point;
     IndexOffsetSemantics => IndexOffset, index_additive;
     GridSpacingSemantics => GridSpacing, index_additive;
+    PowerSpectralDensitySemantics => PowerSpectralDensity, additive;
+    ElasticComplianceSemantics => ElasticCompliance, additive;
+    PhotonFluxSemantics => PhotonFlux, additive;
+    PhotonFluxDensitySemantics => PhotonFluxDensity, additive;
 }
 
 impl SemanticTag {
@@ -441,6 +454,10 @@ impl SemanticTag {
             Self::IndexPosition => 70,
             Self::IndexOffset => 71,
             Self::GridSpacing => 72,
+            Self::PowerSpectralDensity => 73,
+            Self::ElasticCompliance => 74,
+            Self::PhotonFlux => 75,
+            Self::PhotonFluxDensity => 76,
         }
     }
 }

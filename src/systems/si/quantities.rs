@@ -422,3 +422,30 @@ pub type DiffusionWeighting<T = f64> = Quantity<T, dimensions::TimePerArea>;
 pub type SecondMomentOfArea<T = f64> = Quantity<T, dimensions::SecondMomentOfArea>;
 /// Beam flexural rigidity `EI` (`M L³ T⁻²`, coherent unit `N·m²`).
 pub type BeamFlexuralRigidity<T = f64> = Quantity<T, dimensions::BeamFlexuralRigidity>;
+
+/// Electrical resistivity (`Ω·m`), reciprocal of [`ElectricalConductivity`].
+pub type ElectricalResistivity<T = f64> = Quantity<T, dimensions::ElectricalResistivity>;
+/// Power spectral density (`W/Hz`), distinct from [`Energy`].
+pub type PowerSpectralDensity<T = f64> = Quantity<T, dimensions::PowerSpectralDensity>;
+/// Squared-power spectral density (`W²/Hz`).
+pub type PowerNoisePsd<T = f64> = Quantity<T, dimensions::PowerNoisePsd>;
+/// Elastic compliance (`Pa⁻¹`), reciprocal of [`ElasticModulus`].
+pub type ElasticCompliance<T = f64> = Quantity<T, dimensions::ElasticCompliance>;
+/// Piezoelectric charge/strain constant `d` (`C/N` = `m/V`).
+pub type PiezoelectricChargeConstant<T = f64> =
+    Quantity<T, dimensions::PiezoelectricChargeConstant>;
+/// Piezoelectric stress constant `e` (`C/m²` = `N/(V·m)`).
+pub type PiezoelectricStressConstant<T = f64> =
+    Quantity<T, dimensions::PiezoelectricStressConstant>;
+/// Piezoelectric voltage constant `g` (`V·m/N` = `m²/C`).
+pub type PiezoelectricVoltageConstant<T = f64> =
+    Quantity<T, dimensions::PiezoelectricVoltageConstant>;
+/// Piezoelectric stiffness constant `h` (`V/m` = `N/C`).
+pub type PiezoelectricStiffnessConstant<T = f64> =
+    Quantity<T, dimensions::PiezoelectricStiffnessConstant>;
+/// Detector responsivity (`A/W`).
+pub type Responsivity<T = f64> = Quantity<T, dimensions::Responsivity>;
+/// Photon rate (`photon/s`), distinct from [`Frequency`] and [`Activity`].
+pub type PhotonFlux<T = f64> = Quantity<T, dimensions::PhotonFlux>;
+/// Photon flux per unit area (`photon/(m²·s)`).
+pub type PhotonFluxDensity<T = f64> = Quantity<T, dimensions::PhotonFluxDensity>;

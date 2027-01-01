@@ -344,4 +344,12 @@ semantic_marker! {
     IndexOffsetSemantics,
     /// Physical length per pixel or voxel index step.
     GridSpacingSemantics,
+    /// Power spectral density in W/Hz, distinct from energy (J).
+    PowerSpectralDensitySemantics,
+    /// Elastic compliance (1/Pa), reciprocal of elastic modulus.
+    ElasticComplianceSemantics,
+    /// Photon rate (photon/s), distinct from cyclic frequency and activity.
+    PhotonFluxSemantics,
+    /// Photon flux per unit area (photon/(m²·s)).
+    PhotonFluxDensitySemantics,
 }

@@ -21,8 +21,11 @@
 
 use core::ops::{Div, Mul};
 
+use eunomia::FloatElement;
+
 use super::super::quantities::{
-    BeamFlexuralRigidity, Dimensionless, ElasticModulus, Pressure, SecondMomentOfArea, Stress,
+    BeamFlexuralRigidity, Dimensionless, ElasticCompliance, ElasticModulus, Pressure,
+    SecondMomentOfArea, Stress,
 };
 
 impl<T> ElasticModulus<T> {
@@ -72,5 +75,32 @@ impl<T: Div<Output = T>> Stress<T> {
     #[must_use]
     pub fn strain_from_modulus(self, modulus: ElasticModulus<T>) -> Dimensionless<T> {
         Dimensionless::from_base(self.into_base() / modulus.into_base())
+    }
+}
+
+impl<T: FloatElement> ElasticModulus<T> {
+    /// Reciprocal elastic compliance `s = 1 / c` (`Pa⁻¹`).
+    #[inline]
+    #[must_use]
+    pub fn compliance(self) -> ElasticCompliance<T> {
+        ElasticCompliance::from_base(T::ONE / self.into_base())
+    }
+}
+
+impl<T: FloatElement> ElasticCompliance<T> {
+    /// Reciprocal elastic modulus `c = 1 / s` (`Pa`).
+    #[inline]
+    #[must_use]
+    pub fn modulus(self) -> ElasticModulus<T> {
+        ElasticModulus::from_base(T::ONE / self.into_base())
+    }
+}
+
+impl<T: Mul<Output = T>> ElasticCompliance<T> {
+    /// Linear elastic strain `ε = s · σ` from stress.
+    #[inline]
+    #[must_use]
+    pub fn strain_from_stress(self, stress: Stress<T>) -> Dimensionless<T> {
+        Dimensionless::from_base(self.into_base() * stress.into_base())
     }
 }

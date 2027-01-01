@@ -54,4 +54,10 @@ linear_units! {
     Centigray, AbsorbedDose, "cGy", 1.0e-2;
     /// `Rad`, expressed in `rad`.
     Rad, AbsorbedDose, "rad", 1.0e-2;
+    /// Photon per second, the coherent SI unit of photon flux.
+    PhotonPerSecond, PhotonFlux, "photon/s", 1.0;
+    /// Photon per square metre-second, the coherent SI unit of photon flux density.
+    PhotonPerSquareMeterSecond, PhotonFluxDensity, "photon/(m²·s)", 1.0;
+    /// Photon per square centimetre-second (`10⁴ photon/(m²·s)`).
+    PhotonPerSquareCentimeterSecond, PhotonFluxDensity, "photon/(cm²·s)", 1.0e4;
 }

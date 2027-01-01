@@ -35,4 +35,20 @@ linear_units! {
     MeterPerVolt, LengthPerElectricPotential, "m/V", 1.0;
     /// Coulomb per square metre, the coherent SI unit of surface charge density.
     CoulombPerSquareMeter, SurfaceChargeDensity, "C/m²", 1.0;
+    /// Ohm metre, the coherent SI unit of electrical resistivity.
+    OhmMeter, ElectricalResistivity, "Ω·m", 1.0;
+    /// Watt per hertz, the coherent SI unit of power spectral density.
+    WattPerHertz, PowerSpectralDensity, "W/Hz", 1.0;
+    /// Coulomb per newton, coherent SI unit of the piezoelectric charge/strain constant `d`.
+    CoulombPerNewton, LengthPerElectricPotential, "C/N", 1.0;
+    /// Picocoulomb per newton, a common piezoelectric `d` constant unit (`10⁻¹² C/N`).
+    PicocoulombPerNewton, LengthPerElectricPotential, "pC/N", 1.0e-12;
+    /// Volt metre per newton, the coherent SI unit of the piezoelectric voltage constant `g`.
+    VoltMeterPerNewton, PiezoelectricVoltageConstant, "V·m/N", 1.0;
+    /// Millivolt metre per newton, a common piezoelectric `g` constant unit (`10⁻³ V·m/N`).
+    MillivoltMeterPerNewton, PiezoelectricVoltageConstant, "mV·m/N", 1.0e-3;
+    /// Newton per coulomb, coherent SI unit of electric field strength and piezoelectric stiffness constant `h`.
+    NewtonPerCoulomb, ElectricFieldStrength, "N/C", 1.0;
+    /// Ampere per watt, the coherent SI unit of detector responsivity.
+    AmperePerWatt, Responsivity, "A/W", 1.0;
 }
