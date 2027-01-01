@@ -291,7 +291,6 @@ pub type EnergyDensity = Dimension<N1, P1, N2, Z0, Z0, Z0, Z0, EnergyDensitySema
 /// Temperature derivative of reciprocal length, expressed as inverse
 /// metre-kelvin.
 pub type ReciprocalLengthPerTemperature = Dimension<N1, Z0, Z0, Z0, N1, Z0, Z0>;
-
 /// Action, the product of energy and time.
 pub type Action = Dimension<P2, P1, N1, Z0, Z0, Z0, Z0>;
 /// Newtonian gravitational constant, volume per mass per time squared.
@@ -304,34 +303,26 @@ pub type ReciprocalAmountOfSubstance = Dimension<Z0, Z0, Z0, Z0, Z0, N1, Z0>;
 pub type Permittivity = Dimension<N3, N1, P4, P2, Z0, Z0, Z0>;
 /// Magnetic permeability, inductance per length.
 pub type MagneticPermeability = Dimension<P1, P1, N2, N2, Z0, Z0, Z0>;
-
 /// Activity of a radionuclide in decays per second.
 pub type Activity = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, ActivitySemantics>;
 /// Decay constant, the per-nucleus decay probability rate, sharing the
 /// reciprocal-time exponents with frequency under a distinct semantic marker.
 pub type DecayConstant = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, DecayConstantSemantics>;
-
 /// Inverse time tagged for catalytic turnover per active site.
 pub type TurnoverRate = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, TurnoverRateSemantics>;
-
 /// First-order rate constant `k` in `dA/dt = −k·A`, sharing the
 /// reciprocal-time exponents with frequency under a distinct semantic marker.
 pub type FirstOrderRateConstant =
     Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, FirstOrderRateConstantSemantics>;
-
 /// Activity per volume.
 pub type ActivityConcentration =
     Dimension<N3, Z0, N1, Z0, Z0, Z0, Z0, ActivityConcentrationSemantics>;
-
 /// Radiation-weighted dose, dimensionally energy per mass.
 pub type DoseEquivalent = Dimension<P2, Z0, N2, Z0, Z0, Z0, Z0, DoseEquivalentSemantics>;
-
 /// Radiation-weighted dose per time.
 pub type DoseEquivalentRate = Dimension<P2, Z0, N3, Z0, Z0, Z0, Z0, DoseEquivalentRateSemantics>;
-
 /// Ionizing radiation exposure in charge of one sign produced per mass of air.
 pub type RadiationExposure = Dimension<Z0, N1, P1, P1, Z0, Z0, Z0, RadiationExposureSemantics>;
-
 /// Solid angle, stored in steradians.
 pub type SolidAngle = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, SolidAngleSemantics>;
 /// Magnetic flux, electric potential times time.
@@ -376,7 +367,6 @@ pub type ApparentPower = Dimension<P2, P1, N3, Z0, Z0, Z0, Z0, ApparentPowerSema
 pub type LuminousEfficacy = Dimension<N2, N1, P3, Z0, Z0, Z0, P1>;
 /// Amount of information, stored in bits.
 pub type Information = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, InformationSemantics>;
-
 /// Wavenumber, inverse wavelength.
 pub type Wavenumber = ReciprocalLength;
 /// Angular wavenumber `2π/λ`, expressed in radians per metre, sharing the
@@ -399,10 +389,8 @@ pub type SpecificEntropy = SpecificHeatCapacity;
 pub type MolarEntropy = MolarHeatCapacity;
 /// Electric displacement, electric flux per area.
 pub type ElectricDisplacement = SurfaceChargeDensity;
-
 /// Ratio of radiant exitance to the fourth power of absolute temperature.
 pub type StefanBoltzmannCoefficient = Dimension<Z0, P1, N3, Z0, N4, Z0, Z0>;
-
 /// Volume fraction, a dimensionless quantity restricted to the unit interval at construction.
 pub type VolumeFraction = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, VolumeFractionSemantics>;
 /// Reynolds number.
@@ -437,14 +425,12 @@ pub type WallDistancePlus = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, WallDistancePl
 pub type WallVelocityPlus = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, WallVelocityPlusSemantics>;
 /// Roughness Reynolds number kₛ⁺.
 pub type RoughnessPlus = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, RoughnessPlusSemantics>;
-
 /// Decadic molar attenuation coefficient, L²·N⁻¹.
 pub type DecadicMolarAttenuation =
     Dimension<P2, Z0, Z0, Z0, Z0, N1, Z0, DecadicMolarAttenuationSemantics>;
 /// Napierian molar attenuation coefficient, L²·N⁻¹.
 pub type NapierianMolarAttenuation =
     Dimension<P2, Z0, Z0, Z0, Z0, N1, Z0, NapierianMolarAttenuationSemantics>;
-
 /// Voltage power spectral density, V²/Hz.
 pub type VoltageNoisePsd = Dimension<P4, P2, N5, N2, Z0, Z0, Z0>;
 /// Current power spectral density, A²/Hz.
@@ -453,7 +439,6 @@ pub type CurrentNoisePsd = Dimension<Z0, Z0, P1, P2, Z0, Z0, Z0>;
 pub type LengthNoisePsd = Dimension<P2, Z0, P1, Z0, Z0, Z0, Z0>;
 /// Pressure power spectral density, Pa²/Hz.
 pub type PressureNoisePsd = Dimension<N2, P2, N3, Z0, Z0, Z0, Z0>;
-
 /// Force per length (line load), aliasing [`EnergyPerArea`].
 ///
 /// Matches `Force / Length`. Distinct from tagged [`SurfaceTension`] and
@@ -469,7 +454,6 @@ pub type ForcePerArea = Pressure;
 /// Matches `Force / Volume`. Shares [`PressureGradient`] so `f − ∇p` adds
 /// directly in momentum equations.
 pub type ForcePerVolume = PressureGradient;
-
 /// Normalized frequency in cycles per sample (`f / f_s`), restricted to `[0, 0.5]` at construction.
 pub type NormalizedFrequency = Dimension<Z0, Z0, Z0, Z0, Z0, Z0, Z0, NormalizedFrequencySemantics>;
 /// Affine pixel or voxel index coordinate; adds an [`IndexOffset`] and cannot be scaled by a bare scalar.
@@ -488,7 +472,6 @@ pub type DiffusionWeighting = TimePerArea;
 pub type SecondMomentOfArea = Dimension<P4, Z0, Z0, Z0, Z0, Z0, Z0>;
 /// Beam flexural rigidity `EI` (`M L³ T⁻²`, coherent unit `N·m²`).
 pub type BeamFlexuralRigidity = Dimension<P3, P1, N2, Z0, Z0, Z0, Z0>;
-
 /// Electrical resistivity (Ω·m), reciprocal of [`ElectricalConductivity`].
 pub type ElectricalResistivity = Dimension<P3, P1, N3, N2, Z0, Z0, Z0>;
 /// Power spectral density (W/Hz), dimensionally energy with distinct semantics.
