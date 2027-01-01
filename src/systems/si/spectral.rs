@@ -1,24 +1,24 @@
-//! Amplitude spectral density, the square root of a power spectral density.
+//! Amplitude spectral density and detector detectivity.
 //!
-//! The dimension algebra has integer exponents, so `√(V²/Hz)` is not a
-//! `Quantity`. This wrapper stores that square root in coherent SI
-//! (signal unit times seconds to the power one half) and squares back to the
-//! power spectral density. `rms_over` multiplies by the square root of a
-//! bandwidth in hertz.
+//! The dimension algebra has integer exponents, so `√(V²/Hz)`, `W/√Hz`, and
+//! `m·√Hz/W` are not `Quantity` types. These `#[repr(transparent)]` wrappers
+//! store coherent SI values and bridge back to typed `Quantity` values without
+//! raw scalars.
 
 use core::marker::PhantomData;
 
-use eunomia::FloatElement;
+use eunomia::{FloatElement, UnitScalar};
 
 use crate::quantity::Quantity;
 
-use super::dimensions::{self, ElectricCurrent, ElectricPotential, Length, Pressure};
-use super::quantities::Frequency;
+use super::dimensions::{self, ElectricCurrent, ElectricPotential, Length, Power, Pressure};
+use super::quantities::{Area, Frequency};
 
 /// `√(PSD)` of a signal whose dimension is `D`.
 ///
-/// The value is in coherent SI: volts per square-root hertz for voltage, and
-/// the analogous unit for current, length and pressure.
+/// The value is in coherent SI: volts per square-root hertz for voltage, watts
+/// per square-root hertz for power (NEP), and the analogous unit for current,
+/// length, and pressure.
 #[repr(transparent)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AmplitudeSpectralDensity<T, D> {
@@ -37,6 +37,10 @@ pub type LengthAmplitudeSpectralDensity<T = f64> = AmplitudeSpectralDensity<T, d
 /// Pressure amplitude spectral density, Pa/√Hz.
 pub type PressureAmplitudeSpectralDensity<T = f64> =
     AmplitudeSpectralDensity<T, dimensions::Pressure>;
+/// Power amplitude spectral density, W/√Hz.
+pub type PowerAmplitudeSpectralDensity<T = f64> = AmplitudeSpectralDensity<T, dimensions::Power>;
+/// Noise-equivalent power (NEP), W/√Hz, aliasing [`PowerAmplitudeSpectralDensity`].
+pub type NoiseEquivalentPower<T = f64> = PowerAmplitudeSpectralDensity<T>;
 
 /// Signal dimension whose power spectral density is `Self::Power`.
 pub trait SpectralSignal {
@@ -55,6 +59,9 @@ impl SpectralSignal for Length {
 }
 impl SpectralSignal for Pressure {
     type Power = dimensions::PressureNoisePsd;
+}
+impl SpectralSignal for Power {
+    type Power = dimensions::PowerNoisePsd;
 }
 
 impl<T, D> AmplitudeSpectralDensity<T, D> {
@@ -133,4 +140,88 @@ psd_sqrt! {
     dimensions::CurrentNoisePsd => ElectricCurrent,
     dimensions::LengthNoisePsd => Length,
     dimensions::PressureNoisePsd => Pressure,
+    dimensions::PowerNoisePsd => Power,
+}
+
+/// Specific detectivity `D*` of an optical or radiation detector, in coherent SI `m·√Hz/W`.
+///
+/// Defined as `D* = √A / NEP`, where `A` is the detector active area and `NEP`
+/// is its [`NoiseEquivalentPower`]. The conventional unit is the Jones
+/// (`1 Jones = 1 cm·√Hz/W = 10⁻² m·√Hz/W`).
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+pub struct SpecificDetectivity<T = f64> {
+    value: T,
+}
+
+/// Scale of one Jones (`cm·√Hz/W`) in coherent SI (`m·√Hz/W`).
+const JONES_IN_SI: f64 = 1.0e-2;
+
+#[cfg(feature = "serde")]
+impl<T: serde::Serialize> serde::Serialize for SpecificDetectivity<T> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.value.serialize(serializer)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for SpecificDetectivity<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        T::deserialize(deserializer).map(Self::from_base)
+    }
+}
+
+impl<T> SpecificDetectivity<T> {
+    /// Construct a specific detectivity already in coherent SI (`m·√Hz/W`).
+    #[inline]
+    #[must_use]
+    pub const fn from_base(value: T) -> Self {
+        Self { value }
+    }
+
+    /// Borrow the coherent SI value (`m·√Hz/W`).
+    #[inline]
+    #[must_use]
+    pub const fn as_base(&self) -> &T {
+        &self.value
+    }
+
+    /// Consume and return the coherent SI value (`m·√Hz/W`).
+    #[inline]
+    #[must_use]
+    pub fn into_base(self) -> T {
+        self.value
+    }
+}
+
+impl<T: UnitScalar> SpecificDetectivity<T> {
+    /// Construct from a value in Jones (`cm·√Hz/W`, `10⁻² m·√Hz/W`).
+    #[inline]
+    #[must_use]
+    pub fn from_jones(value: T) -> Self {
+        Self::from_base(value.scale_by_factor(JONES_IN_SI))
+    }
+
+    /// Convert to Jones (`cm·√Hz/W`).
+    #[inline]
+    #[must_use]
+    pub fn in_jones(&self) -> T {
+        self.value.divide_by_factor(JONES_IN_SI)
+    }
+}
+
+impl<T: FloatElement> SpecificDetectivity<T> {
+    /// Compute specific detectivity `D* = √A / NEP` from active area and NEP.
+    #[inline]
+    #[must_use]
+    pub fn from_nep(area: Area<T>, nep: NoiseEquivalentPower<T>) -> Self {
+        Self::from_base(area.into_base().sqrt() / nep.into_base())
+    }
+
+    /// Recover noise-equivalent power `NEP = √A / D*` for a given active area.
+    #[inline]
+    #[must_use]
+    pub fn nep(self, area: Area<T>) -> NoiseEquivalentPower<T> {
+        NoiseEquivalentPower::from_base(area.into_base().sqrt() / self.value)
+    }
 }

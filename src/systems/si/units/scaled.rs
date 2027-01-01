@@ -89,4 +89,6 @@ linear_units! {
     GramPerCubicCentimeter, MassDensity, "g/cm³", 1.0e3;
     /// Millipascal second, a common dynamic-viscosity unit.
     MillipascalSecond, DynamicViscosity, "mPa·s", 1.0e-3;
+    /// Megarayl, one million rayls (`10⁶ Pa·s/m`), standard in medical ultrasound.
+    Megarayl, AcousticImpedance, "MRayl", 1.0e6;
 }

@@ -38,7 +38,7 @@ pub use temperature::{Celsius, DegreeCelsius, DegreeFahrenheit, Fahrenheit, Rank
 pub use scaled::{
     Bar, Centimeter, Degree, ElectronVolt, FootPerSecond, Gram, GramPerCubicCentimeter,
     JoulePerMilliliter, Kilohertz, Kilometer, KilometerPerHour, Kilopascal, Knot, MegaElectronVolt,
-    Megahertz, Megapascal, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
+    Megahertz, Megapascal, Megarayl, MicromolePerLiter, Microsecond, MilePerHour, Millimeter,
     MillimeterOfMercury, MillipascalSecond, Millisecond, Milliwatt, MilliwattPerSquareCentimeter,
     MolePerLiter, Nanometer, PerCentimeter, PoundPerSquareInch, SquareCentimeterPerGram,
     StandardAtmosphere, Torr,

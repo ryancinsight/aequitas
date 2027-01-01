@@ -3,13 +3,16 @@
 //! Ohm, Lorentz force, capacitance, and the vacuum wave speed. Scalar
 //! transcendence runs through [`eunomia::FloatElement`].
 
+use core::ops::{Div, Mul};
+
 use eunomia::FloatElement;
 
 use super::super::constants::SPEED_OF_LIGHT;
 use super::super::quantities::{
-    Capacitance, ElectricCharge, ElectricCurrent, ElectricDipoleMoment, ElectricFieldStrength,
-    ElectricPotential, Force, Length, MagneticFluxDensity, MagneticPermeability, Permittivity,
-    Torque, Velocity,
+    AngularFrequency, Capacitance, ElectricCharge, ElectricConductance, ElectricCurrent,
+    ElectricDipoleMoment, ElectricFieldStrength, ElectricPotential, ElectricalImpedance, Force,
+    Frequency, Inductance, Length, MagneticFluxDensity, MagneticPermeability, Permittivity, Power,
+    PowerSpectralDensity, Torque, Velocity,
 };
 
 impl<T: FloatElement> ElectricPotential<T> {
@@ -114,5 +117,142 @@ impl<T: FloatElement> Length<T> {
         frequency: super::super::quantities::Frequency<T>,
     ) -> Self {
         speed / frequency
+    }
+}
+
+impl<T: Mul<Output = T>> ElectricCurrent<T> {
+    /// Ohm voltage `V = I · R` (or complex phasor `V = I · Z`).
+    #[inline]
+    #[must_use]
+    pub fn ohm_voltage(self, impedance: ElectricalImpedance<T>) -> ElectricPotential<T> {
+        self * impedance
+    }
+}
+
+impl<T: Copy + Mul<Output = T>> ElectricCurrent<T> {
+    /// Joule heating power `P = I² · R`.
+    #[inline]
+    #[must_use]
+    pub fn joule_power(self, resistance: ElectricalImpedance<T>) -> Power<T> {
+        let i = self.into_base();
+        Power::from_base(i * i * resistance.into_base())
+    }
+}
+
+impl<T: Div<Output = T>> ElectricPotential<T> {
+    /// Ohm resistance or impedance `R = V / I`.
+    #[inline]
+    #[must_use]
+    pub fn ohm_resistance(self, current: ElectricCurrent<T>) -> ElectricalImpedance<T> {
+        self / current
+    }
+}
+
+impl<T: Mul<Output = T>> ElectricPotential<T> {
+    /// Electrical power `P = V · I`.
+    #[inline]
+    #[must_use]
+    pub fn electrical_power(self, current: ElectricCurrent<T>) -> Power<T> {
+        self * current
+    }
+}
+
+impl<T: Copy + Mul<Output = T> + Div<Output = T>> ElectricPotential<T> {
+    /// Dissipated power `P = V² / R`.
+    #[inline]
+    #[must_use]
+    pub fn dissipated_power(self, resistance: ElectricalImpedance<T>) -> Power<T> {
+        let v = self.into_base();
+        Power::from_base((v * v) / resistance.into_base())
+    }
+}
+
+impl<T: Mul<Output = T>> AngularFrequency<T> {
+    /// Inductive reactance `X_L = ω · L` in ohms.
+    #[inline]
+    #[must_use]
+    pub fn inductive_reactance(self, inductance: Inductance<T>) -> ElectricalImpedance<T> {
+        ElectricalImpedance::from_base(self.into_base() * inductance.into_base())
+    }
+
+    /// Capacitive susceptance `B_C = ω · C` in siemens.
+    #[inline]
+    #[must_use]
+    pub fn capacitive_susceptance(self, capacitance: Capacitance<T>) -> ElectricConductance<T> {
+        ElectricConductance::from_base(self.into_base() * capacitance.into_base())
+    }
+}
+
+impl<T: FloatElement> AngularFrequency<T> {
+    /// Capacitive reactance `X_C = −1 / (ω · C)` in ohms.
+    #[inline]
+    #[must_use]
+    pub fn capacitive_reactance(self, capacitance: Capacitance<T>) -> ElectricalImpedance<T> {
+        ElectricalImpedance::from_base(
+            T::from_f64(-1.0) / (self.into_base() * capacitance.into_base()),
+        )
+    }
+
+    /// Inductive susceptance `B_L = −1 / (ω · L)` in siemens.
+    #[inline]
+    #[must_use]
+    pub fn inductive_susceptance(self, inductance: Inductance<T>) -> ElectricConductance<T> {
+        ElectricConductance::from_base(
+            T::from_f64(-1.0) / (self.into_base() * inductance.into_base()),
+        )
+    }
+}
+
+impl<T: Mul<Output = T>> Inductance<T> {
+    /// Inductive reactance `X_L = ω · L` in ohms.
+    #[inline]
+    #[must_use]
+    pub fn reactance(self, angular_frequency: AngularFrequency<T>) -> ElectricalImpedance<T> {
+        angular_frequency.inductive_reactance(self)
+    }
+}
+
+impl<T: FloatElement> Inductance<T> {
+    /// Inductive susceptance `B_L = −1 / (ω · L)` in siemens.
+    #[inline]
+    #[must_use]
+    pub fn susceptance(self, angular_frequency: AngularFrequency<T>) -> ElectricConductance<T> {
+        angular_frequency.inductive_susceptance(self)
+    }
+}
+
+impl<T: Mul<Output = T>> Capacitance<T> {
+    /// Capacitive susceptance `B_C = ω · C` in siemens.
+    #[inline]
+    #[must_use]
+    pub fn susceptance(self, angular_frequency: AngularFrequency<T>) -> ElectricConductance<T> {
+        angular_frequency.capacitive_susceptance(self)
+    }
+}
+
+impl<T: FloatElement> Capacitance<T> {
+    /// Capacitive reactance `X_C = −1 / (ω · C)` in ohms.
+    #[inline]
+    #[must_use]
+    pub fn reactance(self, angular_frequency: AngularFrequency<T>) -> ElectricalImpedance<T> {
+        angular_frequency.capacitive_reactance(self)
+    }
+}
+
+impl<T: Mul<Output = T>> PowerSpectralDensity<T> {
+    /// Integrated power `P = S_P · Δf` over noise bandwidth `bandwidth`.
+    #[inline]
+    #[must_use]
+    pub fn power_in_bandwidth(self, bandwidth: Frequency<T>) -> Power<T> {
+        self * bandwidth
+    }
+}
+
+impl<T: Div<Output = T>> Power<T> {
+    /// Average power spectral density `S_P = P / Δf` over `bandwidth`.
+    #[inline]
+    #[must_use]
+    pub fn spectral_density(self, bandwidth: Frequency<T>) -> PowerSpectralDensity<T> {
+        PowerSpectralDensity::from_base(self.into_base() / bandwidth.into_base())
     }
 }

@@ -272,3 +272,27 @@
 //! use aequitas::systems::si::quantities::AbsolutePressure;
 //! let _ = -AbsolutePressure::from_base(101_325.0_f64);
 //! ```
+//!
+//! `PowerSpectralDensity` (`W/Hz`) and `Energy` (`J`) share `M·L²·T⁻²` but cannot mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{Energy, PowerSpectralDensity};
+//! let psd = PowerSpectralDensity::from_base(1.0e-18_f64);
+//! let e: Energy = psd;
+//! ```
+//!
+//! `PhotonFlux` (`photon/s`) and `Frequency` (`Hz`) share `T⁻¹` but cannot mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{Frequency, PhotonFlux};
+//! let flux = PhotonFlux::from_base(1.0e9_f64);
+//! let f: Frequency = flux;
+//! ```
+//!
+//! `ElasticCompliance` (`Pa⁻¹`) and hydraulic `Compliance` (`m³/Pa`) do not mix:
+//!
+//! ```compile_fail
+//! use aequitas::systems::si::quantities::{Compliance, ElasticCompliance};
+//! let s = ElasticCompliance::from_base(1.5e-11_f64);
+//! let c: Compliance = s;
+//! ```

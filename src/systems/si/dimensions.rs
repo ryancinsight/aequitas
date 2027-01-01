@@ -22,13 +22,14 @@ use crate::dimension::{
     AbsolutePressureSemantics, AngularWavenumberSemantics, ApparentPowerSemantics,
     BodyMassSpecificDoseRateSemantics, CapillaryNumberSemantics, CavitationNumberSemantics,
     CourantNumberSemantics, DeanNumberSemantics, DeborahNumberSemantics,
-    DecadicMolarAttenuationSemantics, ElasticModulusSemantics, EnergyDensitySemantics,
-    FirstOrderRateConstantSemantics, GridSpacingSemantics, IndexOffsetSemantics,
-    IndexPositionSemantics, KinematicPressureSemantics, KinematicViscositySemantics,
-    MachNumberSemantics, NapierianMolarAttenuationSemantics, NormalizedFrequencySemantics,
-    PecletNumberSemantics, PositionSemantics, PrandtlNumberSemantics, PressureCoefficientSemantics,
-    PressureDifferenceSemantics, ReynoldsNumberSemantics, RoughnessPlusSemantics,
-    SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
+    DecadicMolarAttenuationSemantics, ElasticComplianceSemantics, ElasticModulusSemantics,
+    EnergyDensitySemantics, FirstOrderRateConstantSemantics, GridSpacingSemantics,
+    IndexOffsetSemantics, IndexPositionSemantics, KinematicPressureSemantics,
+    KinematicViscositySemantics, MachNumberSemantics, NapierianMolarAttenuationSemantics,
+    NormalizedFrequencySemantics, PecletNumberSemantics, PhotonFluxDensitySemantics,
+    PhotonFluxSemantics, PositionSemantics, PowerSpectralDensitySemantics, PrandtlNumberSemantics,
+    PressureCoefficientSemantics, PressureDifferenceSemantics, ReynoldsNumberSemantics,
+    RoughnessPlusSemantics, SampleRateSemantics, ShearRateSemantics, StrouhalNumberSemantics,
     TurbulentDissipationRateSemantics, TurbulentKineticEnergySemantics, VolumeFractionSemantics,
     WallDistancePlusSemantics, WallVelocityPlusSemantics, WeberNumberSemantics,
     WomersleyNumberSemantics,
@@ -487,3 +488,27 @@ pub type DiffusionWeighting = TimePerArea;
 pub type SecondMomentOfArea = Dimension<P4, Z0, Z0, Z0, Z0, Z0, Z0>;
 /// Beam flexural rigidity `EI` (`M L³ T⁻²`, coherent unit `N·m²`).
 pub type BeamFlexuralRigidity = Dimension<P3, P1, N2, Z0, Z0, Z0, Z0>;
+
+/// Electrical resistivity (Ω·m), reciprocal of [`ElectricalConductivity`].
+pub type ElectricalResistivity = Dimension<P3, P1, N3, N2, Z0, Z0, Z0>;
+/// Power spectral density (W/Hz), dimensionally energy with distinct semantics.
+pub type PowerSpectralDensity =
+    Dimension<P2, P1, N2, Z0, Z0, Z0, Z0, PowerSpectralDensitySemantics>;
+/// Squared-power spectral density (W²/Hz), supporting [`super::spectral::NoiseEquivalentPower`].
+pub type PowerNoisePsd = Dimension<P4, P2, N5, Z0, Z0, Z0, Z0>;
+/// Elastic compliance (Pa⁻¹ = m²/N), reciprocal of [`ElasticModulus`].
+pub type ElasticCompliance = Dimension<P1, N1, P2, Z0, Z0, Z0, Z0, ElasticComplianceSemantics>;
+/// Piezoelectric charge or strain constant `d` (C/N = m/V), aliasing [`LengthPerElectricPotential`].
+pub type PiezoelectricChargeConstant = LengthPerElectricPotential;
+/// Piezoelectric stress constant `e` (C/m² = N/(V·m)), aliasing [`SurfaceChargeDensity`].
+pub type PiezoelectricStressConstant = SurfaceChargeDensity;
+/// Piezoelectric voltage constant `g` (V·m/N = m²/C).
+pub type PiezoelectricVoltageConstant = Dimension<P2, Z0, N1, N1, Z0, Z0, Z0>;
+/// Piezoelectric stiffness constant `h` (V/m = N/C), aliasing [`ElectricFieldStrength`].
+pub type PiezoelectricStiffnessConstant = ElectricFieldStrength;
+/// Optical or radiation detector responsivity (A/W).
+pub type Responsivity = Dimension<N2, N1, P3, P1, Z0, Z0, Z0>;
+/// Photon rate (photon/s), semantically distinct from [`Frequency`] and [`Activity`].
+pub type PhotonFlux = Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, PhotonFluxSemantics>;
+/// Photon flux per unit area (photon/(m²·s)).
+pub type PhotonFluxDensity = Dimension<N2, Z0, N1, Z0, Z0, Z0, Z0, PhotonFluxDensitySemantics>;
