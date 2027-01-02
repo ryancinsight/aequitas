@@ -91,3 +91,20 @@ fn native_exponents_and_ergonomics() {
     let same = RuntimeQuantity::from_base(42_i32, RuntimeDimension::dimensionless());
     assert_eq!(qty, same);
 }
+
+#[test]
+fn as_deref_ref_borrows_slice_and_dimension_without_cloning() {
+    use aequitas_runtime::RuntimeQuantityRef;
+
+    let pressure = RuntimeQuantity::from(Pressure::from_base(vec![3.0_f64, 4.0]));
+    let view: RuntimeQuantityRef<'_, [f64]> = pressure.as_deref_ref();
+    let copied = view;
+
+    assert!(core::ptr::eq(copied.dimension(), pressure.dimension()));
+    assert!(core::ptr::eq(
+        copied.as_base(),
+        pressure.as_base().as_slice()
+    ));
+    assert_eq!(copied.to_owned_dimension(), pressure.as_deref());
+    assert_eq!(copied.dimension().to_string(), "m^-1·kg·s^-2");
+}

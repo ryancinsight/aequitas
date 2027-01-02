@@ -121,3 +121,58 @@ result = Broken()
         assert!(error.to_string().contains("exactly 7"), "{error}");
     });
 }
+
+#[test]
+fn dishonest_len_cannot_hide_extra_exponents() {
+    let source = r"
+class Dishonest:
+    def __init__(self, claimed):
+        self.claimed = claimed
+
+    def __len__(self):
+        return self.claimed
+
+    def __iter__(self):
+        return iter((1, 0, 0, 0, 0, 0, 0, 1))
+
+class ForeignA:
+    __aequitas_base__ = 1.0
+    __aequitas_dimension__ = (Dishonest(7), 'base')
+
+class ForeignB:
+    __aequitas_base__ = 1.0
+    __aequitas_dimension__ = (Dishonest(3), 'base')
+
+result = (ForeignA(), ForeignB())
+";
+    Python::attach(|py| {
+        let pair = build(py, source);
+        for index in [0, 1] {
+            let object = pair.get_item(index).expect("case");
+            let error = read(&object).expect_err("extra exponent must be rejected");
+            assert!(
+                error
+                    .to_string()
+                    .contains("exactly 7 exponents, got more than 7"),
+                "{error}"
+            );
+        }
+    });
+}
+
+#[test]
+fn bool_exponents_are_rejected() {
+    for tag in [
+        "((True, False, 0, 0, 0, 0, 0), 'base')",
+        "((1, 0, 0, 0, 0, 0, False), 'base')",
+    ] {
+        Python::attach(|py| {
+            let source = format!(
+                "class Foreign:\n    __aequitas_base__ = 1.0\n    __aequitas_dimension__ = {tag}\n\nresult = Foreign()\n"
+            );
+            let object = build(py, &source);
+            let error = read(&object).expect_err("bool is not a valid exponent");
+            assert!(error.to_string().contains("must be"), "{error}");
+        });
+    }
+}

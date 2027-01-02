@@ -39,6 +39,15 @@ pub fn dimension_tuple(py: Python<'_>, tag: DimensionTag) -> PyResult<Bound<'_, 
     PyTuple::new(py, [exponents.into_any(), semantics.into_any()])
 }
 
+/// Read a quantity out of any object satisfying the protocol, returning
+/// `Ok(None)` only when the protocol attributes are absent.
+pub(crate) fn try_extract_quantity(value: &Bound<'_, PyAny>) -> PyResult<Option<PyQuantity>> {
+    if let Ok(native) = value.cast::<PyQuantity>() {
+        return Ok(Some(*native.get()));
+    }
+    Ok(crate::consumer::try_read(value)?.map(|(base, tag)| PyQuantity::from_base(base, tag)))
+}
+
 /// Read a quantity out of any object satisfying the protocol.
 ///
 /// Tries this class first, then the structural read in [`crate::consumer`].
@@ -51,9 +60,8 @@ pub fn dimension_tuple(py: Python<'_>, tag: DimensionTag) -> PyResult<Bound<'_, 
 /// Raises `TypeError` when the object is neither a quantity nor protocol-
 /// conforming, and `ValueError` when the tag is malformed.
 pub fn extract_quantity(value: &Bound<'_, PyAny>) -> PyResult<PyQuantity> {
-    if let Ok(native) = value.extract::<PyQuantity>() {
-        return Ok(native);
+    match try_extract_quantity(value)? {
+        Some(quantity) => Ok(quantity),
+        None => Err(crate::consumer::missing_protocol(value)?),
     }
-    let (base, tag) = crate::consumer::read(value)?;
-    Ok(PyQuantity::from_base(base, tag))
 }

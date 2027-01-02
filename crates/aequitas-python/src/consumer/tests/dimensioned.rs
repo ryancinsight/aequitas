@@ -109,3 +109,63 @@ fn the_extractor_yields_a_typed_quantity() {
         assert!((typed.in_unit::<aequitas::systems::si::units::Millimeter>() - 2.5).abs() < 1e-12);
     });
 }
+
+#[test]
+fn protocol_getters_run_once_per_extract() {
+    let source = r"
+class Counting:
+    def __init__(self, dimension):
+        self.dimension = dimension
+        self.base_calls = 0
+        self.dim_calls = 0
+
+    @property
+    def __aequitas_base__(self):
+        self.base_calls += 1
+        return 1.5
+
+    @property
+    def __aequitas_dimension__(self):
+        self.dim_calls += 1
+        return self.dimension
+
+result = (
+    Counting(((1, 0, 0, 0, 0, 0, 0), 'base')),
+    Counting(((1, 0, 0), 'base')),
+    Counting(((0, 0, 1, 0, 0, 0, 0), 'base')),
+)
+";
+    Python::attach(|py| {
+        let cases = build(py, source);
+        let valid = cases.get_item(0).expect("valid");
+        let malformed = cases.get_item(1).expect("malformed");
+        let wrong_dim = cases.get_item(2).expect("wrong_dim");
+
+        assert!(valid.extract::<Dimensioned<dimensions::Length>>().is_ok());
+        assert!(
+            malformed
+                .extract::<Dimensioned<dimensions::Length>>()
+                .is_err()
+        );
+        assert!(
+            wrong_dim
+                .extract::<Dimensioned<dimensions::Length>>()
+                .is_err()
+        );
+
+        for obj in [valid, malformed, wrong_dim] {
+            let base_calls: usize = obj
+                .getattr("base_calls")
+                .expect("base_calls")
+                .extract()
+                .expect("usize");
+            let dim_calls: usize = obj
+                .getattr("dim_calls")
+                .expect("dim_calls")
+                .extract()
+                .expect("usize");
+            assert_eq!(base_calls, 1);
+            assert_eq!(dim_calls, 1);
+        }
+    });
+}

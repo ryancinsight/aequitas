@@ -16,8 +16,8 @@ use aequitas::systems::si::{
 };
 use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 
-use crate::levels::{compare_values, hash_scalar};
 use crate::quantity::extract_quantity;
+use crate::scalar::{compare_values, hash_scalar};
 use crate::tag::TaggedDimension;
 
 #[pyclass(
@@ -100,7 +100,7 @@ impl PyAttenuationCoefficient {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_scalar(slf.get().0.in_unit::<NeperPerMeter>()).rotate_left(7) ^ 3
+        hash_scalar(*slf.get().0.per_metre()).rotate_left(7) ^ 3
     }
 
     fn __richcmp__(
@@ -111,12 +111,7 @@ impl PyAttenuationCoefficient {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        compare_values(
-            other.py(),
-            slf.get().0.in_unit::<NeperPerMeter>(),
-            rhs.0.in_unit::<NeperPerMeter>(),
-            op,
-        )
+        compare_values(other.py(), *slf.get().0.per_metre(), *rhs.0.per_metre(), op)
     }
 }
 
@@ -204,7 +199,7 @@ impl PyAttenuationSlope {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_scalar(slf.get().0.in_unit::<NeperPerMeterHertz>()).rotate_left(7) ^ 4
+        hash_scalar(*slf.get().0.per_metre_hertz()).rotate_left(7) ^ 4
     }
 
     fn __richcmp__(
@@ -217,8 +212,8 @@ impl PyAttenuationSlope {
         };
         compare_values(
             other.py(),
-            slf.get().0.in_unit::<NeperPerMeterHertz>(),
-            rhs.0.in_unit::<NeperPerMeterHertz>(),
+            *slf.get().0.per_metre_hertz(),
+            *rhs.0.per_metre_hertz(),
             op,
         )
     }

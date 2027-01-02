@@ -95,14 +95,8 @@ impl PyQuantity {
         // equal only when both the magnitude and the tag match, so hashing the
         // bits keeps the `Eq`/`Hash` agreement std requires. `-0.0` and `0.0`
         // compare equal with different bits, so `-0.0` normalizes first.
-        let base = self.base_value();
         let tag = self.tag();
-        let bits = if base == 0.0 {
-            0.0_f64.to_bits()
-        } else {
-            base.to_bits()
-        };
-        let mut hash = bits;
+        let mut hash = crate::scalar::hash_scalar(self.base_value());
         for exponent in tag.exponents() {
             hash = hash.rotate_left(7) ^ u64::from(exponent.cast_unsigned());
         }

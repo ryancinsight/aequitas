@@ -60,3 +60,20 @@ def test_metric_power_and_temperature_aliases() -> None:
     assert aq.thermodynamic_temperature(32.0, "°F").in_unit("°C") == 0.0
     assert aq.temperature_difference(18.0, "°F").in_unit("K") == 10.0
     assert aq.temperature_difference(18.0, "degF").in_unit("°F") == 18.0
+
+
+def test_extreme_finite_power_levels_compare_by_natural_log() -> None:
+    low = aq.PowerLevel(2e307, "B")
+    high = aq.PowerLevel(3e307, "B")
+    assert math.isinf(low.in_unit("dB")) and math.isinf(high.in_unit("dB"))
+    assert low != high
+    assert low < high
+    assert hash(low) != hash(high)
+    assert hash(low) == hash(aq.PowerLevel(2e307, "B"))
+
+    neg_low = aq.PowerLevel(-2e307, "B")
+    neg_high = aq.PowerLevel(-3e307, "B")
+    assert math.isinf(neg_low.in_unit("dB")) and math.isinf(neg_high.in_unit("dB"))
+    assert neg_low != neg_high
+    assert neg_high < neg_low
+    assert hash(neg_low) != hash(neg_high)
