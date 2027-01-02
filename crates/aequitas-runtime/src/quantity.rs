@@ -32,11 +32,62 @@ impl<V> RuntimeQuantity<V> {
     }
 
     /// Borrow the underlying slice or other dereference target with its units.
+    ///
+    /// Prefer [`Self::as_deref_ref`] to borrow the dimension without cloning
+    /// its rational exponents.
     pub fn as_deref(&self) -> RuntimeQuantity<&V::Target>
     where
         V: Deref,
     {
         RuntimeQuantity::from_base(&self.value, self.dimension.clone())
+    }
+
+    /// Borrow the underlying slice or other dereference target together with a
+    /// borrowed dimension, avoiding any `Rational`/`BigInt` exponent clones.
+    #[must_use]
+    pub fn as_deref_ref(&self) -> RuntimeQuantityRef<'_, V::Target>
+    where
+        V: Deref,
+    {
+        RuntimeQuantityRef {
+            value: &self.value,
+            dimension: &self.dimension,
+        }
+    }
+}
+
+/// Borrowed view of a coherent SI value or slice and its runtime dimension.
+#[derive(Debug, Eq, Hash, PartialEq)]
+pub struct RuntimeQuantityRef<'a, V: ?Sized> {
+    value: &'a V,
+    dimension: &'a RuntimeDimension,
+}
+
+impl<V: ?Sized> Clone for RuntimeQuantityRef<'_, V> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<V: ?Sized> Copy for RuntimeQuantityRef<'_, V> {}
+
+impl<'a, V: ?Sized> RuntimeQuantityRef<'a, V> {
+    /// Physical dimension of the borrowed value or every element in the slice.
+    #[must_use]
+    pub const fn dimension(&self) -> &'a RuntimeDimension {
+        self.dimension
+    }
+
+    /// Borrow the coherent SI value or slice.
+    #[must_use]
+    pub const fn as_base(&self) -> &'a V {
+        self.value
+    }
+
+    /// Clone the borrowed dimension into an owned `RuntimeQuantity<&'a V>`.
+    #[must_use]
+    pub fn to_owned_dimension(&self) -> RuntimeQuantity<&'a V> {
+        RuntimeQuantity::from_base(self.value, self.dimension.clone())
     }
 }
 

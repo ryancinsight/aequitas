@@ -8,4 +8,4 @@ mod dimension;
 mod quantity;
 
 pub use dimension::{Exponent, RuntimeDimension, StaticDimension};
-pub use quantity::RuntimeQuantity;
+pub use quantity::{RuntimeQuantity, RuntimeQuantityRef};

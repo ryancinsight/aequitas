@@ -72,6 +72,7 @@ impl RuntimeDimension {
 impl fmt::Display for RuntimeDimension {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut wrote = false;
+        let mut one = None;
         for (symbol, exp) in AXIS_SYMBOLS.iter().zip(&self.0) {
             if exp.is_zero() {
                 continue;
@@ -80,7 +81,7 @@ impl fmt::Display for RuntimeDimension {
                 f.write_str("·")?;
             }
             f.write_str(symbol)?;
-            if exp != &Exponent::one() {
+            if exp != one.get_or_insert_with(Exponent::one) {
                 write!(f, "^{exp}")?;
             }
             wrote = true;
