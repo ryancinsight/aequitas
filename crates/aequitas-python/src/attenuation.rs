@@ -100,7 +100,7 @@ impl PyAttenuationCoefficient {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_scalar(slf.get().0.in_unit::<NeperPerMeter>()).rotate_left(7) ^ 3
+        hash_scalar(*slf.get().0.per_metre()).rotate_left(7) ^ 3
     }
 
     fn __richcmp__(
@@ -113,8 +113,8 @@ impl PyAttenuationCoefficient {
         };
         compare_values(
             other.py(),
-            slf.get().0.in_unit::<NeperPerMeter>(),
-            rhs.0.in_unit::<NeperPerMeter>(),
+            *slf.get().0.per_metre(),
+            *rhs.0.per_metre(),
             op,
         )
     }
@@ -204,7 +204,7 @@ impl PyAttenuationSlope {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_scalar(slf.get().0.in_unit::<NeperPerMeterHertz>()).rotate_left(7) ^ 4
+        hash_scalar(*slf.get().0.per_metre_hertz()).rotate_left(7) ^ 4
     }
 
     fn __richcmp__(
@@ -217,8 +217,8 @@ impl PyAttenuationSlope {
         };
         compare_values(
             other.py(),
-            slf.get().0.in_unit::<NeperPerMeterHertz>(),
-            rhs.0.in_unit::<NeperPerMeterHertz>(),
+            *slf.get().0.per_metre_hertz(),
+            *rhs.0.per_metre_hertz(),
             op,
         )
     }

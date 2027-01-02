@@ -99,7 +99,7 @@ impl PyAmplitudeLevel {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_scalar(slf.get().0.in_unit::<Neper>()).rotate_left(7) ^ 1
+        hash_scalar(*slf.get().0.as_natural_log()).rotate_left(7) ^ 1
     }
 
     fn __richcmp__(
@@ -112,8 +112,8 @@ impl PyAmplitudeLevel {
         };
         compare_values(
             other.py(),
-            slf.get().0.in_unit::<Neper>(),
-            rhs.0.in_unit::<Neper>(),
+            *slf.get().0.as_natural_log(),
+            *rhs.0.as_natural_log(),
             op,
         )
     }
@@ -185,7 +185,7 @@ impl PyPowerLevel {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> u64 {
-        hash_scalar(slf.get().0.in_unit::<Decibel>()).rotate_left(7) ^ 2
+        hash_scalar(*slf.get().0.as_natural_log()).rotate_left(7) ^ 2
     }
 
     fn __richcmp__(
@@ -198,8 +198,8 @@ impl PyPowerLevel {
         };
         compare_values(
             other.py(),
-            slf.get().0.in_unit::<Decibel>(),
-            rhs.0.in_unit::<Decibel>(),
+            *slf.get().0.as_natural_log(),
+            *rhs.0.as_natural_log(),
             op,
         )
     }
@@ -240,4 +240,72 @@ fn invalid_unit(unit: &str, kind: &str) -> PyErr {
 
 fn invalid_ratio() -> PyErr {
     PyValueError::new_err("a level requires positive, finite measurements")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extreme_finite_power_levels_compare_and_hash_by_natural_log() {
+        Python::attach(|py| {
+            let low = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(2.0e307)))
+                .expect("bind low");
+            let high = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(3.0e307)))
+                .expect("bind high");
+            assert!(low.get().0.in_unit::<Decibel>().is_infinite());
+            assert!(high.get().0.in_unit::<Decibel>().is_infinite());
+            assert_ne!(low.get().0, high.get().0);
+
+            let eq = PyPowerLevel::__richcmp__(&low, high.as_any(), CompareOp::Eq)
+                .expect("eq succeeds")
+                .extract::<bool>(py)
+                .expect("bool");
+            let lt = PyPowerLevel::__richcmp__(&low, high.as_any(), CompareOp::Lt)
+                .expect("lt succeeds")
+                .extract::<bool>(py)
+                .expect("bool");
+            assert!(!eq);
+            assert!(lt);
+            assert_ne!(PyPowerLevel::__hash__(&low), PyPowerLevel::__hash__(&high));
+
+            let neg_low = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(-2.0e307)))
+                .expect("bind neg_low");
+            let neg_high = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(-3.0e307)))
+                .expect("bind neg_high");
+            assert!(neg_low.get().0.in_unit::<Decibel>().is_infinite());
+            assert!(neg_high.get().0.in_unit::<Decibel>().is_infinite());
+            let neg_lt = PyPowerLevel::__richcmp__(&neg_high, neg_low.as_any(), CompareOp::Lt)
+                .expect("lt succeeds")
+                .extract::<bool>(py)
+                .expect("bool");
+            assert!(neg_lt);
+            assert_ne!(
+                PyPowerLevel::__hash__(&neg_low),
+                PyPowerLevel::__hash__(&neg_high)
+            );
+        });
+    }
+
+    #[test]
+    fn power_and_amplitude_hashes_match_canonical_natural_log() {
+        Python::attach(|py| {
+            let db = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Decibel>(10.0)))
+                .expect("bind dB");
+            let bel = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(1.0)))
+                .expect("bind B");
+            assert_eq!(
+                PyPowerLevel::__hash__(&db),
+                hash_scalar(*db.get().0.as_natural_log()).rotate_left(7) ^ 2
+            );
+            assert_eq!(PyPowerLevel::__hash__(&db), PyPowerLevel::__hash__(&bel));
+
+            let amp = Bound::new(py, PyAmplitudeLevel(AmplitudeLevel::from_unit::<Neper>(2.5)))
+                .expect("bind amp");
+            assert_eq!(
+                PyAmplitudeLevel::__hash__(&amp),
+                hash_scalar(*amp.get().0.as_natural_log()).rotate_left(7) ^ 1
+            );
+        });
+    }
 }
