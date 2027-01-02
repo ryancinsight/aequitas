@@ -111,12 +111,7 @@ impl PyAttenuationCoefficient {
         let Ok(rhs) = other.extract::<Self>() else {
             return Ok(other.py().NotImplemented());
         };
-        compare_values(
-            other.py(),
-            *slf.get().0.per_metre(),
-            *rhs.0.per_metre(),
-            op,
-        )
+        compare_values(other.py(), *slf.get().0.per_metre(), *rhs.0.per_metre(), op)
     }
 }
 

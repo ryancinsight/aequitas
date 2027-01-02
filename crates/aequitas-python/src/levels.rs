@@ -268,16 +268,19 @@ mod tests {
         Python::attach(|py| {
             let db = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Decibel>(10.0)))
                 .expect("bind dB");
-            let bel = Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(1.0)))
-                .expect("bind B");
+            let bel =
+                Bound::new(py, PyPowerLevel(PowerLevel::from_unit::<Bel>(1.0))).expect("bind B");
             assert_eq!(
                 PyPowerLevel::__hash__(&db),
                 hash_scalar(*db.get().0.as_natural_log()).rotate_left(7) ^ 2
             );
             assert_eq!(PyPowerLevel::__hash__(&db), PyPowerLevel::__hash__(&bel));
 
-            let amp = Bound::new(py, PyAmplitudeLevel(AmplitudeLevel::from_unit::<Neper>(2.5)))
-                .expect("bind amp");
+            let amp = Bound::new(
+                py,
+                PyAmplitudeLevel(AmplitudeLevel::from_unit::<Neper>(2.5)),
+            )
+            .expect("bind amp");
             assert_eq!(
                 PyAmplitudeLevel::__hash__(&amp),
                 hash_scalar(*amp.get().0.as_natural_log()).rotate_left(7) ^ 1
