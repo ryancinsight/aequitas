@@ -5,10 +5,11 @@ use core::marker::PhantomData;
 use aequitas::Quantity;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::{PyFloat, PyInt};
 use pyo3::{Borrowed, FromPyObject};
 
 use super::finiteness::{Finite, Finiteness};
-use super::value::{carries_protocol, read};
+use super::value::{missing_protocol, try_read};
 use crate::tag::TaggedDimension;
 
 /// A parameter accepting a base-unit float or a quantity of dimension `D`.
@@ -90,27 +91,29 @@ where
     type Error = PyErr;
 
     fn extract(object: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
-        // The protocol is checked first, and the order is load-bearing. `f64`
-        // extraction goes through `PyFloat_AsDouble`, which honours
-        // `__float__` -- and a quantity type may well define one; pint's does.
-        // Trying the number first therefore let any such object through as a
-        // bare magnitude with its dimension never examined, so a time was
-        // accepted where a length belonged. An object that declares itself a
-        // quantity is treated as one.
-        if !carries_protocol(object)
-            && let Ok(base) = object.extract::<f64>()
-        {
+        // Exact `float` and `int` cannot carry the protocol attributes.
+        if object.is_exact_instance_of::<PyFloat>() || object.is_exact_instance_of::<PyInt>() {
+            return Self::checked(object.extract::<f64>()?);
+        }
+
+        // The protocol is checked before `__float__`, and read in a single pass.
+        // A quantity type may define `__float__` (pint's does), so trying the
+        // number first would discard its dimension.
+        if let Some((base, tag)) = try_read(&object)? {
+            let expected = <D as TaggedDimension>::TAG;
+            if tag != expected {
+                return Err(PyValueError::new_err(format!(
+                    "expected a quantity of `{expected}`, got `{tag}`"
+                )));
+            }
             return Self::checked(base);
         }
 
-        let (base, tag) = read(&object)?;
-        let expected = <D as TaggedDimension>::TAG;
-        if tag != expected {
-            return Err(PyValueError::new_err(format!(
-                "expected a quantity of `{expected}`, got `{tag}`"
-            )));
+        if let Ok(base) = object.extract::<f64>() {
+            return Self::checked(base);
         }
-        Self::checked(base)
+
+        Err(missing_protocol(&object)?)
     }
 }
 

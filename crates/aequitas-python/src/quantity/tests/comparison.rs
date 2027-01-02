@@ -85,3 +85,45 @@ fn an_unnamed_derived_dimension_still_renders() {
     assert_eq!(odd.quantity(), None);
     assert!(odd.__repr__().contains("m^5"), "{}", odd.__repr__());
 }
+
+#[test]
+fn richcmp_propagates_malformed_tags_and_getter_errors() {
+    let source = r"
+class Malformed:
+    __aequitas_base__ = 1.0
+    __aequitas_dimension__ = ((1, 0, 0), 'base')
+
+class Raising:
+    @property
+    def __aequitas_base__(self):
+        raise RuntimeError('getter boom')
+
+    __aequitas_dimension__ = ((1, 0, 0, 0, 0, 0, 0), 'base')
+
+result = (Malformed(), Raising())
+";
+    Python::attach(|py| {
+        let globals = pyo3::types::PyDict::new(py);
+        py.run(
+            &std::ffi::CString::new(source).expect("no nul"),
+            Some(&globals),
+            None,
+        )
+        .expect("define classes");
+        let pair = globals.get_item("result").expect("lookup").expect("result");
+        let malformed = pair.get_item(0).expect("malformed");
+        let raising = pair.get_item(1).expect("raising");
+
+        let metre = length(1.0);
+        let tag_err = metre
+            .__richcmp__(&malformed, pyo3::basic::CompareOp::Eq)
+            .expect_err("malformed tag must propagate");
+        assert!(tag_err.is_instance_of::<pyo3::exceptions::PyValueError>(py));
+
+        let getter_err = metre
+            .__richcmp__(&raising, pyo3::basic::CompareOp::Eq)
+            .expect_err("getter error must propagate");
+        assert!(getter_err.is_instance_of::<pyo3::exceptions::PyRuntimeError>(py));
+        assert!(getter_err.to_string().contains("getter boom"));
+    });
+}

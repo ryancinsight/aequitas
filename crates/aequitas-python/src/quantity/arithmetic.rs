@@ -18,13 +18,13 @@
 use aequitas::systems::si::dimensions;
 use pyo3::exceptions::{PyValueError, PyZeroDivisionError};
 use pyo3::prelude::*;
-use pyo3::types::{PyAny, PyFloat, PyInt};
+use pyo3::types::{PyAny, PyBool, PyFloat, PyInt};
 
 use super::classes::Classed;
 use super::index::{combine_product, combine_quotient, is_index_point, is_non_normalizing};
 use super::model::PyQuantity;
-use super::wire::extract_quantity;
-use crate::consumer::carries_protocol;
+use super::wire::{extract_quantity, try_extract_quantity};
+use crate::consumer::{missing_protocol, try_read};
 use crate::tag::{DimensionTag, TaggedDimension};
 
 struct AffineAxes {
@@ -144,14 +144,13 @@ impl Operand {
         if value.is_exact_instance_of::<PyFloat>() || value.is_exact_instance_of::<PyInt>() {
             return value.extract::<f64>().map(Self::Scalar);
         }
-        if !carries_protocol(value.as_borrowed())
-            && let Ok(scalar) = value.extract::<f64>()
-        {
+        if let Some((base, tag)) = try_read(value)? {
+            return Ok(Self::Quantity(PyQuantity::from_base(base, tag)));
+        }
+        if let Ok(scalar) = value.extract::<f64>() {
             return Ok(Self::Scalar(scalar));
         }
-        // Conforming, or neither a quantity nor a number: the protocol read
-        // yields the quantity or the diagnostic naming what was expected.
-        extract_quantity(value).map(Self::Quantity)
+        Err(missing_protocol(value)?)
     }
 
     /// View as a quantity, treating a bare scalar as dimensionless.
@@ -309,7 +308,7 @@ impl PyQuantity {
                 "modular exponentiation is not defined for a physical quantity",
             ));
         }
-        if !exponent.is_instance_of::<pyo3::types::PyInt>() {
+        if exponent.is_instance_of::<PyBool>() || !exponent.is_instance_of::<PyInt>() {
             return Err(PyValueError::new_err(
                 "a quantity may be raised only to an integer power; use `sqrt` \
                  or `cbrt` for exact roots",
@@ -389,7 +388,7 @@ impl PyQuantity {
         op: pyo3::basic::CompareOp,
     ) -> PyResult<Py<PyAny>> {
         let py = other.py();
-        let Ok(rhs) = extract_quantity(other) else {
+        let Some(rhs) = try_extract_quantity(other)? else {
             return Ok(py.NotImplemented());
         };
         if self.tag() != rhs.tag() {

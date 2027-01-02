@@ -1,9 +1,8 @@
 //! Reading a protocol-conforming object's magnitude and dimension tag.
 
-use pyo3::Borrowed;
 use pyo3::exceptions::{PyAttributeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyInt, PyString, PyStringMethods};
+use pyo3::types::{PyBool, PyInt, PyString, PyStringMethods};
 
 use crate::protocol::{BASE_ATTR, DIMENSION_ATTR};
 use crate::tag::{AXES, DimensionTag, SemanticTag};
@@ -52,18 +51,26 @@ use crate::tag::{AXES, DimensionTag, SemanticTag};
 /// Raises `TypeError` when the object exposes neither attribute, and
 /// `ValueError` when the tag is malformed or names an unknown marker.
 pub fn read(value: &Bound<'_, PyAny>) -> PyResult<(f64, DimensionTag)> {
+    match try_read(value)? {
+        Some(pair) => Ok(pair),
+        None => Err(missing_protocol(value)?),
+    }
+}
+
+/// Read a protocol-conforming object in one attribute pass.
+///
+/// Returns `Ok(None)` only when [`BASE_ATTR`] or [`DIMENSION_ATTR`] is absent
+/// (`AttributeError`). Getter errors of any other type and malformed tags
+/// propagate immediately without calling either getter twice.
+pub(crate) fn try_read(value: &Bound<'_, PyAny>) -> PyResult<Option<(f64, DimensionTag)>> {
     let base = match value.getattr(BASE_ATTR) {
         Ok(attr) => attr,
-        Err(err) if err.is_instance_of::<PyAttributeError>(value.py()) => {
-            return Err(missing_protocol(value)?);
-        }
+        Err(err) if err.is_instance_of::<PyAttributeError>(value.py()) => return Ok(None),
         Err(err) => return Err(err),
     };
     let dimension = match value.getattr(DIMENSION_ATTR) {
         Ok(attr) => attr,
-        Err(err) if err.is_instance_of::<PyAttributeError>(value.py()) => {
-            return Err(missing_protocol(value)?);
-        }
+        Err(err) if err.is_instance_of::<PyAttributeError>(value.py()) => return Ok(None),
         Err(err) => return Err(err),
     };
 
@@ -76,10 +83,11 @@ pub fn read(value: &Bound<'_, PyAny>) -> PyResult<(f64, DimensionTag)> {
 
     let mut axes = [0_i8; AXES];
     let mut width = 0_usize;
+    let mut overlong_len = None;
     for exponent in exponents.try_iter().map_err(|_| malformed_tag())? {
         let exponent = exponent?;
         if width < AXES {
-            if !exponent.is_instance_of::<PyInt>() {
+            if exponent.is_instance_of::<PyBool>() || !exponent.is_instance_of::<PyInt>() {
                 return Err(malformed_tag());
             }
             let value: i64 = exponent.extract().map_err(|_| {
@@ -92,22 +100,21 @@ pub fn read(value: &Bound<'_, PyAny>) -> PyResult<(f64, DimensionTag)> {
         width += 1;
         if width > AXES {
             // Stop after confirming the iterable is over-long so an infinite
-            // generator cannot hang the reader.
-            if let Ok(len) = exponents.len() {
-                width = len;
-            }
+            // generator cannot hang the reader. Ignore any dishonest `__len__`
+            // smaller than the count already observed.
+            overlong_len = exponents.len().ok().filter(|&len| len >= width);
             break;
         }
     }
 
     if width != AXES {
+        let actual = if width > AXES {
+            overlong_len.map_or_else(|| format!("more than {AXES}"), |len| len.to_string())
+        } else {
+            width.to_string()
+        };
         return Err(PyValueError::new_err(format!(
-            "`{DIMENSION_ATTR}` must carry exactly {AXES} exponents, got {}",
-            if width > AXES && exponents.len().is_err() {
-                format!("more than {AXES}")
-            } else {
-                width.to_string()
-            }
+            "`{DIMENSION_ATTR}` must carry exactly {AXES} exponents, got {actual}"
         )));
     }
 
@@ -121,11 +128,11 @@ pub fn read(value: &Bound<'_, PyAny>) -> PyResult<(f64, DimensionTag)> {
         PyValueError::new_err(format!("unknown dimension semantics '{semantics}'"))
     })?;
 
-    Ok((base, DimensionTag::new(axes, semantics)))
+    Ok(Some((base, DimensionTag::new(axes, semantics))))
 }
 
 /// The error raised when an object does not expose the quantity protocol.
-fn missing_protocol(value: &Bound<'_, PyAny>) -> PyResult<PyErr> {
+pub(crate) fn missing_protocol(value: &Bound<'_, PyAny>) -> PyResult<PyErr> {
     Ok(PyTypeError::new_err(format!(
         "expected a quantity exposing `{BASE_ATTR}` and `{DIMENSION_ATTR}`, got `{}`",
         value.get_type().name()?,
@@ -135,18 +142,4 @@ fn missing_protocol(value: &Bound<'_, PyAny>) -> PyResult<PyErr> {
 /// The error a tag that is not `((int x AXES), str)` gets.
 fn malformed_tag() -> PyErr {
     PyValueError::new_err(format!("`{DIMENSION_ATTR}` must be ((int x {AXES}), str)"))
-}
-
-/// Whether an object declares itself a quantity.
-///
-/// Presence of both attributes, not their contents: a malformed tag must
-/// surface as the error [`read`] gives it rather than silently falling back to
-/// a bare-number reading, which is the hole this check closes.
-pub(crate) fn carries_protocol(object: Borrowed<'_, '_, PyAny>) -> bool {
-    let py = object.py();
-    let has_attr = |name| match object.getattr(name) {
-        Err(err) if err.is_instance_of::<PyAttributeError>(py) => false,
-        Ok(_) | Err(_) => true,
-    };
-    has_attr(BASE_ATTR) && has_attr(DIMENSION_ATTR)
 }
