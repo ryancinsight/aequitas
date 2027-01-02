@@ -30,7 +30,8 @@ use crate::Quantity;
 use crate::systems::si::dimensions::{ElectricPotential, Power};
 use crate::unit::private::Sealed;
 
-use super::ratio::positive_log_ratio;
+use super::ratio::signed_log_ratio;
+use super::wrapper::impl_log_traits;
 use super::{Decibel, LogarithmicUnit, PowerLevel};
 
 /// Physical reference anchoring an [`AbsoluteLevel`].
@@ -101,33 +102,7 @@ pub type DbvLevel<T = f64> = AbsoluteLevel<T, Dbv>;
 /// Voltage level in dBµV (referenced to 1 µV).
 pub type DbuvLevel<T = f64> = AbsoluteLevel<T, Dbuv>;
 
-impl<T: PartialEq, Ref> PartialEq for AbsoluteLevel<T, Ref> {
-    #[inline]
-    fn eq(&self, other: &Self) -> bool {
-        self.log == other.log
-    }
-}
-
-impl<T: PartialOrd, Ref> PartialOrd for AbsoluteLevel<T, Ref> {
-    #[inline]
-    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
-        self.log.partial_cmp(&other.log)
-    }
-}
-
-#[cfg(feature = "serde")]
-impl<T: serde::Serialize, Ref> serde::Serialize for AbsoluteLevel<T, Ref> {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        self.log.serialize(serializer)
-    }
-}
-
-#[cfg(feature = "serde")]
-impl<'de, T: serde::Deserialize<'de>, Ref> serde::Deserialize<'de> for AbsoluteLevel<T, Ref> {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        T::deserialize(deserializer).map(Self::from_natural_log)
-    }
-}
+impl_log_traits!(AbsoluteLevel, log, from_natural_log);
 
 impl<T, Ref> AbsoluteLevel<T, Ref> {
     #[inline]
@@ -202,19 +177,9 @@ impl<T: UnitScalar + RealField, Ref: LevelReference> AbsoluteLevel<T, Ref> {
     #[inline]
     #[must_use]
     pub fn from_quantity(value: Quantity<T, Ref::Dimension>) -> Option<Self> {
-        let v = value.into_base();
         let reference = T::ONE.scale_by_factor(Ref::REFERENCE_BASE);
-        if !(v.is_finite() && reference.is_finite() && v > T::ZERO && reference > T::ZERO) {
-            return None;
-        }
-        let ln_ratio = if v >= reference {
-            positive_log_ratio(v, reference)
-        } else {
-            -positive_log_ratio(reference, v)
-        };
-        Some(Self::from_natural_log(
-            ln_ratio.scale_by_factor(Ref::POWER_EXPONENT),
-        ))
+        signed_log_ratio(value.into_base(), reference)
+            .map(|ln_ratio| Self::from_natural_log(ln_ratio.scale_by_factor(Ref::POWER_EXPONENT)))
     }
 
     /// Recover the physical quantity in coherent SI units (`W` or `V`).

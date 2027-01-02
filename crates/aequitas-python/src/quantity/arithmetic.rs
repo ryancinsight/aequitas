@@ -398,15 +398,6 @@ impl PyQuantity {
                 _ => Err(mismatch("order", self.tag(), rhs.tag())),
             };
         }
-        let ordering = self.base_value().partial_cmp(&rhs.base_value());
-        let result = match op {
-            pyo3::basic::CompareOp::Eq => matches!(ordering, Some(core::cmp::Ordering::Equal)),
-            pyo3::basic::CompareOp::Ne => !matches!(ordering, Some(core::cmp::Ordering::Equal)),
-            _ => op.matches(
-                ordering
-                    .ok_or_else(|| PyValueError::new_err("comparison against NaN is undefined"))?,
-            ),
-        };
-        Ok(result.into_pyobject(py)?.to_owned().into())
+        crate::scalar::compare_values(py, self.base_value(), rhs.base_value(), op)
     }
 }

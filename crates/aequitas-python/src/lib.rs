@@ -33,6 +33,7 @@ mod module;
 pub mod protocol;
 pub mod quantity;
 mod queries;
+mod scalar;
 pub mod tag;
 pub mod units;
 

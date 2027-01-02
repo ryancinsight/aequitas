@@ -6,6 +6,7 @@ mod per_length;
 mod ratio;
 mod slope;
 mod units;
+mod wrapper;
 
 pub use absolute::{
     AbsoluteLevel, Dbm, DbmLevel, Dbuv, DbuvLevel, Dbv, DbvLevel, Dbw, DbwLevel, LevelReference,

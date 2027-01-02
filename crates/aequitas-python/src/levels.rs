@@ -8,32 +8,8 @@ use aequitas::systems::si::{
 use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 
 use crate::quantity::extract_quantity;
+use crate::scalar::{compare_values, hash_scalar};
 use crate::tag::SemanticTag;
-
-pub(crate) fn hash_scalar(value: f64) -> u64 {
-    if value == 0.0 {
-        0.0_f64.to_bits()
-    } else {
-        value.to_bits()
-    }
-}
-
-pub(crate) fn compare_values(
-    py: Python<'_>,
-    lhs: f64,
-    rhs: f64,
-    op: CompareOp,
-) -> PyResult<Py<PyAny>> {
-    let ordering = lhs.partial_cmp(&rhs);
-    let result = match op {
-        CompareOp::Eq => matches!(ordering, Some(core::cmp::Ordering::Equal)),
-        CompareOp::Ne => !matches!(ordering, Some(core::cmp::Ordering::Equal)),
-        _ => op.matches(
-            ordering.ok_or_else(|| PyValueError::new_err("comparison against NaN is undefined"))?,
-        ),
-    };
-    Ok(result.into_pyobject(py)?.to_owned().into())
-}
 
 #[pyclass(
     name = "AmplitudeLevel",

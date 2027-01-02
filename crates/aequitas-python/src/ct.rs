@@ -4,29 +4,10 @@ use aequitas::systems::ct::{HuDifference, ShiftedCtNumber, StandardHu};
 use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 
 use crate::quantity::{PyQuantity, classes::Classed};
+use crate::scalar::{compare_values, hash_scalar};
 
 fn invalid_coordinate() -> PyErr {
     PyValueError::new_err("CT coordinate or arithmetic result must be finite")
-}
-
-fn hash_scalar(value: f64) -> u64 {
-    if value == 0.0 {
-        0.0_f64.to_bits()
-    } else {
-        value.to_bits()
-    }
-}
-
-fn compare_values(py: Python<'_>, lhs: f64, rhs: f64, op: CompareOp) -> PyResult<Py<PyAny>> {
-    let result = match op {
-        CompareOp::Eq => matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal)),
-        CompareOp::Ne => !matches!(lhs.partial_cmp(&rhs), Some(core::cmp::Ordering::Equal)),
-        _ => op.matches(
-            lhs.partial_cmp(&rhs)
-                .ok_or_else(|| PyValueError::new_err("comparison against NaN is undefined"))?,
-        ),
-    };
-    Ok(result.into_pyobject(py)?.to_owned().into())
 }
 
 #[pyclass(

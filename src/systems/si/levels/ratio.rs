@@ -5,6 +5,7 @@ use eunomia::{FloatElement, RealField, UnitScalar};
 use crate::Quantity;
 use crate::systems::si::quantities::Dimensionless;
 
+use super::wrapper::impl_log_wrapper;
 use super::{AmplitudeRatio, LogarithmicUnit, PowerRatio};
 
 /// Logarithmic amplitude ratio, conventionally measured in nepers.
@@ -33,33 +34,7 @@ pub struct LogRatio<T, Kind> {
     kind: PhantomData<Kind>,
 }
 
-impl<T: PartialEq, Kind> PartialEq for LogRatio<T, Kind> {
-    #[inline]
-    fn eq(&self, other: &Self) -> bool {
-        self.log == other.log
-    }
-}
-
-impl<T: PartialOrd, Kind> PartialOrd for LogRatio<T, Kind> {
-    #[inline]
-    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
-        self.log.partial_cmp(&other.log)
-    }
-}
-
-#[cfg(feature = "serde")]
-impl<T: serde::Serialize, Kind> serde::Serialize for LogRatio<T, Kind> {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        self.log.serialize(serializer)
-    }
-}
-
-#[cfg(feature = "serde")]
-impl<'de, T: serde::Deserialize<'de>, Kind> serde::Deserialize<'de> for LogRatio<T, Kind> {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        T::deserialize(deserializer).map(Self::from_natural_log)
-    }
-}
+impl_log_wrapper!(LogRatio, log, from_natural_log);
 
 impl<T, Kind> LogRatio<T, Kind> {
     #[inline]
@@ -82,33 +57,6 @@ impl<T, Kind> LogRatio<T, Kind> {
     #[must_use]
     pub fn into_natural_log(self) -> T {
         self.log
-    }
-}
-
-impl<T: core::ops::Neg<Output = T>, Kind> core::ops::Neg for LogRatio<T, Kind> {
-    type Output = Self;
-
-    #[inline]
-    fn neg(self) -> Self::Output {
-        Self::from_natural_log(-self.log)
-    }
-}
-
-impl<T: core::ops::Add<Output = T>, Kind> core::ops::Add for LogRatio<T, Kind> {
-    type Output = Self;
-
-    #[inline]
-    fn add(self, rhs: Self) -> Self::Output {
-        Self::from_natural_log(self.log + rhs.log)
-    }
-}
-
-impl<T: core::ops::Sub<Output = T>, Kind> core::ops::Sub for LogRatio<T, Kind> {
-    type Output = Self;
-
-    #[inline]
-    fn sub(self, rhs: Self) -> Self::Output {
-        Self::from_natural_log(self.log - rhs.log)
     }
 }
 
@@ -137,18 +85,7 @@ impl<T: UnitScalar + RealField, Kind> LogRatio<T, Kind> {
     #[inline]
     #[must_use]
     pub fn from_ratio<D>(value: Quantity<T, D>, reference: Quantity<T, D>) -> Option<Self> {
-        let value = value.into_base();
-        let reference = reference.into_base();
-        if !(value.is_finite() && reference.is_finite() && value > T::ZERO && reference > T::ZERO) {
-            return None;
-        }
-
-        let log = if value >= reference {
-            positive_log_ratio(value, reference)
-        } else {
-            -positive_log_ratio(reference, value)
-        };
-        Some(Self::from_natural_log(log))
+        signed_log_ratio(value.into_base(), reference.into_base()).map(Self::from_natural_log)
     }
 
     /// Recover the underlying ratio with the scalar's native exponential.
@@ -237,7 +174,19 @@ impl<T: UnitScalar + RealField> PowerLevel<T> {
 }
 
 #[inline]
-pub(super) fn positive_log_ratio<T: RealField>(larger: T, smaller: T) -> T {
+pub(super) fn signed_log_ratio<T: RealField>(value: T, reference: T) -> Option<T> {
+    if !(value.is_finite() && reference.is_finite() && value > T::ZERO && reference > T::ZERO) {
+        return None;
+    }
+    Some(if value >= reference {
+        positive_log_ratio(value, reference)
+    } else {
+        -positive_log_ratio(reference, value)
+    })
+}
+
+#[inline]
+fn positive_log_ratio<T: RealField>(larger: T, smaller: T) -> T {
     let difference = larger - smaller;
     if difference <= smaller {
         // Sterbenz's lemma makes subtraction exact within a factor of two.

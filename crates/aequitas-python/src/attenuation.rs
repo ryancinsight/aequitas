@@ -16,8 +16,8 @@ use aequitas::systems::si::{
 };
 use pyo3::{basic::CompareOp, exceptions::PyValueError, prelude::*};
 
-use crate::levels::{compare_values, hash_scalar};
 use crate::quantity::extract_quantity;
+use crate::scalar::{compare_values, hash_scalar};
 use crate::tag::TaggedDimension;
 
 #[pyclass(
